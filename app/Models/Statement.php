@@ -47,6 +47,12 @@ class Statement extends FinanceModel
         return $this->hasMany(StatementLine::class);
     }
 
+    /** @return HasMany<StatementInput, $this> */
+    public function inputs(): HasMany
+    {
+        return $this->hasMany(StatementInput::class);
+    }
+
     /** @return HasMany<StatementCode, $this> */
     public function codes(): HasMany
     {

@@ -24,7 +24,7 @@ final class Purposes
                 'cost_centers', 'accounts', 'workbook_templates', 'budgets', 'budget_positions', 'budget_position_amounts',
                 'budget_position_values', 'budget_account_notes', 'ledgers', 'ledger_accounts', 'invoices', 'receipts',
                 'supplementary_credits', 'commitment_credits', 'commitment_supplements',
-                'statements', 'statement_codes', 'statement_lines',
+                'statements', 'statement_codes', 'statement_lines', 'statement_inputs',
             ],
         ],
         'accounts' => [

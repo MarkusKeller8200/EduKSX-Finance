@@ -10,9 +10,10 @@ use App\Models\StatementLine;
 
 /**
  * Tabellen eines Abschlusses nach dem Formularsatz des Gemeindeamts, immer aus den gespeicherten Zeilen gerechnet.
- * Dieselben Tabellen gehen an Oberfläche, PDF und Kontrolle beim Einlesen.
+ * Dieselben Tabellen gehen an Oberfläche, PDF, Excel und Kontrolle beim Einlesen. «sum» nennt die Zeilen einer Summe mit
+ * ihrem Vorzeichen (Formel in Excel), «input» eine Angabe zum Bearbeiten.
  *
- * @phpstan-type Row array{type: string, level: int, code: string|null, name: string, cells: list<int|string|null>, line: string|null, note?: string|null}
+ * @phpstan-type Row array{type: string, level: int, code: string|null, name: string, cells: list<int|string|null>, line: string|null, note?: string|null, input?: string, sum?: array<int, int>}
  * @phpstan-type Column array{group: string|null, label: string, format: string}
  * @phpstan-type Table array{key: string, title: string, subtitle: string, columns: list<Column>, rows: list<Row>}
  */
@@ -22,11 +23,15 @@ final class StatementReport
     public const VIEWS = [
         'notes_er' => ['Erfolgsrechnung', 'Begründung der Abweichungen, Institutionelle Gliederung'],
         'notes_ir' => ['Investitionsrechnung', 'Begründung der Abweichungen, Institutionelle Gliederung'],
+        'taxes' => ['Steuerertrag und Steuerfuss', 'Steuerbedarf und Steuerertrag'],
         'financing' => ['Finanzierung', 'Selbstfinanzierung und Finanzierungssaldo'],
+        'balanced_budget' => ['Haushaltsgleichgewicht', 'Ausgleich des Budgets'],
         'er_steps' => ['Erfolgsrechnung', 'Gestufter Erfolgsausweis'],
         'ir_vv_groups' => ['Investitionsrechnung Verwaltungsvermögen', 'Sachgruppen'],
         'ir_fv_groups' => ['Investitionsrechnung Finanzvermögen', 'Sachgruppen'],
         'balance_summary' => ['Bilanz', 'Zusammenfassung'],
+        'cash_flow' => ['Geldflussrechnung', 'Geldflussrechnung - indirekte Methode'],
+        'equity' => ['Anhang', 'Eigenkapitalnachweis'],
         'er_institution_total' => ['Erfolgsrechnung', 'Hauptaufgabenbereiche (Institutionelle Gliederung)'],
         'er_institution' => ['Erfolgsrechnung', 'Einzelkonten nach Institutionen'],
         'er_dimension' => ['Erfolgsrechnung', 'Institutionen mit Dimensionen'],
@@ -42,7 +47,12 @@ final class StatementReport
         'ir_fv_function_total' => ['Investitionsrechnung Finanzvermögen', 'Hauptaufgabenbereiche (Funktionale Gliederung)'],
         'ir_fv_function' => ['Investitionsrechnung Finanzvermögen', 'Einzelkonten nach Funktionen'],
         'balance' => ['Bilanz', 'Einzelkonten'],
+        'depreciation' => ['Anhang', 'Abschreibungen und Wertberichtigungen des Verwaltungsvermögens'],
+        'key_figures' => ['Anhang', 'Finanzkennzahlen'],
     ];
+
+    /** Aufwertungen des Verwaltungsvermögens: 4391 nach Formularsatz, 4490 in älteren Kontenplänen */
+    public const REVALUATION = ['4391', '4490'];
 
     /** Hauptaufgabenbereiche der funktionalen Gliederung */
     private const FUNCTION_AREAS = [
@@ -53,23 +63,23 @@ final class StatementReport
 
     /** Sachgruppen der Investitionsrechnung Finanzvermögen */
     private const FV_GROUPS = [
-        '70' => 'Investitionen in Sachanlagen', '72' => 'Erwerbs- und Verkaufsnebenkosten von Sachanlagen',
-        '75' => 'Übertragung von Sachanlagen aus dem Verwaltungsvermögen',
-        '77' => 'Übertragung von realisierten Gewinnen aus Sachanlagen in die Erfolgsrechnung',
-        '80' => 'Verkauf von Sachanlagen', '82' => 'Beiträge Dritter für Sachanlagen',
-        '85' => 'Übertragung von Sachanlagen ins Verwaltungsvermögen',
-        '87' => 'Übertragung von realisierten Verlusten aus Sachanlagen in die Erfolgsrechnung',
+        '70' => 'Investitionen in Sach- und immaterielle Anlagen', '72' => 'Erwerbs- und Verkaufsnebenkosten von Sach- und immateriellen Anlagen',
+        '75' => 'Übertragung von Sach- und immateriellen Anlagen aus dem Verwaltungsvermögen',
+        '77' => 'Übertragung von realisierten Gewinnen aus Sach- und immateriellen Anlagen in die Erfolgsrechnung',
+        '80' => 'Verkauf von Sach- und immateriellen Anlagen', '82' => 'Beiträge Dritter für Sach- und immaterielle Anlagen',
+        '85' => 'Übertragung von Sach- und immateriellen Anlagen ins Verwaltungsvermögen',
+        '87' => 'Übertragung von realisierten Verlusten aus Sach- und immateriellen Anlagen in die Erfolgsrechnung',
     ];
 
     /** Bilanz: Zwischensummen und ihre Kontengruppen */
     private const BALANCE_GROUPS = [
-        'Umlaufvermögen' => ['100' => 'Flüssige Mittel und kurzfristige Geldanlagen', '101' => 'Forderungen', '102' => 'Kurzfristige Finanzanlagen', '104' => 'Aktive Rechnungsabgrenzungen (RA)', '106' => 'Vorräte und angefangene Arbeiten'],
-        'Anlagevermögen Finanzvermögen' => ['107' => 'Langfristige Finanzanlagen', '108' => 'Sachanlagen Finanzvermögen', '109' => 'Forderungen gegenüber Fonds im Fremdkapital'],
-        'Anlagevermögen Verwaltungsvermögen' => ['140' => 'Sachanlagen Verwaltungsvermögen', '142' => 'Immaterielle Anlagen', '144' => 'Darlehen', '145' => 'Beteiligungen, Grundkapitalien', '146' => 'Investitionsbeiträge'],
-        'Kurzfristiges Fremdkapital' => ['200' => 'Laufende Verbindlichkeiten', '201' => 'Kurzfristige Finanzverbindlichkeiten', '204' => 'Passive Rechnungsabgrenzungen (RA)', '205' => 'Kurzfristige Rückstellungen'],
+        'Umlaufvermögen' => ['100' => 'Flüssige Mittel und kurzfristige Geldanlagen', '101' => 'Forderungen', '102' => 'Kurzfristige Finanzanlagen', '104' => 'Aktive Rechnungsabgrenzungen', '106' => 'Vorräte und angefangene Arbeiten'],
+        'Anlagevermögen Finanzvermögen' => ['107' => 'Langfristige Finanzanlagen', '108' => 'Sach- und immaterielle Anlagen FV', '109' => 'Forderungen gegenüber Fonds im Fremdkapital'],
+        'Anlagevermögen Verwaltungsvermögen' => ['140' => 'Sachanlagen VV', '142' => 'Immaterielle Anlagen', '144' => 'Darlehen', '145' => 'Beteiligungen, Grundkapitalien', '146' => 'Investitionsbeiträge'],
+        'Kurzfristiges Fremdkapital' => ['200' => 'Laufende Verbindlichkeiten', '201' => 'Kurzfristige Finanzverbindlichkeiten', '204' => 'Passive Rechnungsabgrenzungen', '205' => 'Kurzfristige Rückstellungen'],
         'Langfristiges Fremdkapital' => ['206' => 'Langfristige Finanzverbindlichkeiten', '208' => 'Langfristige Rückstellungen', '209' => 'Verbindlichkeiten gegenüber Fonds im Fremdkapital'],
         'Zweckgebundenes Eigenkapital' => ['290' => 'Spezialfinanzierungen im Eigenkapital', '291' => 'Fonds im Eigenkapital', '292' => 'Rücklagen der Globalbudgetbereiche', '293' => 'Vorfinanzierungen'],
-        'Zweckfreies Eigenkapital' => ['294' => 'Finanzpolitische Reserve', '295' => 'Aufwertungsreserve (Einführung HRM2)', '296' => 'Neubewertungsreserve Finanzvermögen', '298' => 'Übriges Eigenkapital', '299' => 'Bilanzüberschuss/-fehlbetrag'],
+        'Zweckfreies Eigenkapital' => ['294' => 'Finanzpolitische Reserve', '295' => 'Aufwertungsreserve (Einführung HRM2)', '296' => 'Marktwertreserve auf Finanzinstrumenten', '298' => 'Übriges Eigenkapital', '299' => 'Bilanzüberschuss/-fehlbetrag'],
     ];
 
     /** @var array<string, list<StatementLine>> Abschnitt → Zeilen */
@@ -78,7 +88,9 @@ final class StatementReport
     /** @var array<string, array<string, string>> */
     private array $names = [];
 
-    public function __construct(private readonly Statement $statement)
+    private readonly StatementAnnex $annex;
+
+    public function __construct(public readonly Statement $statement)
     {
         foreach ($statement->lines()->get() as $line) {
             $this->lines[$line->section][] = $line;
@@ -90,6 +102,8 @@ final class StatementReport
         foreach ($this->lines as &$lines) {
             usort($lines, fn (StatementLine $a, StatementLine $b) => [$a->account_code, (string) $a->project_code] <=> [$b->account_code, (string) $b->project_code]);
         }
+        unset($lines);
+        $this->annex = new StatementAnnex($this, $statement);
     }
 
     public static function isIncome(string $account): bool
@@ -127,6 +141,7 @@ final class StatementReport
         $years = $this->statement->kind->columns($this->statement->year);
         $columns = array_map(fn (string $label) => self::column($label), $years);
         [$columns, $rows] = match (true) {
+            in_array($key, StatementAnnex::VIEWS, true) => $this->annex->table($key),
             $key === 'er_steps' => [$columns, $this->steps()],
             $key === 'financing' => [$columns, $this->financing()],
             str_ends_with($key, '_groups') => [$columns, $this->investmentGroups(substr($key, 0, 5))],
@@ -180,11 +195,17 @@ final class StatementReport
             $checks[] = ['label' => 'Bilanz: Jahresergebnis und Ergebnis der Erfolgsrechnung', 'difference_cents' => -$end('2990') - $this->totals()['result'][0]];
         }
 
-        return $checks;
+        return [...$checks, ...$this->annex->checks()];
     }
 
     private function has(string $key): bool
     {
+        if (in_array($key, StatementAnnex::VIEWS, true)) {
+            $kind = in_array($key, StatementAnnex::BUDGET_VIEWS, true) ? StatementKind::Budget : StatementKind::Accounts;
+            $common = ! in_array($key, [...StatementAnnex::BUDGET_VIEWS, ...StatementAnnex::ACCOUNTS_VIEWS], true);
+
+            return isset($this->lines['er']) && ($common || $this->statement->kind === $kind) && ($kind === StatementKind::Budget || $common || $this->hasBalance());
+        }
         $section = match (true) {
             in_array($key, ['er_steps', 'financing'], true) => 'er',
             $key === 'ir_fv_groups' => 'ir_vv',
@@ -205,7 +226,7 @@ final class StatementReport
         return $lines !== [];
     }
 
-    private function name(string $scheme, string $code): string
+    public function name(string $scheme, string $code): string
     {
         return $this->names[$scheme][$code] ?? $code;
     }
@@ -277,9 +298,70 @@ final class StatementReport
      * @param  list<int|string|null>  $cells
      * @return Row
      */
-    private static function row(string $type, int $level, ?string $code, string $name, array $cells, ?string $line = null): array
+    public static function row(string $type, int $level, ?string $code, string $name, array $cells, ?string $line = null): array
     {
         return ['type' => $type, 'level' => $level, 'code' => $code, 'name' => $name, 'cells' => $cells, 'line' => $line];
+    }
+
+    /**
+     * Summe mit Verweis auf ihre Teile. Der Verweis fehlt, wenn die Teile die Summe nicht ergeben, damit eine Formel in
+     * Excel nie einen anderen Betrag zeigt.
+     *
+     * @param  list<Row>  $rows  bisherige Zeilen der Tabelle
+     * @param  list<int|string|null>  $cells
+     * @param  array<int, int>  $parts  Zeile → Vorzeichen
+     * @return Row
+     */
+    public static function sumRow(array $rows, string $type, string $name, array $cells, array $parts): array
+    {
+        $row = self::row($type, 0, null, $name, $cells);
+        foreach ($cells as $i => $cell) {
+            $sum = 0;
+            foreach ($parts as $index => $factor) {
+                $sum += $factor * (int) ($rows[$index]['cells'][$i] ?? 0);
+            }
+            if ($cell !== null && $cell !== $sum) {
+                return $row;
+            }
+        }
+
+        return $row + ['sum' => $parts];
+    }
+
+    /**
+     * Beträge je Funktion und Konto.
+     *
+     * @param  list<string>  $prefixes
+     * @return list<array{string, string, list<int>}>
+     */
+    public function byFunction(string $section, array $prefixes): array
+    {
+        $out = [];
+        foreach ($this->lines[$section] ?? [] as $line) {
+            if (array_filter($prefixes, fn (string $p) => str_starts_with($line->account_code, $p)) === []) {
+                continue;
+            }
+            $key = $line->function_code.'|'.$line->account_code;
+            $out[$key] ??= [(string) $line->function_code, $line->account_code, [0, 0, 0]];
+            foreach ($line->cents() as $i => $cents) {
+                $out[$key][2][$i] += (int) $cents;
+            }
+        }
+        ksort($out, SORT_STRING);
+
+        return array_values(array_map(fn (array $row) => [$row[0], $row[1], $row[2]], $out));
+    }
+
+    /** @return list<int> Selbstfinanzierung je Spalte */
+    public function selfFinancing(): array
+    {
+        foreach ($this->financing() as $row) {
+            if ($row['name'] === 'Selbstfinanzierung') {
+                return array_map(intval(...), $row['cells']);
+            }
+        }
+
+        return [0, 0, 0];
     }
 
     /** @return list<Row> */
@@ -294,7 +376,13 @@ final class StatementReport
         $total = $this->sum($section);
         $rows = str_ends_with($key, '_total') ? $this->areas($section, $scheme) : $this->tree($section, $scheme, $this->closing($section, $total));
 
-        return [...$rows, ...$this->closingRows($er, $total, ! str_ends_with($key, '_total') && ($er || $scheme === 'institution') && $this->closingCode($scheme) !== null)];
+        $closing = $this->closingRows($er, $total, ! str_ends_with($key, '_total') && ($er || $scheme === 'institution') && $this->closingCode($scheme) !== null);
+        if (str_ends_with($key, '_total') && isset($closing[1])) {
+            $closing[0] = self::sumRow($rows, 'total', $closing[0]['name'], $closing[0]['cells'], array_fill_keys(array_keys($rows), 1));
+            $closing[2] = self::sumRow([...$rows, $closing[0], $closing[1]], 'total', 'Total', $closing[2]['cells'] ?? [], [count($rows) => 1, count($rows) + 1 => 1]);
+        }
+
+        return [...$rows, ...$closing];
     }
 
     /** @return list<Row> */
@@ -511,7 +599,7 @@ final class StatementReport
      * @param  list<string>  $prefixes
      * @return list<int>
      */
-    private function groupSum(string $section, array $prefixes): array
+    public function groupSum(string $section, array $prefixes): array
     {
         $sum = [0, 0, 0];
         foreach ($this->lines[$section] ?? [] as $line) {
@@ -559,29 +647,35 @@ final class StatementReport
     private function steps(): array
     {
         $rows = [];
-        $group = function (string $code) use (&$rows): void {
+        /** @var array<string, int> $at Sachgruppe oder Summe → Zeile */
+        $at = [];
+        $group = function (string $code) use (&$rows, &$at): void {
             $suffix = $code === '39' ? ': Aufwand' : ($code === '49' ? ': Ertrag' : '');
+            $at[$code] = count($rows);
             $rows[] = self::row('line', 0, $code, Hrm2::GROUPS[$code].$suffix, $this->groupSum('er', [$code]));
         };
-        $total = function (string $name, array $cells, string $type = 'total') use (&$rows): void {
-            $rows[] = self::row($type, 0, null, $name, array_values($cells));
+        $total = function (string $key, string $name, array $cells, array $plus, array $minus = [], string $type = 'total') use (&$rows, &$at): void {
+            $parts = array_fill_keys(array_map(fn (string $k) => $at[$k], $plus), 1) + array_fill_keys(array_map(fn (string $k) => $at[$k], $minus), -1);
+            $row = self::sumRow($rows, $type, $name, array_values($cells), $parts);
+            $at[$key] = count($rows);
+            $rows[] = $row;
         };
         $expense = ['30', '31', '33', '35', '36', '37'];
         $income = ['40', '41', '42', '43', '45', '46', '47'];
         array_map($group, $expense);
-        $total('Total betrieblicher Aufwand', $this->groupSum('er', $expense));
+        $total('cost', 'Total betrieblicher Aufwand', $this->groupSum('er', $expense), $expense);
         array_map($group, $income);
-        $total('Total betrieblicher Ertrag', $this->groupSum('er', $income));
-        $total('Ergebnis aus betrieblicher Tätigkeit', $operating = self::minus($this->groupSum('er', $income), $this->groupSum('er', $expense)), 'subtotal');
+        $total('revenue', 'Total betrieblicher Ertrag', $this->groupSum('er', $income), $income);
+        $total('operating', 'Ergebnis aus betrieblicher Tätigkeit', $operating = self::minus($this->groupSum('er', $income), $this->groupSum('er', $expense)), ['revenue'], ['cost'], 'subtotal');
         array_map($group, ['34', '44']);
-        $total('Ergebnis aus Finanzierung', $financial = self::minus($this->groupSum('er', ['44']), $this->groupSum('er', ['34'])), 'subtotal');
-        $total('Operatives Ergebnis', array_map(fn (int $a, int $b) => $a + $b, $operating, $financial));
+        $total('financial', 'Ergebnis aus Finanzierung', $financial = self::minus($this->groupSum('er', ['44']), $this->groupSum('er', ['34'])), ['44'], ['34'], 'subtotal');
+        $total('ordinary', 'Operatives Ergebnis', array_map(fn (int $a, int $b) => $a + $b, $operating, $financial), ['operating', 'financial']);
         array_map($group, ['38', '48']);
-        $total('Ausserordentliches Ergebnis', self::minus($this->groupSum('er', ['48']), $this->groupSum('er', ['38'])), 'subtotal');
-        $total('Gesamtergebnis Erfolgsrechnung: Ertragsüberschuss (+), Aufwandüberschuss (-)', $this->totals()['result']);
+        $total('extraordinary', 'Ausserordentliches Ergebnis', self::minus($this->groupSum('er', ['48']), $this->groupSum('er', ['38'])), ['48'], ['38'], 'subtotal');
+        $total('result', 'Gesamtergebnis Erfolgsrechnung: Ertragsüberschuss (+), Aufwandüberschuss (-)', $this->totals()['result'], ['ordinary', 'extraordinary']);
         array_map($group, ['39', '49']);
-        $total('Total Aufwand', $this->totals()['expense']);
-        $total('Total Ertrag', $this->totals()['income']);
+        $total('all_cost', 'Total Aufwand', $this->totals()['expense'], ['cost', '34', '38', '39']);
+        $total('all_revenue', 'Total Ertrag', $this->totals()['income'], ['revenue', '44', '48', '49']);
 
         return $rows;
     }
@@ -594,7 +688,7 @@ final class StatementReport
             ['+', 'Ertragsüberschuss', array_map(fn (int $v) => max(0, $v), $totals['result'])],
             ['-', 'Aufwandüberschuss', array_map(fn (int $v) => max(0, -$v), $totals['result'])],
             ['+', 'Aufwand für Abschreibungen und Wertberichtigungen', $this->groupSum('er', ['33', '364', '365', '366'])],
-            ['-', 'Ertrag aus Aufwertungen', $this->groupSum('er', ['4490'])],
+            ['-', 'Ertrag aus Aufwertungen', $this->groupSum('er', self::REVALUATION)],
             ['+', 'Einlagen in Fonds und Spezialfinanzierungen', $this->groupSum('er', ['35'])],
             ['-', 'Entnahmen aus Fonds und Spezialfinanzierungen', $this->groupSum('er', ['45'])],
             ['+', 'Einlagen in das Eigenkapital', $this->groupSum('er', ['389'])],
@@ -607,9 +701,10 @@ final class StatementReport
             $own = array_map(fn (int $sum, int $value) => $sign === '+' ? $sum + $value : $sum - $value, $own, $cells);
         }
         $net = $totals['net_investment'];
-        $rows[] = self::row('total', 0, null, 'Selbstfinanzierung', $own);
+        $signs = array_map(fn (array $part) => $part[0] === '+' ? 1 : -1, $parts);
+        $rows[] = self::sumRow($rows, 'total', 'Selbstfinanzierung', $own, $signs);
         $rows[] = self::row('line', 0, './.', 'Nettoinvestitionen Verwaltungsvermögen', $net);
-        $rows[] = self::row('total', 0, null, 'Finanzierungsüberschuss (+), Finanzierungsfehlbetrag (-)', self::minus($own, $net));
+        $rows[] = self::sumRow($rows, 'total', 'Finanzierungsüberschuss (+), Finanzierungsfehlbetrag (-)', self::minus($own, $net), [count($rows) - 2 => 1, count($rows) - 1 => -1]);
         $rows[] = self::row('subtotal', 0, null, 'Selbstfinanzierungsgrad',
             array_map(fn (int $o, int $n) => $n > 0 ? number_format($o / $n * 100, 2, '.', '').' %' : null, $own, $net));
 
@@ -622,15 +717,19 @@ final class StatementReport
         $names = $section === 'ir_vv' ? array_filter(Hrm2::GROUPS, fn ($c) => in_array(((string) $c)[0], ['5', '6'], true) && ((string) $c)[1] !== '9', ARRAY_FILTER_USE_KEY) : self::FV_GROUPS;
         [$out, $in] = $section === 'ir_vv' ? ['5', '6'] : ['7', '8'];
         $rows = [];
+        $totals = [];
         foreach ([$out => 'Total Investitionsausgaben', $in => 'Total Investitionseinnahmen'] as $class => $label) {
+            $parts = [];
             foreach ($names as $code => $name) {
                 if (str_starts_with((string) $code, (string) $class)) {
+                    $parts[count($rows)] = 1;
                     $rows[] = self::row('line', 0, (string) $code, $name, $this->groupSum($section, [(string) $code]));
                 }
             }
-            $rows[] = self::row('total', 0, null, $label, $this->groupSum($section, [(string) $class]));
+            $totals[count($rows)] = (string) $class === $in ? 1 : -1;
+            $rows[] = self::sumRow($rows, 'total', $label, $this->groupSum($section, [(string) $class]), $parts);
         }
-        $rows[] = self::row('total', 0, null, 'Nettoinvestitionen (-), Einnahmenüberschuss (+)', self::minus($this->groupSum($section, [$in]), $this->groupSum($section, [$out])));
+        $rows[] = self::sumRow($rows, 'total', 'Nettoinvestitionen (-), Einnahmenüberschuss (+)', self::minus($this->groupSum($section, [$in]), $this->groupSum($section, [$out])), $totals);
 
         return $rows;
     }
@@ -682,19 +781,29 @@ final class StatementReport
     private function balanceSummary(): array
     {
         $rows = [];
-        $total = fn (string $name, string $prefix): array => self::row('total', 0, null, $name, array_slice($this->balanceSum([$prefix]), 0, 2));
+        /** @var array<string, int> $at Summe → Zeile */
+        $at = [];
+        $total = function (string $name, array $prefixes, array $parts, string $type = 'total') use (&$rows, &$at): void {
+            $row = self::sumRow($rows, $type, $name, array_slice($this->balanceSum(array_values($prefixes)), 0, 2), $parts);
+            $at[$name] = count($rows);
+            $rows[] = $row;
+        };
         foreach (self::BALANCE_GROUPS as $name => $groups) {
+            $parts = [];
             foreach ($groups as $code => $label) {
+                $parts[count($rows)] = 1;
                 $rows[] = self::row('line', 0, (string) $code, $label, array_slice($this->balanceSum([(string) $code]), 0, 2));
             }
-            $rows[] = self::row('subtotal', 0, null, $name, array_slice($this->balanceSum(array_map(strval(...), array_keys($groups))), 0, 2));
-            array_push($rows, ...match ($name) {
-                'Anlagevermögen Finanzvermögen' => [$total('Total Finanzvermögen', '10')],
-                'Anlagevermögen Verwaltungsvermögen' => [$total('Total Verwaltungsvermögen', '14'), $total('Total Aktiven', '1')],
-                'Langfristiges Fremdkapital' => [$total('Total Fremdkapital', '20')],
-                'Zweckfreies Eigenkapital' => [$total('Total Eigenkapital', '29'), $total('Total Passiven', '2')],
+            $total($name, array_map(strval(...), array_keys($groups)), $parts, 'subtotal');
+            foreach (match ($name) {
+                'Anlagevermögen Finanzvermögen' => ['Total Finanzvermögen' => ['10', 'Umlaufvermögen', $name]],
+                'Anlagevermögen Verwaltungsvermögen' => ['Total Verwaltungsvermögen' => ['14', $name], 'Total Aktiven' => ['1', 'Total Finanzvermögen', 'Total Verwaltungsvermögen']],
+                'Langfristiges Fremdkapital' => ['Total Fremdkapital' => ['20', 'Kurzfristiges Fremdkapital', $name]],
+                'Zweckfreies Eigenkapital' => ['Total Eigenkapital' => ['29', 'Zweckgebundenes Eigenkapital', $name], 'Total Passiven' => ['2', 'Total Fremdkapital', 'Total Eigenkapital']],
                 default => [],
-            });
+            } as $label => $of) {
+                $total($label, [$of[0]], array_fill_keys(array_map(fn (string $part) => $at[$part], array_slice($of, 1)), 1));
+            }
         }
 
         return $rows;

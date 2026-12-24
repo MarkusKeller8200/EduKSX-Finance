@@ -6,17 +6,20 @@ use App\Enums\StatementKind;
 use App\Models\Organization;
 use App\Models\Statement;
 use App\Models\StatementCode;
+use App\Models\StatementInput;
 use App\Models\StatementLine;
 use App\Models\User;
 use App\Statements\StatementPdf;
 use App\Statements\StatementReport;
 use App\Statements\StatementService;
+use App\Statements\StatementWorkbook;
 use App\Support\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
+use ZipArchive;
 
 /**
  * Budget und Jahresrechnung der Schulgemeinde: einlesen, bearbeiten, ausgeben. Alle Zahlen und Namen sind erfunden. Das
@@ -75,6 +78,13 @@ final class StatementTest extends TestCase
                 'dimension_code' => $dimension, 'account_code' => $account, 'project_code' => $project, 'current_cents' => $current,
                 'compare_cents' => $compare, 'prior_cents' => $prior, 'note' => $note,
             ]);
+        }
+
+        $inputs = ['population' => [2000, 1950, 1900], 'tax_rate' => [20, 20, 19], 'tax_power' => [3100, 3050, 3000]]
+            + ($kind === StatementKind::Budget ? ['financial_assets' => [null, null, 1500], 'debt' => [null, null, 400]] : ['cash_result' => [null, null, 60], 'cash_opening' => [null, null, 940], 'cash_closing' => [null, null, 1000]]);
+        foreach ($inputs as $key => $values) {
+            [$current, $compare, $prior] = array_map(fn ($v) => $v === null ? null : $v * 100, $values);
+            StatementInput::query()->create(['statement_id' => $statement->id, 'key' => $key, 'current_value' => $current, 'compare_value' => $compare, 'prior_value' => $prior]);
         }
 
         return $statement;
@@ -246,6 +256,109 @@ final class StatementTest extends TestCase
         $this->actingAs($other)->get("/schulgemeinde/{$statement->id}")->assertNotFound();
         $this->get("/schulgemeinde/{$statement->id}/export")->assertNotFound();
         $this->patch("/schulgemeinde/zeilen/{$line->id}", ['current' => '1'])->assertNotFound();
+    }
+
+    public function test_tabellen_nach_formularsatz_werden_gerechnet(): void
+    {
+        $budget = $this->import($this->user());
+        $this->assertSame([], $budget->findings);
+        $cells = fn (Statement $statement, string $view) => array_column((new StatementReport($statement))->table($view)['rows'], 'cells', 'name');
+
+        $taxes = $cells($budget, 'taxes');
+        $this->assertSame([102000, 62000], $taxes['Gesamtaufwand']);
+        $this->assertSame([-100500, -60000], $taxes['Zu deckender Aufwandüberschuss (-)']);
+        $this->assertSame([110000, 70000], $taxes['Steuerertrag Rechnungsjahr']);
+        $this->assertSame([3000, 3000, 3000], $cells($budget, 'depreciation')['Total']);
+        $equilibrium = $cells($budget, 'balanced_budget');
+        $this->assertSame([110000], $equilibrium['Nettovermögen (+) / Nettoschuld (-) per 31.12.2029']);
+        $this->assertSame([6300], $equilibrium['Zulässiger Aufwandüberschuss bei einer Nettoschuld (§ 92 Abs. 2 GG)']);   // 30 + 3 % von 1100
+        $figures = array_values($cells($budget, 'key_figures'));
+        $this->assertSame(["2'000", "1'950", "1'900"], $figures[0]);
+        $this->assertSame([null, null, '-122.22 %'], $figures[5]);
+
+        // Angabe ändern: Kennzahl rechnet nach, Spalten ohne Wert bleiben leer
+        $url = "/schulgemeinde/{$budget->id}";
+        $this->patch("{$url}/angaben/debt", ['current' => '7', 'prior' => '2400'])->assertSessionHas('success');
+        $this->assertSame([null, null, 240000], $budget->inputs()->where('key', 'debt')->firstOrFail()->values());
+        $this->assertSame([-90000], $cells($budget, 'balanced_budget')['Nettovermögen (+) / Nettoschuld (-) per 31.12.2029']);
+        $this->assertNotNull($budget->refresh()->edited_at);
+        $this->patch("{$url}/angaben/cash_opening", ['prior' => '1'])->assertSessionHas('error');   // nur in der Jahresrechnung
+        $this->get("{$url}?ansicht=balanced_budget")->assertInertia(fn (Assert $p) => $p->where('inputs.debt.cents.2', 240000)->where('inputs.debt.columns', [2]));
+        $this->actingAs($this->user('reader', $this->organization))->patch("{$url}/angaben/debt", ['prior' => '1'])->assertForbidden();
+    }
+
+    public function test_geldfluss_und_eigenkapital(): void
+    {
+        $accounts = $this->import($this->user(), StatementKind::Accounts);
+        $this->assertSame([], $accounts->findings);
+        $report = new StatementReport($accounts);
+        $cash = array_column($report->table('cash_flow')['rows'], 'cells', 'name');
+        $this->assertSame([12500, 6000], $cash['Geldfluss aus betrieblicher Tätigkeit (Cashflow)']);
+        $this->assertSame([-225000, null], $cash['Saldo der Investitionsrechnung (Nettoinvestitionen)']);
+        $this->assertSame([9500, 6000], $cash['Zunahme (+) / Abnahme (-) Flüssige Mittel und kurzfristige Geldanlagen']);
+        $equity = array_column($report->table('equity')['rows'], 'cells', 'code');
+        $this->assertSame([6000, -6000, 0, 0, 9500, 9500], $equity['2990']);
+        $this->assertSame([94000, 6000, 0, 0, 0, 100000], $equity['2999']);
+        // Die erfundene Bilanz führt die Investitionen nicht: Der Geldfluss geht nicht auf und wird gemeldet
+        $open = array_filter(array_column($report->checks(), 'difference_cents', 'label'));
+        $this->assertSame(['Geldflussrechnung und Veränderung der flüssigen Mittel' => 12500 - 225000 - 9500], $open);
+    }
+
+    public function test_excel_mit_formeln_nach_den_vorlagen(): void
+    {
+        foreach ([[StatementKind::Budget, ['STE', 'FI_1', 'HHGG', 'ER', 'IR_VV', 'A1', 'A2']], [StatementKind::Accounts, ['ER', 'BI', 'GFR', 'A11', 'BI_1', 'A13', 'A14']]] as [$kind, $expected]) {
+            $statement = $this->import($this->user(), $kind);
+            $this->get("/schulgemeinde/{$statement->id}/excel/export")->assertOk()
+                ->assertHeader('content-disposition', 'attachment; filename="'.str_replace(' ', '-', $statement->title()).'.xlsx"');
+            $sheets = $this->sheets(StatementWorkbook::build($statement));
+            $this->assertSame([], array_diff($expected, array_keys($sheets)));
+            $formulas = 0;
+            foreach ($sheets as $name => $cells) {
+                foreach ($cells as $address => [$value, $formula]) {
+                    if ($formula !== null) {
+                        $formulas++;
+                        $this->assertEqualsWithDelta((float) $value, $this->evaluate($formula, $cells), 0.001, "{$name}!{$address} = {$formula}");
+                    }
+                }
+            }
+            $this->assertGreaterThan(40, $formulas);
+            $statement->delete();
+        }
+    }
+
+    /** @return array<string, array<string, array{string, string|null}>> Blatt → Zelle → Wert und Formel */
+    private function sheets(string $content): array
+    {
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($this->temporary($content)));
+        $book = simplexml_load_string((string) $zip->getFromName('xl/workbook.xml'));
+        $this->assertNotFalse($book);
+        $out = [];
+        foreach ($book->sheets->sheet as $sheet) {
+            $xml = simplexml_load_string((string) $zip->getFromName('xl/worksheets/sheet'.(count($out) + 1).'.xml'));
+            $this->assertNotFalse($xml);
+            $cells = [];
+            foreach ($xml->sheetData->row as $row) {
+                foreach ($row->c as $cell) {
+                    $cells[(string) $cell['r']] = [isset($cell->v) ? (string) $cell->v : (string) $cell->is->t, isset($cell->f) ? (string) $cell->f : null];
+                }
+            }
+            $out[(string) $sheet['name']] = $cells;
+        }
+
+        return $out;
+    }
+
+    /** @param  array<string, array{string, string|null}>  $cells */
+    private function evaluate(string $formula, array $cells): float
+    {
+        if (preg_match('/^SUM\(([A-Z]+)(\d+):[A-Z]+(\d+)\)$/', $formula, $m) === 1) {
+            return array_sum(array_map(fn (int $r) => (float) ($cells[$m[1].$r][0] ?? 0), range((int) $m[2], (int) $m[3])));
+        }
+        preg_match_all('/([+-]?)([A-Z]+\d+)/', $formula, $parts, PREG_SET_ORDER);
+        $this->assertSame($formula, implode('', array_column($parts, 0)));
+
+        return array_sum(array_map(fn (array $p) => ($p[1] === '-' ? -1 : 1) * (float) ($cells[$p[2]][0] ?? 0), $parts));
     }
 
     private function temporary(string $content): string

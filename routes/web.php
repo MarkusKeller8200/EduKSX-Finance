@@ -82,6 +82,7 @@ Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () 
 
         Route::get('schulgemeinde/{statement}', [StatementController::class, 'show'])->name('statements.show');
         Route::get('schulgemeinde/{statement}/export', [StatementController::class, 'export'])->name('statements.export');
+        Route::get('schulgemeinde/{statement}/excel/export', [StatementController::class, 'excel'])->name('statements.excel');
         Route::get('schulgemeinde/{statement}/original/export', [StatementController::class, 'original'])->name('statements.original');
 
         Route::get('belege/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
@@ -104,6 +105,7 @@ Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () 
         Route::put('budget/{budget}/konten/{account}/begruendung', [BudgetController::class, 'reason'])->name('budgets.reason');
         Route::post('schulgemeinde/{statement}/zeilen', [StatementController::class, 'storeLine'])->name('statements.lines.store');
         Route::patch('schulgemeinde/zeilen/{line}', [StatementController::class, 'updateLine'])->name('statements.lines.update');
+        Route::patch('schulgemeinde/{statement}/angaben/{key}', [StatementController::class, 'updateInput'])->name('statements.inputs.update');
         Route::delete('schulgemeinde/zeilen/{line}', [StatementController::class, 'destroyLine'])->name('statements.lines.destroy');
         Route::post('budget/{budget}/einreichen', [BudgetController::class, 'submit'])->name('budgets.submit');
         Route::post('budget/{budget}/zuruecknehmen', [BudgetController::class, 'withdraw'])->name('budgets.withdraw');

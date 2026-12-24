@@ -178,8 +178,8 @@ final class StatementPdf extends FPDF
         $this->Ln(6);
         $this->SetFont('Helvetica', '', 9);
         $this->MultiCell(180, 5, self::latin($this->statement->edited_at === null
-            ? 'Tabellen nach HRM2, Formularsatz des Gemeindeamts Kanton Zürich. Ohne Bericht, Anträge und Anhang.'
-            : 'Entwurf mit bearbeiteten Zahlen. Ohne Bericht, Anträge und Anhang. Beschlüsse und Unterschriften gelten nur für das ursprüngliche Dokument.'));
+            ? 'Tabellen nach HRM2, Formularsatz des Gemeindeamts Kanton Zürich. Ohne Bericht und Anträge.'
+            : 'Entwurf mit bearbeiteten Zahlen. Ohne Bericht und Anträge. Beschlüsse und Unterschriften gelten nur für das ursprüngliche Dokument.'));
         $this->AddPage();
         $this->SetY(18);
         $this->SetFont('Helvetica', 'B', 14);
@@ -210,7 +210,7 @@ final class StatementPdf extends FPDF
         $this->Cell(self::WIDTH, 10, 'Entwurf mit bearbeiteten Zahlen', 0, 1);
         $this->Ln(3);
         $this->SetFont('Helvetica', '', 10);
-        $this->MultiCell(200, 5.5, self::latin('Die Tabellen in diesem Dokument sind neu gerechnet. Bericht, Anträge, Beschlüsse, Unterschriften, Kennzahlen und Anhang stammen unverändert aus dem eingelesenen Dokument und beziehen sich auf die ursprünglichen Zahlen.'));
+        $this->MultiCell(200, 5.5, self::latin('Die Tabellen in diesem Dokument sind neu gerechnet. Bericht, Anträge, Beschlüsse, Unterschriften, Finanzplan und die übrigen Seiten des Anhangs stammen unverändert aus dem eingelesenen Dokument und beziehen sich auf die ursprünglichen Zahlen.'));
         $this->Ln(3);
         $this->MultiCell(200, 5.5, self::latin('Unveränderte Seiten im eingelesenen Dokument: '.implode(', ', $kept).'.'));
     }

@@ -42,6 +42,16 @@ interface Row {
     /** Zeile zum Bearbeiten; leer bei Summen */
     line: string | null;
     note?: string | null;
+    /** Angabe zum Bearbeiten, z. B. Einwohnerzahl */
+    input?: string;
+}
+
+interface Input {
+    name: string;
+    /** Spalten mit einem Wert: 0 Jahr, 1 Vergleich, 2 Vorjahr */
+    columns: number[];
+    cents: [number | null, number | null, number | null];
+    lock_version: number | null;
 }
 
 interface Line {
@@ -73,6 +83,7 @@ interface Props {
     views: Record<string, string>;
     table: { key: string; title: string; subtitle: string; columns: { group: string | null; label: string }[]; rows: Row[] } | null;
     lines: Record<string, Line>;
+    inputs: Record<string, Input>;
     totals: Record<'expense' | 'income' | 'result' | 'net_investment', [number, number, number]>;
     checks: { label: string; difference_cents: number }[];
     institutions: Code[];
@@ -94,7 +105,19 @@ function filterRows(rows: Row[], query: string): Row[] {
     return rows.filter((r) => shown.has(r));
 }
 
-export default function StatementShow({ statement, columns, views, table, lines, totals, checks, institutions, dimensions, has_balance }: Props) {
+export default function StatementShow({
+    statement,
+    columns,
+    views,
+    table,
+    lines,
+    inputs,
+    totals,
+    checks,
+    institutions,
+    dimensions,
+    has_balance,
+}: Props) {
     const { can } = usePage<SharedData>().props.auth;
     const [query, setQuery] = useState('');
     const [editing, setEditing] = useState<Row | null>(null);
@@ -104,8 +127,9 @@ export default function StatementShow({ statement, columns, views, table, lines,
     const heads = table?.columns ?? [];
     const grouped = heads.some((c) => c.group !== null);
     const hasNotes = table?.key.startsWith('notes_') ?? false;
-    const editable = can.write && (table?.rows.some((r) => r.line) ?? false);
+    const editable = can.write && (table?.rows.some((r) => r.line || r.input) ?? false);
     const line = editing?.line ? lines[editing.line] : undefined;
+    const input = editing?.input ? inputs[editing.input] : undefined;
     const isBalance = line?.section === 'balance';
 
     const amountFields: FormField[] = isBalance
@@ -163,6 +187,9 @@ export default function StatementShow({ statement, columns, views, table, lines,
                                 Zeile hinzufügen
                             </Button>
                         )}
+                        <a href={`${url}/excel/export`} className={buttonClasses({ variant: 'outline' })}>
+                            <Download aria-hidden="true" /> Excel
+                        </a>
                         <a href={`${url}/export`} className={buttonClasses({ variant: 'outline' })}>
                             <Download aria-hidden="true" /> Tabellen als PDF
                         </a>
@@ -174,8 +201,8 @@ export default function StatementShow({ statement, columns, views, table, lines,
             />
             {statement.edited_at && (
                 <Alert variant="info" title="Die Zahlen weichen vom eingelesenen PDF ab">
-                    Das ganze Dokument enthält weiterhin die ursprünglichen Seiten mit Bericht, Anträgen, Beschlüssen und Anhang. Ein Hinweisblatt
-                    nennt diese Seiten, die Tabellen sind als Entwurf bezeichnet.
+                    Das ganze Dokument enthält weiterhin die ursprünglichen Seiten mit Bericht, Anträgen und Beschlüssen. Ein Hinweisblatt nennt diese
+                    Seiten, die Tabellen sind als Entwurf bezeichnet.
                 </Alert>
             )}
             {checks.length > 0 && (
@@ -263,7 +290,7 @@ export default function StatementShow({ statement, columns, views, table, lines,
                                     {hasNotes && <TableCell className="min-w-72">{r.note}</TableCell>}
                                     {editable && (
                                         <TableCell>
-                                            {r.line && (
+                                            {(r.line || (r.input && inputs[r.input])) && (
                                                 <IconButton
                                                     size="sm"
                                                     variant="ghost"
@@ -313,6 +340,25 @@ export default function StatementShow({ statement, columns, views, table, lines,
                     )}
                 </CardContent>
             </Card>
+            {editing?.input && input && (
+                <FormDialog
+                    title={input.name}
+                    description="Diese Angabe lässt sich nicht aus den Einzelbeträgen rechnen."
+                    submitLabel="Speichern"
+                    method="patch"
+                    url={`${url}/angaben/${editing.input}`}
+                    initial={{
+                        current: centsToInput(input.cents[0]),
+                        compare: centsToInput(input.cents[1]),
+                        prior: centsToInput(input.cents[2]),
+                        lock_version: input.lock_version,
+                    }}
+                    fields={(['current', 'compare', 'prior'] as const)
+                        .map((name, i) => ({ name, label: columns[i] ?? '', input: MONEY_INPUT, shown: input.columns.includes(i) }))
+                        .filter((f) => f.shown)}
+                    onClose={() => setEditing(null)}
+                />
+            )}
             {editing && line && (
                 <FormDialog
                     title={`${editing.code ?? ''} ${editing.name}`}

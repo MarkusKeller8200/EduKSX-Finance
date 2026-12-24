@@ -26,10 +26,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Budget und Jahresrechnung der ganzen Schulgemeinde aus dem PDF einlesen, mit Kontrolle aller gedruckten Totale.
 - Zahlen und Begründungen dieser Abschlüsse bearbeiten; Totale, Ergebnis und Finanzierung rechnen nach.
 - Übersicht mit Grafiken: Verlauf der Ausgaben mit Vorjahr und Kredit, Kostenstellen, Sachgruppen, Jahresvergleich und Verpflichtungskredite; mit Wahl des Jahres und jede Grafik auch als Tabelle.
+- Steuerertrag, Haushaltsgleichgewicht, Abschreibungen, Finanzkennzahlen, Geldflussrechnung und Eigenkapitalnachweis dieser Abschlüsse gerechnet, mit Angaben wie Einwohnerzahl und Steuerfuss zum Bearbeiten.
+- Ausgabe von Budget und Jahresrechnung als Excel im Aufbau der Formularsätze des Gemeindeamts, mit Summenformeln.
 - Ausgabe als PDF, nur die Tabellen oder das ganze Dokument mit neu gerechneten Tabellen.
 
 ### Geändert
 
+- Bezeichnungen der Sachgruppen und Konto der Aufwertungen (4391) nach den Formularsätzen des Gemeindeamts.
 - Die Hilfe ist auch im Docker-Container erreichbar.
 - Protokolle maskieren Personendaten.
 - Sitemap aus dem Menü aufgebaut, mit dem Weg zu Seiten ohne Menüpunkt.

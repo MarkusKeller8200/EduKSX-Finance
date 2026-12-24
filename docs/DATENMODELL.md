@@ -307,6 +307,18 @@ Einzelbeträge eines Abschlusses; Totale werden immer gerechnet · Geltungsberei
 | `prior_cents` | bigint | Frühere Rechnung (Rappen) | Import, Bearbeitung | intern |
 | `note` | text | Begründung der Abweichung | Import, Bearbeitung | personenbezogen |
 
+## `statement_inputs`
+
+Angaben zu einem Abschluss, die in keiner Einzelzeile stehen · Geltungsbereich: Organisation · Herkunft: Import, Bearbeitung
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `statement_id` | uuid | Abschluss | Verweis auf statements | intern |
+| `key` | text | Angabe, z. B. `population` Einwohnerzahl, `tax_rate` Steuerfuss, `cash_…` Zeile der Geldflussrechnung | Import | intern |
+| `current_value` | bigint | Wert des Jahres in Hundertsteln | Import, Bearbeitung | intern |
+| `compare_value` | bigint | Vergleichswert in Hundertsteln | Import, Bearbeitung | intern |
+| `prior_value` | bigint | Vorjahr in Hundertsteln | Import, Bearbeitung | intern |
+
 ## Tabellen aus eduksx/core
 
 `settings` (Einstellungen), `security_events` und die zugehörigen Tabellen `security_*` (Sicherheitsprotokoll mit Prüfkette, Halten). Beschreibung und Datenklassen liefert `eduksx/core`.
