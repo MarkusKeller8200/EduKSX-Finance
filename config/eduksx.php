@@ -14,7 +14,8 @@ return [
 
     /*
     | Steckbrief GET /.well-known/eduksx-module.json (Plattform S5, spec/v1/module-manifest.schema.json).
-    | Öffentlich: keine Geheimnisse, Adressen relativ (z. B. /docs/api). `standards` leer = die von Core.
+    | Öffentlich: keine Geheimnisse, Adressen relativ (z. B. /docs/api). `standards`: Versionen, die
+    | das Modul übernommen hat; die Prüfungen in tests/Feature/ConformanceTest.php richten sich danach.
     */
     'manifest' => [
         'name' => 'EduKSX-Finance',
@@ -27,6 +28,7 @@ return [
         'events_consumed' => [],                // z. B. 'ident.user.deleted' – Ident stellt nur diese Arten zu
         'classification' => 'confidential',     // höchste Stufe der Felder: Zugangsdaten (KONZEPT-DATENSCHUTZ-ZH §2)
         'data_license' => null,
+        'standards' => ['db' => '1.4', 'api' => '1.1.1'],   // DB: Pflichtspalten (A3a) und deutsche Beschreibungen (A8)
         'urls' => [
             'openapi' => '/api/openapi.json',
             'docs' => '/api/docs',

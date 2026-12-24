@@ -275,6 +275,23 @@
       }
     },
     {
+      "id": "npm:@stoplight/spectral-cli",
+      "group": "entwicklung",
+      "name": "@stoplight/spectral-cli",
+      "use": "Prüfung der API-Beschreibung in der CI",
+      "license": "Apache-2.0",
+      "url": "https://www.npmjs.com/package/@stoplight/spectral-cli",
+      "check": {
+        "type": "npm",
+        "package": "@stoplight/spectral-cli"
+      },
+      "checked": {
+        "version": "6.17.1",
+        "license": "Apache-2.0",
+        "date": "2026-12-24"
+      }
+    },
+    {
       "id": "npm:concurrently",
       "group": "entwicklung",
       "name": "concurrently",

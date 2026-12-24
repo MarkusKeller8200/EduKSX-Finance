@@ -1,6 +1,6 @@
 import { Amount, Facts, Metrics, StateBadge, UsageBar } from '@/components/finance';
 import { Findings } from '@/components/findings';
-import { FormDialog } from '@/components/form-dialog';
+import { FormDialog, MONEY_INPUT } from '@/components/form-dialog';
 import AppLayout from '@/layouts/app-layout';
 import { chf, date } from '@/lib/format';
 import { type Finding, type SharedData, type Summary, type YearRef } from '@/types';
@@ -12,6 +12,8 @@ import {
     CardContent,
     CardHeader,
     Checkbox,
+    cn,
+    NativeSelect,
     PageHeader,
     SearchField,
     Table,
@@ -23,7 +25,7 @@ import {
     TableHeader,
     TableRow,
 } from '@eduksx/ui';
-import { CalendarPlus, ChartColumn, Download, WalletCards } from '@eduksx/ui/lucide';
+import { CalendarPlus, ChartColumn, Download, Plus, WalletCards, Wrench } from '@eduksx/ui/lucide';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Fragment, useMemo, useState } from 'react';
 
@@ -33,13 +35,15 @@ interface Props {
     template: { original_name: string; findings: Finding[] | null; created_at: string } | null;
     has_budget: boolean;
     next_year_exists: boolean;
+    cost_centers: { id: string; code: string; name: string }[];
+    known_accounts: { code: string; name: string }[];
 }
 
-export default function LedgerShow({ ledger, summary, template, has_budget, next_year_exists }: Props) {
+export default function LedgerShow({ ledger, summary, template, has_budget, next_year_exists, cost_centers, known_accounts }: Props) {
     const { can } = usePage<SharedData>().props.auth;
     const [filter, setFilter] = useState('');
     const [critical, setCritical] = useState(false);
-    const [dialog, setDialog] = useState<'budget' | 'year' | null>(null);
+    const [dialog, setDialog] = useState<'budget' | 'year' | 'account' | null>(null);
     const groups = useMemo(() => {
         const q = filter.trim().toLowerCase();
         return summary.groups
@@ -66,6 +70,11 @@ export default function LedgerShow({ ledger, summary, template, has_budget, next
                         {can.write && has_budget && (
                             <Button variant="outline" icon={<WalletCards />} onClick={() => setDialog('budget')}>
                                 Budget übernehmen
+                            </Button>
+                        )}
+                        {can.import && (
+                            <Button variant="outline" icon={<Plus />} onClick={() => setDialog('account')}>
+                                Konto anlegen
                             </Button>
                         )}
                         {can.import && !next_year_exists && (
@@ -230,6 +239,12 @@ export default function LedgerShow({ ledger, summary, template, has_budget, next
                     {template && (
                         <CardContent>
                             <Findings findings={template.findings ?? []} />
+                            <Link
+                                href={`/rechnungskontrolle/${ledger.id}/formeln`}
+                                className={cn(buttonClasses({ variant: 'outline', size: 'sm' }), 'mt-4')}
+                            >
+                                <Wrench aria-hidden="true" /> Formeln beim Export reparieren
+                            </Link>
                         </CardContent>
                     )}
                 </Card>
@@ -246,6 +261,49 @@ export default function LedgerShow({ ledger, summary, template, has_budget, next
                     router.post(`/rechnungskontrolle/${ledger.id}/budget-uebernehmen`, {}, { preserveScroll: true, onFinish: () => setDialog(null) })
                 }
             />
+            {dialog === 'account' && (
+                <FormDialog
+                    title="Konto anlegen"
+                    description="Der Excel-Export ergänzt dafür ein Blatt im Aufbau der bestehenden Konten und eine Zeile in der Übersicht."
+                    submitLabel="Anlegen"
+                    url={`/rechnungskontrolle/${ledger.id}/konten`}
+                    initial={{ cost_center_id: '', code: '', name: '', budget: '' }}
+                    fields={[
+                        {
+                            name: 'cost_center_id',
+                            label: 'Kostenstelle',
+                            required: true,
+                            render: (value, set) => (
+                                <NativeSelect value={value} onChange={(e) => set(e.target.value)}>
+                                    <option value="">Bitte wählen</option>
+                                    {cost_centers.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.code} {c.name}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                            ),
+                        },
+                        {
+                            name: 'code',
+                            label: 'Sachkonto',
+                            required: true,
+                            hint: 'Zum Beispiel 3104.00',
+                            input: { maxLength: 7, list: 'bekannte-sachkonten', autoComplete: 'off' },
+                        },
+                        { name: 'name', label: 'Bezeichnung', hint: 'Leer lassen, wenn das Sachkonto schon besteht', input: { maxLength: 200 } },
+                        { name: 'budget', label: 'Budget (CHF)', hint: 'Leer lassen, wenn das Budget beschlossen ist', input: MONEY_INPUT },
+                    ]}
+                    onClose={() => setDialog(null)}
+                />
+            )}
+            <datalist id="bekannte-sachkonten">
+                {known_accounts.map((a) => (
+                    <option key={a.code} value={a.code}>
+                        {a.name}
+                    </option>
+                ))}
+            </datalist>
             {dialog === 'year' && (
                 <FormDialog
                     title="Neues Rechnungsjahr anlegen"

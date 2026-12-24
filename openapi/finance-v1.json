@@ -4,6 +4,10 @@
     "title": "EduKSX-Finance API",
     "version": "0.1.0",
     "description": "Budget und Rechnungskontrolle einer Schule (lesend). Beträge in Rappen, Datum nach ISO 8601. Anmeldung vorerst über die Sitzung der Website; Tokens folgen mit dem Anschluss an EduKSX-Ident.",
+    "contact": {
+      "name": "EduKSX-Finance auf GitHub",
+      "url": "https://github.com/MarkusKeller8200/EduKSX-Finance"
+    },
     "license": {
       "name": "AGPL-3.0-or-later",
       "identifier": "AGPL-3.0-or-later"
@@ -13,7 +17,7 @@
   },
   "servers": [
     {
-      "url": "/api/v1"
+      "url": "/api"
     }
   ],
   "security": [
@@ -34,13 +38,20 @@
     }
   ],
   "paths": {
-    "/ledgers": {
+    "/v1/ledgers": {
       "get": {
         "operationId": "listLedgers",
         "tags": [
           "Rechnungskontrolle"
         ],
         "summary": "Rechnungskontrollen aller Jahre",
+        "description": "Jahr, Titel und Kennung jeder Rechnungskontrolle der eigenen Organisation.",
+        "x-eduksx-ability": "finance.read",
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Liste",
@@ -66,13 +77,20 @@
         }
       }
     },
-    "/ledgers/{ledger}": {
+    "/v1/ledgers/{ledger}": {
       "get": {
         "operationId": "getLedger",
         "tags": [
           "Rechnungskontrolle"
         ],
         "summary": "Übersicht eines Jahres: Budget, Ausgaben, Rest, Hochrechnung",
+        "description": "Budget, Ausgaben, offene Verpflichtungen, Rest und Hochrechnung je Konto, dazu das Total.",
+        "x-eduksx-ability": "finance.read",
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/Ledger"
@@ -100,13 +118,20 @@
         }
       }
     },
-    "/ledgers/{ledger}/invoices": {
+    "/v1/ledgers/{ledger}/invoices": {
       "get": {
         "operationId": "listLedgerInvoices",
         "tags": [
           "Rechnungskontrolle"
         ],
         "summary": "Alle Rechnungen eines Jahres",
+        "description": "Rechnungen aller Konten eines Jahres in der Reihenfolge der Blätter.",
+        "x-eduksx-ability": "finance.read",
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/Ledger"
@@ -137,13 +162,20 @@
         }
       }
     },
-    "/budgets": {
+    "/v1/budgets": {
       "get": {
         "operationId": "listBudgets",
         "tags": [
           "Budget"
         ],
         "summary": "Budgets aller Jahre",
+        "description": "Jahr, Titel und Stand jedes Budgets der eigenen Organisation.",
+        "x-eduksx-ability": "finance.read",
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Liste",
@@ -169,13 +201,20 @@
         }
       }
     },
-    "/budgets/{budget}": {
+    "/v1/budgets/{budget}": {
       "get": {
         "operationId": "getBudget",
         "tags": [
           "Budget"
         ],
         "summary": "Budget je Sachkonto und Kostenstelle",
+        "description": "Budgetbetrag je Sachkonto, aufgeteilt nach Kostenstellen.",
+        "x-eduksx-ability": "finance.read",
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "parameters": [
           {
             "name": "budget",
@@ -184,7 +223,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "01980000-0000-7000-8000-000000000001"
           }
         ],
         "responses": {
@@ -209,7 +249,7 @@
         }
       }
     },
-    "/ledgers/{ledger}/report": {
+    "/v1/ledgers/{ledger}/report": {
       "get": {
         "operationId": "getLedgerReport",
         "tags": [
@@ -217,6 +257,12 @@
         ],
         "summary": "Auswertung nach HRM2 mit Zwischentotalen und Vorjahr",
         "description": "Budgetkredit, Nachtragskredite, Ist, offene Verpflichtungen, Rest und Vorjahr je Konto. Aufwand, Ertrag, Investitionsausgaben und -einnahmen stehen in getrennten Abschnitten.",
+        "x-eduksx-ability": "finance.read",
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/Ledger"
@@ -234,7 +280,8 @@
                 "cost_center"
               ],
               "default": "account_group"
-            }
+            },
+            "example": "function"
           }
         ],
         "responses": {
@@ -262,7 +309,7 @@
         }
       }
     },
-    "/commitment-credits": {
+    "/v1/commitment-credits": {
       "get": {
         "operationId": "listCommitmentCredits",
         "tags": [
@@ -270,6 +317,12 @@
         ],
         "summary": "Verpflichtungskredite mit Kontrolle",
         "description": "Bewilligter Betrag, Zusatzkredite, bisherige Ausgaben, offene Verpflichtungen und Rest je Verpflichtungskredit.",
+        "x-eduksx-ability": "finance.read",
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Liste",
@@ -310,7 +363,8 @@
         "schema": {
           "type": "string",
           "format": "uuid"
-        }
+        },
+        "example": "01980000-0000-7000-8000-000000000001"
       }
     },
     "responses": {

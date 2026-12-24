@@ -22,8 +22,12 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Budget und Jahresrechnung aus dem PDF testen ([#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23)) | Im Test |
 | Dashboard mit Grafiken testen ([#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27)) | Im Test |
 | Tabellen und Excel-Ausgabe nach den Formularsätzen testen ([#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24)) | Im Test |
-| Startskript bricht nach einem Squash-Merge ab ([#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26)) | Offen |
-| Entscheide F1–F30 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
+| Startskript nach einem Squash-Merge testen ([#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26)) | Im Test |
+| Konto anlegen testen ([#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13)) | Im Test |
+| Formeln beim Export reparieren testen ([#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14)) | Im Test |
+| Excel-Dateien und Belege vom Einchecken ausgeschlossen ([#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19)) | Im Test |
+| Sitemap aus EduKSX-UI und Signet ([#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21)) | Offen |
+| Entscheide F1–F34 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
 | DSFA bzw. Vorabkontrolle klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
@@ -47,6 +51,15 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Löschen nur nach Rückfrage.
 
 ## Sitzungen
+
+### Sitzung 24.12.2026 – Offene Punkte aus dem Konzept
+
+- Konto anlegen (`app/Finance/Excel/LedgerSheetBuilder.php`), Formeln reparieren (`LedgerRepair.php`), Grafiken zur
+  Schulgemeinde (`StatementReport::charts()`), F31–F33. Mit einer echten Abrechnung lokal geprüft und in LibreOffice neu gerechnet.
+- DB-Standard 1.4 übernommen (F34): Tabellenart und Beschreibungen in `app/Data/TableTexts.php`. Neue Tabellen dort und in
+  `docs/DATENMODELL.md` eintragen und in ihrer Migration `StrictSchema::comment()` aufrufen.
+- Die OpenAPI-Beschreibung hatte 30 Lücken gegen den API-Standard; behoben, die CI prüft sie jetzt.
+- `docker/lokal.sh` benennt einen Branch mit eigenen Commits in `docker-lokal-JJJJ-MM-TT` um, statt abzubrechen.
 
 ### Sitzung 24.12.2026 – Tabellen und Excel nach den Formularsätzen
 

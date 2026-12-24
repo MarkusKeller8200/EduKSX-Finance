@@ -28,19 +28,42 @@ function tickStep(range: number): number {
     return ([1, 2, 2.5, 5].find((f) => f * power >= raw) ?? 10) * power;
 }
 
+interface AmountBarsProps {
+    title: string;
+    valueLabel: string;
+    secondaryLabel?: string;
+    data: { label: string; cents: number; secondary_cents?: number }[];
+}
+
 /**
- * Balken «belegt / Kredit» in Franken. Die Bezeichnung steht über dem Balken, die Spalte der Werte ist
+ * Balken in Franken mit Vergleichswert. Die Bezeichnung steht über dem Balken, die Spalte der Werte ist
  * fest: So bleiben lange Namen lesbar und die Balken untereinander vergleichbar.
  */
-export function CreditBars({ title, data }: { title: string; data: CreditUsage[] }) {
+export function AmountBars({ title, valueLabel, secondaryLabel, data }: AmountBarsProps) {
     return (
         <BarChart
             title={title}
             unit="CHF"
+            valueLabel={valueLabel}
+            secondaryLabel={secondaryLabel}
+            data={data.map((d) => ({
+                label: d.label,
+                value: francs(d.cents),
+                ...(d.secondary_cents === undefined ? {} : { secondary: francs(d.secondary_cents) }),
+            }))}
+            className="[&_li]:grid-cols-[1fr_11.5rem] [&_li>span:first-child]:col-span-2"
+        />
+    );
+}
+
+/** Balken «belegt / Kredit» der Fachstelle */
+export function CreditBars({ title, data }: { title: string; data: CreditUsage[] }) {
+    return (
+        <AmountBars
+            title={title}
             valueLabel="Belegt"
             secondaryLabel="Kredit"
-            data={data.map((d) => ({ label: d.label, value: francs(d.used_cents), secondary: francs(d.credit_cents) }))}
-            className="[&_li]:grid-cols-[1fr_11.5rem] [&_li>span:first-child]:col-span-2"
+            data={data.map((d) => ({ label: d.label, cents: d.used_cents, secondary_cents: d.credit_cents }))}
         />
     );
 }

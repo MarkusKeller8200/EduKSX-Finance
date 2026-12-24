@@ -27,3 +27,13 @@ __pycache__/
 
 # Einmalpasswort des ersten Kontos (docker/lokal.sh)
 docker/einmalpasswort.txt
+
+# Echte Budgets, Rechnungen und Belege nie einchecken; erfundene Beispiele nur in tests/Fixtures
+*.[xX][lL][sS]
+*.[xX][lL][sS][xXmMbB]
+*.[xX][lL][tT][xXmM]
+*.[oO][dD][sS]
+*.[cC][sS][vV]
+*.[pP][dD][fF]
+!/tests/Fixtures/*.xlsx
+!/tests/Fixtures/*.pdf

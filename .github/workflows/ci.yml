@@ -50,6 +50,9 @@ jobs:
           composer audit --no-dev --abandoned=report
           npm audit --omit=dev --audit-level=high
 
+      - name: API-Beschreibung prüfen (Regelsatz aus EduKSX-Core)
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint openapi/finance-v1.json --ruleset .spectral.yaml --fail-severity=warn
+
       - name: Oberfläche bauen
         run: npm run build
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Data\Purposes;
+use App\Data\TableTexts;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Testing\AssertsConformance;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,6 +19,31 @@ final class ConformanceTest extends TestCase
     public function test_database(): void
     {
         $this->assertDatabaseConforms(['cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs']);
+    }
+
+    public function test_pflichtspalten(): void
+    {
+        $this->assertRequiredColumnsConform([...TableTexts::FRAMEWORK, 'user_roles']);   // Ausnahme: docs/DATENMODELL.md
+    }
+
+    public function test_beschreibungen(): void
+    {
+        $this->assertDescriptionsComplete(TableTexts::FRAMEWORK);
+    }
+
+    public function test_beschreibungen_stehen_im_datenmodell(): void
+    {
+        $document = (string) file_get_contents(base_path('docs/DATENMODELL.md'));
+        $missing = [];
+        foreach (TableTexts::descriptions() as $table => $texts) {
+            $section = explode("\n## ", explode("\n## `{$table}`\n", $document, 2)[1] ?? '', 2)[0];
+            foreach ($table === 'sessions' ? [] : array_keys($texts['columns']) as $column) {
+                if (! str_contains($section, "| `{$column}` |")) {
+                    $missing[] = "{$table}.{$column}";
+                }
+            }
+        }
+        $this->assertSame([], $missing, 'Spalten fehlen in docs/DATENMODELL.md');
     }
 
     public function test_api_basics(): void
