@@ -1,6 +1,19 @@
 # AGENTS.md – Hinweise für KI-Agenten
 
-Projekt: EduKSX-Finance.
+Projekt: EduKSX-Finance (Modulschlüssel `finance`).
+
+## Projektregeln
+
+- **Konzepte zuerst vorlegen:** Entscheide als Entwurf (Pull Request) in `docs/KONZEPT.md`, erst nach Abnahme mergen.
+- **Dateien nur nach Rückfrage löschen.**
+- **Anzeigetexte ohne Entscheidnummern** (nur in Konzepten und Code-Kommentaren).
+- **Keine echten Daten:** Excel-Dateien, Datenbanken oder Auszüge einer Schule nie committen; Tests nur mit den
+  erfundenen Arbeitsmappen aus `tests/Fixtures`.
+- **Originalgetreu bleibt Pflicht:** Änderungen an `app/Workbook` oder den Exportern brauchen einen Test, der zeigt, dass
+  ein Export ohne Änderungen identische Blätter liefert und Formelzellen nie überschrieben werden.
+- **Datenbank nach Plattform-Standard** (EduKSX-Architektur `KONZEPT-DB-GUIDELINE.md`): Datenklasse je Spalte in
+  `app/Data/DataModel.php`, Zweck je Tabelle in `app/Data/Purposes.php`, Beschreibung in `docs/DATENMODELL.md`.
+- **API nach Standard:** jede Route unter `/api/v1` steht in `openapi/finance-v1.json` (Konformitätstest).
 
 <!-- blueprint:github-ablauf -->
 

@@ -1,0 +1,190 @@
+<?php
+
+return [
+    /*
+    | Modulschlüssel aus dem Modulregister (EduKSX-Architektur docs/REGISTER-MODULE.md): englisch, Kleinbuchstaben,
+    | ohne Bindestrich, nie geändert. Benennt Fehlertypen, Tokens, Ereignisse und MCP-Werkzeuge (API-Standard G2).
+    */
+    'module' => 'finance',
+
+    /*
+    | Version des Moduls (SemVer) für Steckbrief, /health und Historie. Leer: Datei VERSION im Modul.
+    */
+    'version' => env('EDUKSX_VERSION'),
+
+    /*
+    | Steckbrief GET /.well-known/eduksx-module.json (Plattform S5, spec/v1/module-manifest.schema.json).
+    | Öffentlich: keine Geheimnisse, Adressen relativ (z. B. /docs/api). `standards` leer = die von Core.
+    */
+    'manifest' => [
+        'name' => 'EduKSX-Finance',
+        'operation_mode' => 'isolated',         // Budget und Rechnungen einer Schule: eigene Instanz je Kunde
+        'api_versions' => ['v1'],
+        'scopes_offered' => [],                 // z. B. 'glossary:terms.read'
+        'scopes_required' => [],
+        'roles' => ['reader', 'editor', 'admin'],
+        'events_emitted' => [],
+        'events_consumed' => [],                // z. B. 'ident.user.deleted' – Ident stellt nur diese Arten zu
+        'classification' => 'internal',         // Personendaten in Freitexten → Stufe «intern» (KONZEPT-DATENSCHUTZ-ZH §2)
+        'data_license' => null,
+        'urls' => [
+            'openapi' => '/api/openapi.json',
+            'security_contact' => 'https://github.com/MarkusKeller8200/EduKSX-Finance/security',
+        ],
+        'ui' => null,                           // Plugin-Beschreibung (KONZEPT-PLUGINS), sonst null
+    ],
+
+    /*
+    | Rechte und Rollen (KONZEPT-ROLLEN RO1, RO2): Recht `<ressource>.<aktion>` mit scope_action (read, write, delete,
+    | admin), label, class (normal, privileged, system) und sensitive. Rollen: Liste von Rechten bzw. Rollennamen
+    | (= alle Rechte dieser Rolle); mindestens reader, editor, admin. Ergibt `roles` und `abilities` im Steckbrief und
+    | die Matrix docs/ROLLEN-RECHTE.md (php artisan eduksx:rollen-rechte).
+    */
+    'access' => [
+        'abilities' => [
+            'finance.read' => ['scope_action' => 'read', 'label' => 'Budget und Rechnungskontrolle lesen, exportieren'],
+            'finance.write' => ['scope_action' => 'write', 'label' => 'Rechnungen und Budget bearbeiten'],
+            'finance.import' => ['scope_action' => 'admin', 'label' => 'Excel importieren, Jahre anlegen und ersetzen', 'class' => 'privileged'],
+            'finance.admin' => ['scope_action' => 'admin', 'label' => 'Konten und Rollen verwalten', 'class' => 'privileged'],
+        ],
+        'roles' => [
+            'reader' => ['finance.read'],
+            'editor' => ['reader', 'finance.write'],
+            'admin' => ['editor', 'finance.import', 'finance.admin'],
+        ],
+    ],
+
+    /*
+    | Bereitschaft GET /health (S5, API D6). Kritische Prüfungen führen bei «fail» zu 503, die übrigen zu «degraded».
+    */
+    'health' => [
+        'checks' => ['database', 'migrations', 'queue', 'storage'],
+        'critical' => ['database', 'migrations'],
+    ],
+
+    /*
+    | Routen von Core. Steckbrief und /health nur, wenn ein Modulschlüssel gesetzt ist.
+    */
+    'routes' => [
+        'manifest' => true,
+        'health' => true,
+    ],
+
+    /*
+    | Empfang von S4-Ereignissen (Plattform S4, SP6). Aktiv, sobald ein Schlüssel gesetzt ist. Mehrere Schlüssel
+    | durch Komma getrennt (Schlüsselwechsel). Tabelle: php artisan vendor:publish --tag=eduksx-events-migrations
+    */
+    'events' => [
+        'path' => 'api/v1/platform-events',
+        'keys' => array_values(array_filter(explode(',', (string) env('EDUKSX_EVENTS_KEYS', '')))),
+        'sources' => array_values(array_filter(explode(',', (string) env('EDUKSX_EVENTS_SOURCES', '')))),   // leer = alle
+        'tolerance' => 300,                     // Sekunden
+        'max_bytes' => 262144,
+        'rate_limit' => 600,                    // je Minute und Absender
+        'retention_days' => 30,                 // Ereignis-IDs für die Idempotenz
+    ],
+
+    /*
+    | Historie data_changes (DB-Standard A7, B2). Tabelle: php artisan vendor:publish --tag=eduksx-history-migrations
+    */
+    'history' => [
+        'table' => 'data_changes',
+    ],
+
+    /*
+    | Basis der Fehlertypen (API-Standard A6). Gemeinsame Typen: {base}/{code}, modul-eigene: {base}/{module}/{code}.
+    */
+    'problem_base_url' => env('EDUKSX_PROBLEM_BASE_URL', 'https://docs.eduksx.ch/problems'),
+
+    /*
+    | Pfade, deren Fehler als application/problem+json kommen (Request::is-Muster).
+    */
+    'api_paths' => ['api/*'],
+
+    /*
+    | Einstellungen und Feature-Schalter (KONZEPT-STACK ST5): Schlüssel → Definition mit type (bool, int, choice, text,
+    | email, url, secret), label, default, group, hint, min, max, unit, options, env. Ist die Umgebungsvariable `env`
+    | gesetzt, gilt ihr Wert und die Einstellung ist in der Administration gesperrt.
+    | Tabelle: php artisan vendor:publish --tag=eduksx-settings-migrations
+    */
+    'settings' => [
+        'table' => 'settings',
+        'definitions' => [
+            // 'mcp.enabled' => ['type' => 'bool', 'label' => 'MCP-Server', 'default' => false, 'env' => 'APP_MCP'],
+        ],
+    ],
+
+    /*
+    | Protokollierung (KONZEPT-PROTOKOLLIERUNG): Kanal mit 'tap' => [\EduKSX\Core\Logging\UseEduksxFormat::class] in
+    | config/logging.php. Weitere Feldnamen, deren Werte immer maskiert werden (zusätzlich zu E-Mail, Name, Token …).
+    */
+    'logging' => [
+        'mask_keys' => [],
+        // Protokollpaket für den Support (§9): öffentlicher Schlüssel (X25519, base64) aus
+        // `php artisan eduksx:protokollpaket --keypair` beim Support; das Schlüsselpaar bleibt beim Support.
+        'package' => [
+            'public_key' => env('EDUKSX_SUPPORT_PUBLIC_KEY'),
+            'sources' => null,                  // null = storage/logs; sonst Liste von Ordnern bzw. Dateien
+            'directory' => null,                // null = storage/app/eduksx/protokollpakete
+            'max_days' => 31,
+            'max_bytes' => 20 * 1024 * 1024,
+            'retention_days' => 30,
+        ],
+    ],
+
+    /*
+    | Sicherheitsprotokoll (DB-Standard A7, hash-verkettet, Frist 1 Jahr nach DB-E15). Prüfpunkt täglich ins Protokoll.
+    | Tabelle: php artisan vendor:publish --tag=eduksx-security-migrations
+    */
+    'security_log' => [
+        'table' => 'security_events',
+        'retention_days' => 365,
+    ],
+
+    /*
+    | Zeitplan von Core: Debug-Ablauf (jede Minute), Prüfpunkt Sicherheitsprotokoll, Löschen alter Protokollpakete.
+    */
+    'schedule' => true,
+
+    /*
+    | Anmeldung, Stufe 1 (KONZEPT-ANMELDUNG §3, AN5): `local` = Modul nutzt das lokale Login mit den Bausteinen von Core
+    | (Einstellungen auth.*, Sicherheitsprotokoll). Liste bekannter Passwörter: Datei mit einem Passwort je Zeile.
+    */
+    'auth' => [
+        'local' => (bool) env('EDUKSX_AUTH_LOCAL', false),
+        'admin_paths' => ['admin', 'admin/*'],
+        'login_path' => '/anmelden',
+        'password_blocklist' => env('EDUKSX_PASSWORD_BLOCKLIST'),
+    ],
+
+    /*
+    | Abruflimit «api» je Minute (API-Standard C5): je Token, sonst je Adresse.
+    */
+    'rate_limit' => [
+        'api' => (int) env('EDUKSX_RATE_LIMIT_API', 120),
+    ],
+
+    /*
+    | Sicherheitskopfzeilen (API-Standard C6, Plattform §6). frame-src ergänzen nur, wenn das Modul etwas einbettet.
+    */
+    'security_headers' => [
+        'frame_src' => ["'self'"],
+        'hsts' => 'max-age=31536000; includeSubDomains',
+    ],
+
+    /*
+    | CORS-Voreinstellung (API-Standard C6), gilt, solange das Modul keine eigene config/cors.php hat:
+    | öffentliche GET-Endpunkte für alle Herkünfte, ohne Cookies. Schreibende Endpunkte: eigene config/cors.php mit
+    | einer Liste von Herkünften je Instanz, nie «*» mit Anmeldedaten.
+    */
+    'cors' => [
+        'paths' => ['api/*'],
+        'allowed_methods' => ['GET', 'HEAD', 'OPTIONS'],
+        'allowed_origins' => ['*'],
+        'allowed_origins_patterns' => [],
+        'allowed_headers' => ['Accept', 'Accept-Language', 'Authorization', 'Content-Type', 'If-None-Match', 'X-Request-Id'],
+        'exposed_headers' => ['ETag', 'EduKSX-Release', 'Retry-After', 'X-Request-Id'],
+        'max_age' => 86400,
+        'supports_credentials' => false,
+    ],
+];
