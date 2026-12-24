@@ -22,7 +22,8 @@ final class Purposes
             'retention' => '[10 Jahre] nach Abschluss des Rechnungsjahres (Aufbewahrung Buchungsbelege), danach löschen oder dem Archiv anbieten',
             'tables' => [
                 'cost_centers', 'accounts', 'workbook_templates', 'budgets', 'budget_positions', 'budget_position_amounts',
-                'budget_position_values', 'ledgers', 'ledger_accounts', 'invoices', 'receipts',
+                'budget_position_values', 'budget_account_notes', 'ledgers', 'ledger_accounts', 'invoices', 'receipts',
+                'supplementary_credits', 'commitment_credits', 'commitment_supplements',
             ],
         ],
         'accounts' => [
@@ -42,6 +43,24 @@ final class Purposes
             'recipients' => 'Verwaltung des Moduls',
             'retention' => '[10 Jahre] wie die Daten; personenbezogene Werte nie gespeichert (nur «geändert»)',
             'tables' => ['data_changes'],
+        ],
+        'security_log' => [
+            'purpose' => 'Informationssicherheit: Anmeldungen, zweiter Faktor und Änderungen an Konten nachvollziehen; keine Verhaltenskontrolle',
+            'basis' => 'Pflicht zur Informationssicherheit (§ 7 IDG)',
+            'scope' => 'Organisation',
+            'subjects' => 'Personen mit Konto',
+            'recipients' => 'Verwaltung des Moduls',
+            'retention' => '[1 Jahr], Änderungen an Rechten [5 Jahre]; danach leere Hülle in der Prüfkette',
+            'tables' => ['security_events', 'security_holds', 'security_hold_entries', 'security_hold_requests', 'security_target_ends'],
+        ],
+        'operation' => [
+            'purpose' => 'Betrieb: Einstellungen des Moduls',
+            'basis' => 'Betrieb der Anwendung',
+            'scope' => 'Plattform/intern',
+            'subjects' => 'keine (Kontaktangaben der Schule im Impressum)',
+            'recipients' => 'Verwaltung des Moduls; Impressum öffentlich',
+            'retention' => 'bis zur nächsten Änderung',
+            'tables' => ['settings'],
         ],
     ];
 

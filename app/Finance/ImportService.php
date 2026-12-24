@@ -2,6 +2,7 @@
 
 namespace App\Finance;
 
+use App\Enums\BudgetStatus;
 use App\Enums\TemplateType;
 use App\Finance\Excel\BudgetLayout;
 use App\Finance\Excel\Finding;
@@ -15,6 +16,7 @@ use App\Models\CostCenter;
 use App\Models\Invoice;
 use App\Models\Ledger;
 use App\Models\LedgerAccount;
+use App\Models\SupplementaryCredit;
 use App\Models\WorkbookTemplate;
 use App\Support\Money;
 use App\Support\Tenant;
@@ -65,6 +67,7 @@ final class ImportService
                 if (! $replace) {
                     throw new RuntimeException("Die Rechnungskontrolle {$year} besteht bereits. Zum Ersetzen «bestehende ersetzen» wählen.");
                 }
+                $this->assertReplaceable($existing);
                 $existing->delete();
             }
             $template = $this->storeTemplate($path, $originalName, TemplateType::Ledger, $findings);
@@ -126,6 +129,9 @@ final class ImportService
                 if (! $replace) {
                     throw new RuntimeException("Das Budget {$year} besteht bereits. Zum Ersetzen «bestehende ersetzen» wählen.");
                 }
+                if ($existing->status !== BudgetStatus::Draft) {
+                    throw new RuntimeException("Das Budget {$year} ist nicht mehr im Entwurf (Stand: {$existing->status->label()}) und lässt sich nicht ersetzen.");
+                }
                 $existing->delete();
             }
             $template = $this->storeTemplate($path, $originalName, TemplateType::Budget, $findings);
@@ -180,6 +186,16 @@ final class ImportService
                 'counts' => ['Konten' => count($accounts), 'Positionen' => count($positions), 'Kostenstellen' => count($centers)],
             ];
         }));
+    }
+
+    /** Beschlossene Kredite und ihre Zuordnungen stehen nicht im Excel; ein Ersetzen würde sie verlieren. */
+    private function assertReplaceable(Ledger $ledger): void
+    {
+        $accounts = LedgerAccount::query()->where('ledger_id', $ledger->id)->select('id');
+        if (SupplementaryCredit::query()->whereIn('ledger_account_id', clone $accounts)->exists()
+            || Invoice::query()->whereIn('ledger_account_id', clone $accounts)->whereNotNull('commitment_credit_id')->exists()) {
+            throw new RuntimeException("Zur Rechnungskontrolle {$ledger->year} gibt es Nachtrags- oder Verpflichtungskredite. Sie lässt sich nicht aus Excel ersetzen.");
+        }
     }
 
     /**

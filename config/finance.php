@@ -2,6 +2,11 @@
 
 return [
     /*
+    | Commit des laufenden Images (Docker-Build), für «Quellcode» in der Fusszeile (AGPL-3.0 §13). Leer = Branch main.
+    */
+    'commit' => env('APP_COMMIT'),
+
+    /*
     | Ablage der Original-Arbeitsmappen (Vorlagen für den Export) und der Exporte. Privat, nie öffentlich ausgeliefert.
     */
     'disk' => env('FINANCE_DISK', 'local'),

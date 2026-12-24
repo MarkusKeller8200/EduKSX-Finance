@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $title
  * @property string|null $overview_label
  * @property int|null $budget_cents
+ * @property string|null $overrun_reason Begründung einer Kreditüberschreitung (Gemeindegesetz §116)
  * @property-read CostCenter $costCenter
  * @property-read Account $account
  * @property-read Ledger $ledger
@@ -59,6 +60,12 @@ class LedgerAccount extends FinanceModel
     public function invoiceRecords(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    /** @return HasMany<SupplementaryCredit, $this> */
+    public function supplementaryCredits(): HasMany
+    {
+        return $this->hasMany(SupplementaryCredit::class);
     }
 
     /** Vollständige Kontonummer, z. B. 1130.3104.00 */

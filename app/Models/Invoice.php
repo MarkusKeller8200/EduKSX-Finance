@@ -26,6 +26,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $split_group_id
  * @property string|null $receipt_id
  * @property-read Receipt|null $receipt
+ * @property string|null $commitment_credit_id
+ * @property-read CommitmentCredit|null $commitmentCredit
  * @property int $sort_order
  * @property-read LedgerAccount $ledgerAccount
  */
@@ -44,6 +46,18 @@ class Invoice extends FinanceModel
     public function receipt(): BelongsTo
     {
         return $this->belongsTo(Receipt::class);
+    }
+
+    /** @return BelongsTo<CommitmentCredit, $this> */
+    public function commitmentCredit(): BelongsTo
+    {
+        return $this->belongsTo(CommitmentCredit::class);
+    }
+
+    /** Offene Verpflichtung: bestellt bzw. geplant, aber noch ohne Rechnungsbetrag */
+    public function openCents(): int
+    {
+        return $this->amount_cents === null ? (int) $this->planned_cents : 0;
     }
 
     /** Link zum Beleg: abgelegtes PDF im Modul, sonst der eingetragene Link (z. B. SharePoint) */

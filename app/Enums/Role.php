@@ -17,4 +17,14 @@ enum Role: string
             self::Admin => 'Verwalten',
         };
     }
+
+    /** @return list<string> Rolle samt den enthaltenen Rollen (Tabelle user_roles) */
+    public function withIncluded(): array
+    {
+        return match ($this) {
+            self::Reader => ['reader'],
+            self::Editor => ['reader', 'editor'],
+            self::Admin => ['reader', 'editor', 'admin'],
+        };
+    }
 }

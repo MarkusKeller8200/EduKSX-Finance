@@ -27,6 +27,10 @@
     },
     {
       "name": "Budget"
+    },
+    {
+      "name": "Verpflichtungskredite",
+      "description": "Kredite über mehrere Jahre"
     }
   ],
   "paths": {
@@ -201,6 +205,89 @@
           },
           "404": {
             "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/ledgers/{ledger}/report": {
+      "get": {
+        "operationId": "getLedgerReport",
+        "tags": [
+          "Rechnungskontrolle"
+        ],
+        "summary": "Auswertung nach HRM2 mit Zwischentotalen und Vorjahr",
+        "description": "Budgetkredit, Nachtragskredite, Ist, offene Verpflichtungen, Rest und Vorjahr je Konto. Aufwand, Ertrag, Investitionsausgaben und -einnahmen stehen in getrennten Abschnitten.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Ledger"
+          },
+          {
+            "name": "dimension",
+            "in": "query",
+            "required": false,
+            "description": "Gliederung der Auswertung",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "account_group",
+                "function",
+                "cost_center"
+              ],
+              "default": "account_group"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Auswertung",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Report"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/commitment-credits": {
+      "get": {
+        "operationId": "listCommitmentCredits",
+        "tags": [
+          "Verpflichtungskredite"
+        ],
+        "summary": "Verpflichtungskredite mit Kontrolle",
+        "description": "Bewilligter Betrag, Zusatzkredite, bisherige Ausgaben, offene Verpflichtungen und Rest je Verpflichtungskredit.",
+        "responses": {
+          "200": {
+            "description": "Liste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CommitmentCredit"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -402,6 +489,153 @@
           },
           "lock_version": {
             "type": "integer"
+          }
+        }
+      },
+      "ReportAmounts": {
+        "type": "object",
+        "description": "Beträge in Rappen",
+        "properties": {
+          "budget_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "supplement_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "credit_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "actual_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "open_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "available_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "previous_cents": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "ledger_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "dimension": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ReportAmounts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "CommitmentCredit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "credit_type": {
+            "type": "string",
+            "enum": [
+              "object",
+              "framework"
+            ]
+          },
+          "expense_kind": {
+            "type": "string",
+            "enum": [
+              "new",
+              "tied"
+            ]
+          },
+          "gross_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "contributions_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "settled"
+            ]
+          },
+          "decided_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "settled_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "accepted_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "control": {
+            "type": "object"
           }
         }
       }

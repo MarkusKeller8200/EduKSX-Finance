@@ -14,7 +14,7 @@ Finanzsoftware der Gemeinde. Keine Belegablage (Belege bleiben z. B. in SharePoi
 
 | Begriff | Bedeutung | Excel |
 | --- | --- | --- |
-| Kostenstelle | Organisationseinheit, z. B. 1130 Mettmi | Blattname «1130 …» bzw. «1130.xxxx» |
+| Kostenstelle | Organisationseinheit, z. B. 1130 Schule A | Blattname «1130 …» bzw. «1130.xxxx» |
 | Sachkonto | Kontoart, z. B. 3104.00 Lehrmittel | «xx30.3104.00» |
 | Konto (Rechnungskontrolle) | Kostenstelle × Sachkonto | ein Blatt «1130.3104» |
 | Budgetposition | Zeile mit Menge × Kosten × Faktor und Anteilen | Zeile der «Hilfstabelle» |

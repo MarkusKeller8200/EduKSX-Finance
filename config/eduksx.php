@@ -29,6 +29,7 @@ return [
         'data_license' => null,
         'urls' => [
             'openapi' => '/api/openapi.json',
+            'docs' => '/api/docs',
             'security_contact' => 'https://github.com/MarkusKeller8200/EduKSX-Finance/security',
         ],
         'ui' => null,                           // Plugin-Beschreibung (KONZEPT-PLUGINS), sonst null
@@ -44,13 +45,15 @@ return [
         'abilities' => [
             'finance.read' => ['scope_action' => 'read', 'label' => 'Budget und Rechnungskontrolle lesen, exportieren'],
             'finance.write' => ['scope_action' => 'write', 'label' => 'Rechnungen und Budget bearbeiten'],
+            'finance.credits' => ['scope_action' => 'write', 'label' => 'Beschlüsse erfassen: Budget, Nachtrags- und Verpflichtungskredite'],
             'finance.import' => ['scope_action' => 'admin', 'label' => 'Excel importieren, Jahre anlegen und ersetzen', 'class' => 'privileged'],
-            'finance.admin' => ['scope_action' => 'admin', 'label' => 'Konten und Rollen verwalten', 'class' => 'privileged'],
+            'finance.admin' => ['scope_action' => 'admin', 'label' => 'Konten, Rollen und Einstellungen verwalten', 'class' => 'privileged'],
+            'administration.access' => ['scope_action' => 'admin', 'label' => 'Zugang zur Administration', 'class' => 'privileged'],
         ],
         'roles' => [
             'reader' => ['finance.read'],
             'editor' => ['reader', 'finance.write'],
-            'admin' => ['editor', 'finance.import', 'finance.admin'],
+            'admin' => ['editor', 'finance.credits', 'finance.import', 'finance.admin', 'administration.access'],
         ],
     ],
 
@@ -110,7 +113,20 @@ return [
     'settings' => [
         'table' => 'settings',
         'definitions' => [
-            // 'mcp.enabled' => ['type' => 'bool', 'label' => 'MCP-Server', 'default' => false, 'env' => 'APP_MCP'],
+            'finance.capitalization_threshold_chf' => [
+                'type' => 'int', 'label' => 'Aktivierungsgrenze', 'default' => 0, 'min' => 0, 'max' => 10_000_000, 'unit' => 'CHF', 'group' => 'finance',
+                'hint' => 'Ab diesem Betrag gehört eine Anschaffung in die Investitionsrechnung. Die Gemeinde legt die Grenze fest. 0 = kein Hinweis.',
+            ],
+            'finance.warn_percent' => [
+                'type' => 'int', 'label' => 'Warnung, wenn ein Kredit ausgeschöpft ist zu', 'default' => 90, 'min' => 50, 'max' => 100, 'unit' => '%', 'group' => 'finance',
+            ],
+            'site.operator' => ['type' => 'text', 'label' => 'Betreiberin', 'group' => 'imprint', 'hint' => 'Name der Schule oder Gemeinde'],
+            'site.address' => ['type' => 'text', 'label' => 'Anschrift', 'group' => 'imprint'],
+            'site.contact' => ['type' => 'email', 'label' => 'E-Mail für Anfragen', 'group' => 'imprint'],
+            'site.privacy_contact' => ['type' => 'email', 'label' => 'E-Mail für den Datenschutz', 'group' => 'imprint'],
+            'site.pages_url' => ['type' => 'url', 'label' => 'Übersichtsseite (GitHub Pages)', 'default' => 'https://markuskeller8200.github.io/EduKSX-Finance/', 'group' => 'links'],
+            'site.issues_url' => ['type' => 'url', 'label' => 'Fehler melden', 'default' => 'https://github.com/MarkusKeller8200/EduKSX-Finance/issues/new/choose', 'group' => 'links'],
+            'site.support_url' => ['type' => 'url', 'label' => 'Unterstützen (Ko-fi)', 'default' => 'https://ko-fi.com/markussxch', 'group' => 'links'],
         ],
     ],
 
@@ -151,10 +167,33 @@ return [
     | (Einstellungen auth.*, Sicherheitsprotokoll). Liste bekannter Passwörter: Datei mit einem Passwort je Zeile.
     */
     'auth' => [
-        'local' => (bool) env('EDUKSX_AUTH_LOCAL', false),
+        'local' => (bool) env('EDUKSX_AUTH_LOCAL', true),
         'admin_paths' => ['admin', 'admin/*'],
         'login_path' => '/anmelden',
         'password_blocklist' => env('EDUKSX_PASSWORD_BLOCKLIST'),
+        'step_up_minutes' => 10,
+    ],
+
+    /*
+    | Seite zum Bestätigen des zweiten Faktors (Core `Auth\\StepUp`), eigene Ansicht. Geprüft wird mit App\\Access\\SecondFactor.
+    */
+    'step_up' => [
+        'routes' => true,
+        'path' => 'bestaetigen',
+        'middleware' => ['web', 'auth'],
+        'view' => 'auth.step-up',
+        'home' => '/',
+        'own_factor' => false,
+    ],
+
+    /*
+    | Suchmaschinen (KONZEPT-MODULVORLAGE §4.5): nur öffentliche Informationsseiten, nur in der Produktion.
+    */
+    'search_index' => [
+        'enabled' => true,
+        'public_paths' => ['/hilfe', '/versionen', '/entwickler', '/ki-hinweise', '/datenschutz', '/rechtliches', '/impressum'],
+        'asset_paths' => ['/build/'],
+        'setting' => null,
     ],
 
     /*

@@ -44,12 +44,7 @@ final class CreateUser extends Command
                 'name' => (string) $this->argument('name'),
                 'password' => Hash::make($password),
             ]);
-            $roles = match ($role) {
-                Role::Admin => ['reader', 'editor', 'admin'],
-                Role::Editor => ['reader', 'editor'],
-                Role::Reader => ['reader'],
-            };
-            foreach ($roles as $name) {
+            foreach ($role->withIncluded() as $name) {
                 DB::table('user_roles')->insert(['user_id' => $user->id, 'role' => $name, 'created_at' => now()]);
             }
         }));

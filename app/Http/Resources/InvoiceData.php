@@ -32,6 +32,7 @@ final class InvoiceData
                 'size_bytes' => $invoice->receipt->size_bytes,
                 'url' => $invoice->receipt->url(),
             ],
+            'commitment_credit_id' => $invoice->commitment_credit_id,
             'split_group_id' => $invoice->split_group_id,
             'lock_version' => $invoice->lock_version,
         ];

@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureSecondFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetTenant;
 use EduKSX\Core\Eloquent\StaleModel;
+use EduKSX\Core\Http\Middleware\SessionTimeout;
 use EduKSX\Core\Http\Problem;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
@@ -21,10 +24,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
+            SessionTimeout::class,
+            EnsureAccountActive::class,
             SetTenant::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        $middleware->alias(['second-factor' => EnsureSecondFactor::class]);
         // Mandant vor dem Laden von Modellen aus der Route (globaler Scope, B1), nach der Anmeldung
         $middleware->appendToPriorityList(Authenticate::class, SetTenant::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, SetTenant::class);

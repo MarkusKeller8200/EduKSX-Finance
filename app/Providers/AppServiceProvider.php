@@ -2,10 +2,15 @@
 
 namespace App\Providers;
 
+use App\Access\SecondFactor;
 use App\Data\DataModel;
 use App\Models\User;
 use EduKSX\Core\Access\Abilities;
+use EduKSX\Core\Auth\LocalLogin;
+use EduKSX\Core\Auth\StepUp;
 use EduKSX\Core\Data\DataClasses;
+use EduKSX\Core\Settings\Settings;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,5 +24,8 @@ class AppServiceProvider extends ServiceProvider
         DataClasses::define(DataModel::classes());
         // Rechte über Rollen der Datenbank des Moduls (KONZEPT-ROLLEN RO1–RO3)
         Abilities::registerGates(fn ($user) => $user instanceof User ? $user->roleNames() : []);
+        LocalLogin::register($this->app->make(Settings::class));
+        StepUp::verifyUsing(fn (Authenticatable $user, string $code): bool => $user instanceof User && SecondFactor::verify($user, $code));
+        StepUp::ownFactorUsing(fn (Authenticatable $user): bool => $user instanceof User && $user->hasSecondFactor());
     }
 }

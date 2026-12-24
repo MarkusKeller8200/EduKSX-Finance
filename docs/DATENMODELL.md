@@ -43,7 +43,7 @@ Sitzung der Website (Laravel) · Geltungsbereich: Hilfstabelle · Herkunft: Anme
 
 ## `cost_centers`
 
-Kostenstelle, z. B. 1130 «ICT Fachstelle Mettmi» · Geltungsbereich: Organisation · Herkunft: Import (Übersicht bzw. Blattnamen)
+Kostenstelle, z. B. 1130 «ICT Fachstelle A» · Geltungsbereich: Organisation · Herkunft: Import (Übersicht bzw. Blattnamen)
 
 | Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
 | --- | --- | --- | --- | --- |

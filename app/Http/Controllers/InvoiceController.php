@@ -42,7 +42,11 @@ final class InvoiceController extends Controller
 
             return back()->with('success', 'Rechnung auf '.count($parts).' Konten aufgeteilt.');
         }
-        $service->createInvoice($account, $data);
+        try {
+            $service->createInvoice($account, $data);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['commitment_credit_id' => $e->getMessage()]);
+        }
 
         return back()->with('success', 'Rechnung erfasst.');
     }
@@ -50,16 +54,21 @@ final class InvoiceController extends Controller
     public function update(Request $request, Invoice $invoice, LedgerService $service): RedirectResponse
     {
         $data = $this->validated($request) + $request->validate(['lock_version' => ['nullable', 'integer']]);
-        $service->updateInvoice($invoice, $data, $data['lock_version'] ?? null);
+        try {
+            $service->updateInvoice($invoice, $data, $data['lock_version'] ?? null);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['commitment_credit_id' => $e->getMessage()]);
+        }
 
         return back()->with('success', 'Rechnung gespeichert.');
     }
 
     public function destroy(Request $request, Invoice $invoice, LedgerService $service): RedirectResponse
     {
-        $service->deleteInvoice($invoice, $request->integer('lock_version', $invoice->lock_version));
-
-        return back()->with('success', 'Rechnung gelöscht.');
+        return $this->attempt(
+            fn () => $service->deleteInvoice($invoice, $request->integer('lock_version', $invoice->lock_version)),
+            'Rechnung gelöscht.',
+        );
     }
 
     /** @return array<string, mixed> */
@@ -77,6 +86,7 @@ final class InvoiceController extends Controller
             'decision' => ['nullable', 'string', 'max:300'],
             'note' => ['nullable', 'string', 'max:1000'],
             'inventory_ref' => ['nullable', 'string', 'max:100'],
+            'commitment_credit_id' => ['nullable', 'uuid'],
             'receipt_name' => ['nullable', 'string', 'max:300'],
             'receipt_url' => ['nullable', 'url:https,http', 'max:2000'],
             'receipt' => ['nullable', 'file', 'extensions:pdf', 'mimetypes:application/pdf', 'max:'.(int) config('finance.max_receipt_kb')],
