@@ -1,5 +1,6 @@
 <?php
 
+use EduKSX\Core\Logging\UseEduksxFormat;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -60,6 +61,8 @@ return [
 
         'single' => [
             'driver' => 'single',
+            // eine Zeile JSON, Personendaten maskiert (KONZEPT-PROTOKOLLIERUNG §6)
+            'tap' => [UseEduksxFormat::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
@@ -67,6 +70,8 @@ return [
 
         'daily' => [
             'driver' => 'daily',
+            // eine Zeile JSON, Personendaten maskiert (KONZEPT-PROTOKOLLIERUNG §6)
+            'tap' => [UseEduksxFormat::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => env('LOG_DAILY_DAYS', 14),
@@ -96,6 +101,8 @@ return [
 
         'stderr' => [
             'driver' => 'monolog',
+            // eine Zeile JSON, Personendaten maskiert (KONZEPT-PROTOKOLLIERUNG §6)
+            'tap' => [UseEduksxFormat::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
             'formatter' => env('LOG_STDERR_FORMATTER'),

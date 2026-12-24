@@ -18,12 +18,12 @@ final class InfoTest extends TestCase
         }
         $this->get('/impressum')->assertOk();
         $this->get('/api/docs')->assertOk()->assertInertia(fn (Assert $p) => $p->component('info/api')->has('endpoints', 7));
-        $this->get('/sitemap')->assertOk()->assertInertia(fn (Assert $p) => $p->has('groups', 2));
+        $this->get('/sitemap')->assertOk()->assertInertia(fn (Assert $p) => $p->component('info/sitemap'));
     }
 
     public function test_bilder_der_hilfe_vorhanden(): void
     {
-        preg_match_all('/\]\((\/hilfe\/[^)]+)\)/', (string) file_get_contents(resource_path('content/hilfe.md')), $images);
+        preg_match_all('/\]\((\/hilfebilder\/[^)]+)\)/', (string) file_get_contents(resource_path('content/hilfe.md')), $images);
         $this->assertNotEmpty($images[1]);
         foreach ($images[1] as $image) {
             $this->assertFileExists(public_path($image));

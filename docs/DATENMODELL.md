@@ -32,6 +32,7 @@ Konto einer Person, die im Modul arbeitet · Geltungsbereich: Organisation · He
 | `two_factor_confirmed_at` | timestamptz | Zweiter Faktor eingerichtet am | «Mein Konto» | intern |
 | `two_factor_last_step` | bigint | Letzter benutzter Zeitschritt | verhindert doppelte Verwendung eines Codes | intern |
 | `disabled_at` | timestamptz | Gesperrt am | Administration | intern |
+| `one_time_password_at` | timestamptz | Einmalpasswort ausgestellt am; leer, sobald ein eigenes gesetzt ist | Administration, `finance:benutzer` | intern |
 
 ## `user_roles`
 

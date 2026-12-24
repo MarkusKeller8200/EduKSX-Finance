@@ -47,6 +47,7 @@ final class AccountController extends Controller
             $user = User::query()->create([
                 'organization_id' => Tenant::id(), 'name' => $data['name'], 'email' => $data['email'], 'password' => Hash::make($password),
             ]);
+            $user->forceFill(['one_time_password_at' => now()])->save();
             $this->assign($user, Role::from($data['role']));
         });
 
@@ -80,7 +81,7 @@ final class AccountController extends Controller
         $user = $this->find($account);
         $password = Str::password(20, symbols: false);
         DB::transaction(function () use ($request, $user, $password) {
-            $user->update(['password' => Hash::make($password)]);
+            $user->forceFill(['password' => Hash::make($password), 'one_time_password_at' => now()])->save();
             DB::table('sessions')->where('user_id', $user->id)->where('id', '!=', $request->session()->getId())->delete();
             SecondFactor::log('password.reset', $user, ['target' => $user->id], $request->user() instanceof User ? $request->user() : null);
         });

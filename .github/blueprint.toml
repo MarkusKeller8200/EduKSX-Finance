@@ -105,7 +105,7 @@ akzent = "#f2b705"
 # «besonders schützenswert» oder öffentlichen Organen zusätzlich ein Issue «DSFA bzw. Vorabkontrolle klären».
 # Der Blueprint sagt nichts über Datenschutzkonformität aus – das ist Aufgabe des Projekts.
 daten = "Personendaten"           # "keine Personendaten", "Personendaten" oder "besonders schützenswert"; leer = nicht erhoben
-schutzbedarf = "intern"           # "öffentlich", "intern", "vertraulich", "geheim"
+schutzbedarf = "vertraulich"      # "öffentlich", "intern", "vertraulich", "geheim"
 recht = ["IDG (Kanton Zürich)"]   # anwendbares Recht, z. B. ["IDG (Kanton Zürich)"] oder ["DSG"]
 oeffentliches_organ = true        # Anwendung für ein öffentliches Organ (Schule, Gemeinde, Kanton, Bund)
 # Register der Datenschutz-Auflagen ab Personendaten (#199): Auflagen des privacy-reviewer mit Nummer, Schwere und

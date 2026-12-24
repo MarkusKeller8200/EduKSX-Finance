@@ -18,6 +18,8 @@ REPO=https://github.com/MarkusKeller8200/EduKSX-Finance.git
 CONTAINER=eduksx-finance
 IMAGE=eduksx-finance:lokal
 TESTBRANCH=docker-lokal
+ERSTES_KONTO=admin@example.org
+PASSWORT_DATEI=docker/einmalpasswort.txt
 # Git Bash soll Pfade in Docker-Befehlen nicht in Windows-Pfade umschreiben
 export MSYS_NO_PATHCONV=1
 
@@ -88,6 +90,34 @@ auschecken_und_mergen() { # [branch]
     [ -f docker/compose.lokal.yaml ] || fehler "Dieser Stand enthält noch keine Docker-Dateien. Bitte den Arbeitsbranch wählen."
 }
 
+# Erstes Konto mit Einmalpasswort: Das Passwort steht nur in der Datei, nie in der Ausgabe oder im Protokoll
+einmalpasswort() { # adresse
+    local passwort offen
+    if ! passwort="$(docker exec -u www-data "$CONTAINER" php artisan finance:benutzer "$ERSTES_KONTO" Administration --rolle=admin --erstes)"; then
+        echo "[Hinweis] Das erste Konto liess sich nicht anlegen. Von Hand: docker exec -it -u www-data $CONTAINER php artisan finance:benutzer --help" >&2
+        return 0
+    fi
+    if [ -n "$passwort" ]; then
+        rm -f "$PASSWORT_DATEI"
+        (
+            umask 077
+            printf '%s\n' \
+                "EduKSX-Finance: erste Anmeldung" "" \
+                "Adresse:        $1" "E-Mail:         $ERSTES_KONTO" "Einmalpasswort: $passwort" "" \
+                "Bei der ersten Anmeldung ein eigenes Passwort setzen. Der nächste Lauf des Skripts löscht diese Datei." \
+                > "$PASSWORT_DATEI"
+        )
+    elif [ -f "$PASSWORT_DATEI" ]; then
+        # eigenes Passwort gesetzt: Datei wird nicht mehr gebraucht
+        offen="$(docker exec -u www-data "$CONTAINER" sqlite3 storage/app/database/finance.sqlite \
+            "select count(*) from users where email = '$ERSTES_KONTO' and one_time_password_at is not null")"
+        [ "$offen" != 0 ] || rm -f "$PASSWORT_DATEI"
+    fi
+    if [ -f "$PASSWORT_DATEI" ]; then
+        echo "Erste Anmeldung:       $(pwd -W 2>/dev/null || pwd)/$PASSWORT_DATEI"
+    fi
+}
+
 bauen_und_starten() {
     local projekt alt neu port
     echo "Stand: $(git log -1 --format='%h %s')"
@@ -127,7 +157,7 @@ bauen_und_starten() {
     port="$(docker port "$CONTAINER" 80/tcp | head -n 1)"
     echo
     echo "Container «$CONTAINER» läuft: http://localhost:${port##*:}"
-    echo "Erstes Konto anlegen:  docker exec -it -u www-data $CONTAINER php artisan finance:benutzer name@schule.ch \"Vorname Name\" --rolle=admin"
+    einmalpasswort "http://localhost:${port##*:}"
     echo "Protokoll:             docker logs -f $CONTAINER"
     echo "Anhalten:              docker stop $CONTAINER"
 }

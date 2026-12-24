@@ -1,22 +1,33 @@
+import { infoGroup, navGroups } from '@/navigation';
 import { type SharedData } from '@/types';
 import {
     Alert,
+    APPEARANCE_COMMAND,
     AppearanceButton,
     AppFooter,
     BrandWordmark,
     type BreadcrumbItem,
     Breadcrumbs,
+    cn,
     ColorSchemeToggle,
+    type CommandItem,
+    CommandPaletteButton,
     ContrastToggle,
-    type NavGroup,
+    FullscreenButton,
     SidebarLayout,
     SideNav,
     SideNavHeader,
     SideNavUser,
     useColorScheme,
     useContrast,
+    useViewAlign,
+    useViewWidth,
+    viewAlignClass,
+    ViewAlignToggle,
+    viewWidthClass,
+    ViewWidthToggle,
 } from '@eduksx/ui';
-import { ChartColumn, FileUp, House, Landmark, LogIn, LogOut, Receipt, Settings, ShieldCheck, Wallet } from '@eduksx/ui/lucide';
+import { CircleHelp, LogOut, Map, Settings } from '@eduksx/ui/lucide';
 import { Head, router, usePage } from '@inertiajs/react';
 import { type MouseEvent, type ReactNode } from 'react';
 
@@ -49,66 +60,30 @@ function visit(e: MouseEvent) {
 }
 
 export default function AppLayout({ title, current, breadcrumbs = [], children }: Props) {
-    const { auth, flash, years, links, version, build } = usePage<SharedData>().props;
+    const props = usePage<SharedData>().props;
+    const { auth, flash, links, version, build } = props;
     const [scheme, setScheme] = useColorScheme();
     const [contrast, setContrast] = useContrast();
+    const [view, setView] = useViewWidth();
+    const [align] = useViewAlign();
+    const width = viewWidthClass(view);
     const user = auth.user;
 
-    const groups: NavGroup[] = user
-        ? [
-              { id: 'home', label: 'Übersicht', icon: <House />, href: '/' },
-              ...(years.ledgers.length > 0
-                  ? [
-                        {
-                            id: 'ledger',
-                            label: 'Kostenkontrolle',
-                            icon: <Receipt />,
-                            color: 'var(--chart-2)',
-                            items: years.ledgers.map((l) => ({ id: `ledger-${l.id}`, label: String(l.year), href: `/rechnungskontrolle/${l.id}` })),
-                        },
-                    ]
-                  : []),
-              ...(years.budgets.length > 0
-                  ? [
-                        {
-                            id: 'budget',
-                            label: 'Budget',
-                            icon: <Wallet />,
-                            color: 'var(--chart-1)',
-                            items: years.budgets.map((b) => ({ id: `budget-${b.id}`, label: String(b.year), href: `/budget/${b.id}` })),
-                        },
-                    ]
-                  : []),
-              { id: 'commitments', label: 'Verpflichtungskredite', icon: <Landmark />, href: '/verpflichtungskredite' },
-              {
-                  id: 'reports',
-                  label: 'Auswertung HRM2',
-                  icon: <ChartColumn />,
-                  color: 'var(--chart-3)',
-                  items: [
-                      ...years.ledgers.map((l) => ({ id: `report-${l.id}`, label: String(l.year), href: `/auswertung/${l.id}` })),
-                      { id: 'guide', label: 'Kontierungshilfe', href: '/kontierung' },
-                  ],
-              },
-              ...(auth.can.import ? [{ id: 'import', label: 'Excel importieren', icon: <FileUp />, href: '/import' }] : []),
-              ...(auth.can.admin
-                  ? [
-                        {
-                            id: 'admin',
-                            label: 'Administration',
-                            icon: <ShieldCheck />,
-                            color: 'var(--chart-4)',
-                            items: [
-                                { id: 'admin-overview', label: 'Übersicht', href: '/admin' },
-                                { id: 'admin-accounts', label: 'Konten und Rollen', href: '/admin/konten' },
-                                { id: 'admin-cost-centers', label: 'Kostenstellen', href: '/admin/kostenstellen' },
-                                { id: 'admin-settings', label: 'Einstellungen', href: '/admin/einstellungen' },
-                            ],
-                        },
-                    ]
-                  : []),
-          ]
-        : [{ id: 'login', label: 'Anmelden', icon: <LogIn />, href: '/anmelden' }];
+    const groups = navGroups(props);
+    const commands: CommandItem[] = [...groups, infoGroup].flatMap((g) => {
+        const open = (id: string, label: string, href: string, group: string) => ({
+            id,
+            group,
+            label,
+            icon: g.icon,
+            suggested: g.id !== 'info',
+            onSelect: () => router.visit(href),
+        });
+        return [
+            ...(g.href ? [open(g.id, g.label, g.href, 'Seiten')] : []),
+            ...(g.items ?? []).flatMap((i) => (i.href ? [open(i.id, `${g.id === 'info' ? '' : `${g.label} `}${i.label}`, i.href, g.label)] : [])),
+        ];
+    });
 
     return (
         <div onClick={visit}>
@@ -117,7 +92,13 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                 Zum Inhalt springen
             </a>
             <SidebarLayout
-                header={<SideNavHeader brand={<BrandWordmark brand="education" suffix="Finance" />} homeHref="/" />}
+                header={
+                    <SideNavHeader
+                        brand={<BrandWordmark brand="education" suffix="Finance" />}
+                        organization={user?.organization ?? undefined}
+                        homeHref="/"
+                    />
+                }
                 nav={<SideNav groups={groups} current={current} storageKey="finance" />}
                 footer={
                     user && (
@@ -126,6 +107,8 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                             detail={user.email}
                             items={[
                                 { id: 'settings', label: 'Mein Konto', icon: <Settings />, onSelect: () => router.visit('/einstellungen') },
+                                { id: 'help', label: 'Hilfe', icon: <CircleHelp />, onSelect: () => router.visit('/hilfe') },
+                                { id: 'sitemap', label: 'Sitemap', icon: <Map />, onSelect: () => router.visit('/sitemap') },
                                 {
                                     id: 'logout',
                                     label: 'Abmelden',
@@ -143,7 +126,14 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                             <Breadcrumbs items={breadcrumbs.length > 0 ? breadcrumbs : [{ label: title }]} />
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
-                            <ColorSchemeToggle value={scheme} onChange={setScheme} className="desk:inline-flex hidden" />
+                            <CommandPaletteButton items={[...commands, APPEARANCE_COMMAND]} />
+                            {/* Hülle, weil die Bausteine ihre eigene Anzeige setzen; auf dem Handy über «Darstellung» */}
+                            <div className="desk:flex hidden items-center gap-1">
+                                <ViewWidthToggle value={view} onChange={setView} />
+                                <ViewAlignToggle />
+                                <FullscreenButton />
+                                <ColorSchemeToggle value={scheme} onChange={setScheme} />
+                            </div>
                             <ContrastToggle value={contrast} onChange={setContrast} />
                             <AppearanceButton />
                         </div>
@@ -154,7 +144,7 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                     <main
                         id="inhalt"
                         tabIndex={-1}
-                        className="max-w-page-wide desk:p-6 mx-auto flex w-full min-w-0 flex-1 flex-col gap-5 p-4 outline-none"
+                        className={cn('desk:p-6 flex w-full min-w-0 flex-1 flex-col gap-5 p-4 outline-none', width, viewAlignClass(align, true))}
                     >
                         {flash.success && (
                             <Alert variant="success" announce>
@@ -180,6 +170,7 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                         issuesUrl={links.issues || undefined}
                         links={[
                             { label: 'Impressum', href: '/impressum' },
+                            { label: 'Daten: nicht freigegeben', href: '/rechtliches#datenlizenz' },
                             { label: 'KI-Hinweise', href: '/ki-hinweise' },
                             { label: 'API', href: '/api/docs' },
                             { label: 'Entwickler', href: '/entwickler' },
@@ -187,7 +178,7 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                             ...(links.support ? [{ label: 'Unterstützen', href: links.support, external: true }] : []),
                             { label: 'Sitemap', href: '/sitemap' },
                         ]}
-                        widthClassName="max-w-page-wide"
+                        widthClassName={cn(width, viewAlignClass(align, true))}
                     />
                 </div>
             </SidebarLayout>

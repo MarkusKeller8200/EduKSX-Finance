@@ -25,7 +25,7 @@ class HandleInertiaRequests extends Middleware
             'version' => trim((string) @file_get_contents(base_path('VERSION'))),
             'build' => config('finance.commit') ? substr((string) config('finance.commit'), 0, 7) : null,
             'auth' => [
-                'user' => $user instanceof User ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email] : null,
+                'user' => $user instanceof User ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'organization' => $user->organization?->name] : null,
                 'can' => $user instanceof User ? [
                     'write' => Gate::allows('finance.write'),
                     'import' => Gate::allows('finance.import'),

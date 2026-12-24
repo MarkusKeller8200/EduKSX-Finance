@@ -114,7 +114,13 @@ jobs:
         run: shellcheck docker/*.sh
 
       - name: Bauen und starten
-        run: docker/lokal.sh --ohne-pull
+        run: |
+          docker/lokal.sh --ohne-pull | tee ausgabe.txt
+          # Einmalpasswort: nur in der Datei, nie in der Ausgabe
+          passwort="$(sed -n 's/^Einmalpasswort: //p' docker/einmalpasswort.txt)"
+          test "${#passwort}" = 20
+          test "$(stat -c %a docker/einmalpasswort.txt)" = 600
+          if grep -qF "$passwort" ausgabe.txt; then echo "Einmalpasswort steht in der Ausgabe"; exit 1; fi
 
       - name: Container prüfen
         run: |
@@ -122,6 +128,9 @@ jobs:
           url=http://127.0.0.1:8092
           curl -fsS -o /dev/null "$url/up"
           curl -fsS "$url/health"
+          # Seiten, die ein Ordner in public/ verdecken könnte
+          curl -fsS "$url/hilfe" | grep -q 'EduKSX-Finance'
+          curl -fsS "$url/robots.txt" | grep -qi 'user-agent'
           curl -fsS "$url/anmelden" | grep -q 'EduKSX-Finance'
           curl -fsS "$url/versionen" | grep -q '0\.1\.0'
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$url/.env")" != 200
@@ -133,7 +142,8 @@ jobs:
         run: |
           docker/lokal.sh --ohne-pull
           docker exec eduksx-finance sh -c 'ls storage/app/backups/vor-update-*.sqlite'
-          test "$(docker exec eduksx-finance sqlite3 storage/app/database/finance.sqlite 'select count(*) from users')" = 1
+          test "$(docker exec eduksx-finance sqlite3 storage/app/database/finance.sqlite 'select count(*) from users')" = 2
+          test -f docker/einmalpasswort.txt
           docker exec eduksx-finance sh -c 'grep -l schedule:work /proc/[0-9]*/cmdline'
 
       - name: Protokoll

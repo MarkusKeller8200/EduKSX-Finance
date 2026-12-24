@@ -6,6 +6,7 @@ use App\Data\Purposes;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Testing\AssertsConformance;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -54,5 +55,19 @@ final class ConformanceTest extends TestCase
     public function test_rollen(): void
     {
         $this->assertSame([], Abilities::problems());
+        $this->assertRolesConform(base_path('docs/ROLLEN-RECHTE.md'));
+    }
+
+    public function test_klassifizierung(): void
+    {
+        $this->assertClassificationConforms(['cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs']);
+    }
+
+    public function test_protokoll_maskiert_personendaten(): void
+    {
+        foreach (['single', 'daily', 'stderr'] as $channel) {
+            Log::forgetChannel('eduksx_conformance'); // sonst schreibt der zweite Kanal in die erste Datei
+            $this->assertLoggingMasksPersonalData($channel);
+        }
     }
 }

@@ -1,10 +1,17 @@
 import { Facts } from '@/components/finance';
 import AppLayout from '@/layouts/app-layout';
 import { type SharedData } from '@/types';
-import { Badge, Button, buttonClasses, Card, CardContent, CardHeader, Field, Input, PageHeader } from '@eduksx/ui';
+import { Alert, Badge, Button, buttonClasses, Card, CardContent, CardHeader, Field, Input, PageHeader } from '@eduksx/ui';
 import { Link, useForm, usePage } from '@inertiajs/react';
 
-export default function Settings({ role, second_factor, password_min }: { role: string; second_factor: boolean; password_min: number }) {
+interface Props {
+    role: string;
+    second_factor: boolean;
+    one_time_password: boolean;
+    password_min: number;
+}
+
+export default function Settings({ role, second_factor, one_time_password, password_min }: Props) {
     const { auth } = usePage<SharedData>().props;
     const { data, setData, put, processing, errors, reset } = useForm({ current_password: '', password: '', password_confirmation: '' });
     const field = (name: keyof typeof data, label: string, hint?: string) => (
@@ -20,6 +27,11 @@ export default function Settings({ role, second_factor, password_min }: { role: 
     return (
         <AppLayout title="Mein Konto">
             <PageHeader title="Mein Konto" />
+            {one_time_password && (
+                <Alert variant="warning" title="Bitte zuerst ein eigenes Passwort setzen">
+                    Das Einmalpasswort gilt nur für die erste Anmeldung. Danach sind alle Seiten offen.
+                </Alert>
+            )}
             <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 <Card>
                     <CardHeader title="Angaben" />
@@ -56,7 +68,7 @@ export default function Settings({ role, second_factor, password_min }: { role: 
                                 put('/einstellungen/passwort', { preserveScroll: true, onSuccess: () => reset() });
                             }}
                         >
-                            {field('current_password', 'Aktuelles Passwort')}
+                            {field('current_password', one_time_password ? 'Einmalpasswort' : 'Aktuelles Passwort')}
                             {field('password', 'Neues Passwort', `Mindestens ${password_min} Zeichen`)}
                             {field('password_confirmation', 'Neues Passwort bestätigen')}
                             <div>

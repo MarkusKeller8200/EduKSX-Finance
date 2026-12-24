@@ -1,5 +1,5 @@
 export interface Auth {
-    user: { id: string; name: string; email: string } | null;
+    user: { id: string; name: string; email: string; organization?: string | null } | null;
     can: { write: boolean; import: boolean; credits: boolean; admin: boolean };
 }
 

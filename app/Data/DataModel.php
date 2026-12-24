@@ -23,6 +23,7 @@ final class DataModel
                 'name' => 'personal', 'email' => 'personal', 'password' => 'secret', 'remember_token' => 'secret',
                 'last_login_at' => 'personal', 'two_factor_secret' => 'secret', 'two_factor_recovery_codes' => 'secret',
                 'two_factor_confirmed_at' => 'internal', 'two_factor_last_step' => 'internal', 'disabled_at' => 'internal',
+                'one_time_password_at' => 'internal',
             ],
             'user_roles' => ['id' => 'internal', 'user_id' => 'internal', 'role' => 'internal', 'created_at' => 'internal', 'created_by_id' => 'internal'],
             'sessions' => [

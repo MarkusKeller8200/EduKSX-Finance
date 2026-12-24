@@ -27,3 +27,5 @@ storage/logs/*
 **/*.sqlite
 **/*.sqlite-*
 **/*.sqlite3
+# Einmalpasswort des ersten Kontos (docker/lokal.sh)
+docker/einmalpasswort.txt

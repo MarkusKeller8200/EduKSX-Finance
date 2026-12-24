@@ -25,7 +25,7 @@ return [
         'roles' => ['reader', 'editor', 'admin'],
         'events_emitted' => [],
         'events_consumed' => [],                // z. B. 'ident.user.deleted' – Ident stellt nur diese Arten zu
-        'classification' => 'internal',         // Personendaten in Freitexten → Stufe «intern» (KONZEPT-DATENSCHUTZ-ZH §2)
+        'classification' => 'confidential',     // höchste Stufe der Felder: Zugangsdaten (KONZEPT-DATENSCHUTZ-ZH §2)
         'data_license' => null,
         'urls' => [
             'openapi' => '/api/openapi.json',

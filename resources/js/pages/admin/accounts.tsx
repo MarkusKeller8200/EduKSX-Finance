@@ -98,9 +98,11 @@ export default function Accounts({ accounts, roles, new_password }: Props) {
                 }
             />
             {new_password && (
-                <Alert variant="success" title={`Passwort für ${new_password.email}`} announce>
-                    <p className="mb-3">Nur jetzt sichtbar. Bitte auf sicherem Weg weitergeben und nach der ersten Anmeldung ändern lassen.</p>
-                    <CopyField label="Passwort" value={new_password.password} />
+                <Alert variant="success" title={`Einmalpasswort für ${new_password.email}`} announce>
+                    <p className="mb-3">
+                        Nur jetzt sichtbar. Bitte auf sicherem Weg weitergeben. Bei der ersten Anmeldung wählt die Person ein eigenes Passwort.
+                    </p>
+                    <CopyField label="Einmalpasswort" value={new_password.password} />
                 </Alert>
             )}
             <Card>

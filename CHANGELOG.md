@@ -20,8 +20,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Budgeteingabe und Rechnungskontrolle aus Excel importieren und auf Grundlage der Originaldatei wieder exportieren.
 - Rechnungen erfassen, auf Kostenstellen aufteilen und den Beleg als PDF ablegen und verlinken.
 - Skript, das den gewünschten Stand auscheckt, mergt, den Container «eduksx-finance» baut und lokal startet.
+- Einmalpasswort für neue und zurückgesetzte Konten; beim ersten Anmelden wird ein eigenes Passwort gesetzt.
+- Datei mit dem Einmalpasswort des ersten Kontos beim Start auf dem eigenen Rechner.
+- Suche über alle Seiten, Wahl der Seitenbreite und Vollbild in der Kopfzeile.
 
 ### Geändert
 
+- Die Hilfe ist auch im Docker-Container erreichbar.
+- Protokolle maskieren Personendaten.
+- Sitemap aus dem Menü aufgebaut, mit dem Weg zu Seiten ohne Menüpunkt.
 - Oberfläche mit den gemeinsamen Bausteinen von EduKSX-UI, mit hellem, dunklem und kontrastreichem Farbschema.
 - Ertragskonten zählen nicht mehr zu den Ausgabentotalen.

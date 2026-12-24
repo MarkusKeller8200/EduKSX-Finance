@@ -2,7 +2,7 @@
 
 Budgetierung und Kostenkontrolle nach HRM2 für Schulen und Schulgemeinden im Kanton Zürich – Budget, Rechnungskontrolle, Kreditkontrolle und originalgetreuer Excel-Austausch mit der Schulverwaltung.
 
-![Übersicht mit Kredit, Ausgaben und Konten mit wenig Spielraum](public/hilfe/uebersicht.png)
+![Übersicht mit Kredit, Ausgaben und Konten mit wenig Spielraum](public/hilfebilder/uebersicht.png)
 
 > **Alpha:** noch kein Release. Vor dem Einsatz mit echten Daten die offenen Punkte im [Konzept](docs/KONZEPT.md#5-offene-punkte) klären.
 
@@ -28,11 +28,9 @@ Voraussetzungen: [Git](https://git-scm.com) und [Docker Desktop](https://www.doc
 Das Skript holt den neuesten Stand, führt den gewählten Branch lokal mit `main` zusammen, baut das Image und startet den
 Container «eduksx-finance» auf http://localhost:8092. Ob der Merge auch nach GitHub soll, fragt es am Schluss.
 
-Erstes Konto anlegen (das Passwort wird angezeigt):
-
-```
-docker exec -it -u www-data eduksx-finance php artisan finance:benutzer name@schule.ch "Vorname Name" --rolle=admin
-```
+**Erste Anmeldung:** Das Skript legt ein Konto mit der Rolle «Verwalten» an und schreibt Adresse, E-Mail und Einmalpasswort in
+die Datei `docker/einmalpasswort.txt` auf deinem Rechner. Beim ersten Anmelden setzt du ein eigenes Passwort. Danach löscht
+der nächste Lauf des Skripts die Datei. Sie kommt weder ins Repository noch ins Image.
 
 | Thema | Angabe |
 | --- | --- |

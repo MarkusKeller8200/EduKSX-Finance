@@ -24,3 +24,6 @@ Homestead.yaml
 npm-debug.log
 yarn-error.log
 __pycache__/
+
+# Einmalpasswort des ersten Kontos (docker/lokal.sh)
+docker/einmalpasswort.txt
