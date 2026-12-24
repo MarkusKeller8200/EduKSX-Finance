@@ -14,9 +14,9 @@
     "license": "AGPL-3.0-or-later",
     "require": {
         "php": "^8.5",
-        "eduksx/core": "^0.4.0",
+        "eduksx/core": "^0.11.0",
         "inertiajs/inertia-laravel": "^3.0",
-        "laravel/framework": "^13.17",
+        "laravel/framework": "^13.46",
         "laravel/tinker": "^3.0"
     },
     "require-dev": {
@@ -97,15 +97,16 @@
         "allow-plugins": {
             "php-http/discovery": true
         },
-        "classmap-authoritative": false
+        "classmap-authoritative": false,
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4hy6-m98j-dz9f": "Fehlerhafte Versionsangabe bei Packagist (>=12.45.0|<13.27.0 trifft jede Version); tatsächlich betroffen <13.27.0, verlangt ^13.46 (EduKSX-Core#138)",
+                    "PKSA-8qx3-n5y5-vvnd": "Fehlerhafte Versionsangabe bei Packagist (<11.44.1|>=12|<12.1.1 trifft jede Version); tatsächlich betroffen <12.1.1, verlangt ^13.46 (EduKSX-Core#138)"
+                }
+            }
+        }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/MarkusKeller8200/EduKSX-Core",
-            "no-api": true
-        }
-    ]
+    "prefer-stable": true
 }
