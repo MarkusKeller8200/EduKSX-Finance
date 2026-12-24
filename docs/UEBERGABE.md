@@ -21,7 +21,7 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Modul auf dem lokalen Docker testen | Offen |
 | Entscheide F1–F17 im Konzept abnehmen | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
-| Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | In Arbeit |
+| Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
 | DSFA bzw. Vorabkontrolle klären (Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären») | Offen |
 | Weitere Punkte: [Konzept, Abschnitt 5](KONZEPT.md#5-offene-punkte) | Offen |
 
@@ -51,6 +51,9 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 
 - Token `BLUEPRINT_ADMIN_TOKEN` für dieses Repository freigegeben, Einstellungen von Hand gesetzt und in
   `.github/blueprint.toml` als erledigt eingetragen.
+- Workflow «Einstellungen anwenden» ausgeführt: 15 erledigt, 0 fehlgeschlagen.
+- Achtung: Wird die Repository-Liste des Tokens gleichzeitig an zwei Orten bearbeitet, überschreibt die zweite
+  Speicherung die erste. Fehler 403 im Workflow heisst zuerst: Liste des Tokens prüfen.
 
 ## Entscheide
 
