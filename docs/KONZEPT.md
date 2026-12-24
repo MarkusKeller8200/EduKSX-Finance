@@ -1,6 +1,6 @@
 # Konzept: EduKSX-Finance
 
-Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F26 zur Abnahme durch Projektverantwortliche:r
+Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F30 zur Abnahme durch Projektverantwortliche:r
 
 ## 1. Ziel
 
@@ -68,7 +68,11 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 | F20 | Verhältnis zum Budget der Fachstelle | Eigener Bereich «Schulgemeinde», ohne Verbindung zu Budget und Kostenkontrolle der Fachstelle | ENTWURF |
 | F21 | Was wird gespeichert? | Nur Einzelbeträge mit Institution, Funktion, Dimension, Konto und Vorhaben. Totale, Ergebnis, Abschlusskonten, gestufter Erfolgsausweis und Finanzierung sind immer gerechnet. Die Funktion je Institution ist aus den Beträgen abgeleitet | ENTWURF |
 | F22 | Wie wird bearbeitet? | Je Zeile drei Beträge und die Begründung; Zeilen hinzufügen und löschen. Eine geänderte Dimension zieht ihre Institution nach. Bilanz und Erfolgsrechnung werden nicht automatisch abgeglichen, ein Unterschied wird angezeigt | ENTWURF |
-| F23 | Was enthält das neue PDF? | Entweder nur die Tabellen oder das ganze Dokument, in dem die Tabellen ersetzt sind und Bericht, Anträge und Anhang unverändert bleiben. Nach einer Änderung steht «Entwurf» auf den Tabellen, und ein Hinweisblatt nennt die unveränderten Seiten: Beschlüsse und Unterschriften gelten nur für die ursprünglichen Zahlen | ENTWURF |
+| F23 | Was enthält das neue PDF? | Entweder nur die Tabellen oder das ganze Dokument, in dem die Tabellen ersetzt sind und Bericht, Anträge und die übrigen Seiten des Anhangs unverändert bleiben. Nach einer Änderung steht «Entwurf» auf den Tabellen, und ein Hinweisblatt nennt die unveränderten Seiten: Beschlüsse und Unterschriften gelten nur für die ursprünglichen Zahlen | ENTWURF |
+| F27 | Welche Tabellen kommen aus dem Formularsatz dazu? | Steuerertrag, Haushaltsgleichgewicht, Abschreibungen und Finanzkennzahlen; in der Jahresrechnung Geldflussrechnung und Eigenkapitalnachweis. Gerechnet nach den Formeln der Vorlagen und beim Einlesen mit den gedruckten Werten verglichen. Der übrige Anhang, die Kennzahlen aus dem Finanzplan über zehn Jahre und die Finanzierung nach Eigenwirtschaftsbetrieben bleiben Seiten des Originals: ZU PRÜFEN | ENTWURF |
+| F28 | Woher kommen Werte, die in keiner Einzelzeile stehen? | Einwohnerzahl, Steuerfuss, Steuerkraft, Finanzvermögen, Fremdkapital und das Vorjahr der Geldflussrechnung sind «Angaben»: aus dem PDF gelesen, von Hand änderbar | ENTWURF |
+| F29 | Konto der Aufwertungen im Verwaltungsvermögen | 4391 nach der Vorlage; 4490 zählt weiterhin mit, weil ältere Dokumente es verwenden | ENTWURF |
+| F30 | Wie entsteht die Excel-Datei der Schulgemeinde? | Neu erzeugt, mit Blattnamen, Reihenfolge und Zeilen der Vorlagen und mit Summenformeln in den Übersichten. Die Vorlage des Kantons liegt nicht im Repository und wird nicht ausgefüllt; ihre Formatierung, Titel- und Antragsblätter und der übrige Anhang fehlen. Die institutionelle Gliederung kennt die Vorlage nicht, sie steht in zusätzlichen Blättern | ENTWURF |
 
 ### Dashboard
 
@@ -98,7 +102,7 @@ Gliederung und Begriffe.
 
 | Punkt | Issue | Status |
 | --- | --- | --- |
-| Entscheide F1–F26 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
+| Entscheide F1–F30 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
 | Import, Export und Belege mit den eigenen Dateien prüfen | [#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11) | Offen |
 | Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | [#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17) | Offen |
 | Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | [#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12) | Offen |
@@ -109,13 +113,15 @@ Gliederung und Begriffe.
 | Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | [#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16) | Offen |
 | Excel-Dateien und Belege vom Einchecken ausschliessen | [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19) | Offen |
 | Budget und Jahresrechnung der Schulgemeinde aus dem PDF (F19–F23) | [#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23) | Im Test |
-| Dashboard mit Grafiken auf der Übersicht (F24–F26) | [#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27) | In Arbeit |
-| Formularsätze des Gemeindeamts in Excel auswerten | [#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24) | Offen |
+| Dashboard mit Grafiken auf der Übersicht (F24–F26) | [#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27) | Im Test |
+| Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30) | [#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24) | Im Test |
+| Startskript bricht nach einem Squash-Merge ab | [#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26) | Offen |
 | DSFA bzw. Vorabkontrolle klären | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | Offen |
 | Reste aus der Modulvorlage (ISMS-Nachweis, OpenAPI-Prüfung, Sitemap, Signet) | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Offen |
 
 ## 6. Verlauf
 
+- 24.12.2026: Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30).
 - 24.12.2026: Dashboard mit Grafiken auf der Übersicht (F24–F26).
 - 24.12.2026: Budget und Jahresrechnung der Schulgemeinde einlesen, bearbeiten und ausgeben (F19–F23).
 - 24.12.2026: Datenlizenz (F18), Einstufung «vertraulich» (F5), Einmalpasswort bei der ersten Anmeldung.

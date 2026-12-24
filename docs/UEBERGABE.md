@@ -20,9 +20,10 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Pull Request 5 prüfen und mergen | Erledigt |
 | Modul auf dem lokalen Docker testen ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11)) | Offen |
 | Budget und Jahresrechnung aus dem PDF testen ([#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23)) | Im Test |
-| Dashboard mit Grafiken prüfen, Pull Request mergen und testen ([#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27)) | In Arbeit |
-| Formularsätze des Gemeindeamts in Excel auswerten, Vorlagen von Hand herunterladen ([#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24)) | Offen |
-| Entscheide F1–F26 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
+| Dashboard mit Grafiken testen ([#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27)) | Im Test |
+| Tabellen und Excel-Ausgabe nach den Formularsätzen testen ([#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24)) | Im Test |
+| Startskript bricht nach einem Squash-Merge ab ([#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26)) | Offen |
+| Entscheide F1–F30 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
 | DSFA bzw. Vorabkontrolle klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
@@ -46,6 +47,13 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Löschen nur nach Rückfrage.
 
 ## Sitzungen
+
+### Sitzung 24.12.2026 – Tabellen und Excel nach den Formularsätzen
+
+- Neue Tabellen in `app/Statements/StatementAnnex.php`, Angaben in `statement_inputs`, Excel-Ausgabe in
+  `app/Statements/StatementWorkbook.php` (F27–F30). Mit zwei echten Dokumenten lokal geprüft, erneutes Einlesen ergibt dieselben Zahlen.
+- Abschlüsse, die vorher eingelesen wurden, haben noch keine Angaben: einmal neu einlesen oder die Angaben von Hand erfassen.
+  Neu einlesen überschreibt Bearbeitungen.
 
 ### Sitzung 24.12.2026 – Dashboard mit Grafiken
 

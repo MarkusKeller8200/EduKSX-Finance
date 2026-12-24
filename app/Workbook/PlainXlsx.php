@@ -21,17 +21,20 @@ final class PlainXlsx
 
     private const BOLD_AMOUNT = 3;
 
-    /** @var list<array{name: string, header: list<string>, rows: list<array{cells: list<string|int|float|null>, bold: bool}>}> */
+    private const PERCENT = 4;
+
+    /** @var list<array{name: string, header: list<string>, rows: list<array{cells: list<string|int|float|XlsxValue|null>, bold: bool}>, above: list<list<string>>}> */
     private array $sheets = [];
 
     /**
      * @param  list<string>  $header
-     * @param  list<array{cells: list<string|int|float|null>, bold: bool}>  $rows  Zahlen als int/float (Format 1'234.50)
+     * @param  list<array{cells: list<string|int|float|XlsxValue|null>, bold: bool}>  $rows  Zahlen als int/float (Format 1'234.50)
+     * @param  list<list<string>>  $above  Zeilen über der Kopfzeile, z. B. Titel
      */
-    public function sheet(string $name, array $header, array $rows): self
+    public function sheet(string $name, array $header, array $rows, array $above = []): self
     {
         $clean = trim(str_replace(['\\', '/', '?', '*', '[', ']', ':'], ' ', $name));
-        $this->sheets[] = ['name' => mb_substr($clean === '' ? 'Tabelle' : $clean, 0, 31), 'header' => $header, 'rows' => $rows];
+        $this->sheets[] = ['name' => mb_substr($clean === '' ? 'Tabelle' : $clean, 0, 31), 'header' => $header, 'rows' => $rows, 'above' => $above];
 
         return $this;
     }
@@ -56,7 +59,7 @@ final class PlainXlsx
                 $types .= "<Override PartName=\"/xl/worksheets/sheet{$n}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>";
                 $list .= '<sheet name="'.self::xml($sheet['name'])."\" sheetId=\"{$n}\" r:id=\"rId{$n}\"/>";
                 $relations .= "<Relationship Id=\"rId{$n}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{$n}.xml\"/>";
-                $zip->addFromString("xl/worksheets/sheet{$n}.xml", $head.self::worksheet($sheet['header'], $sheet['rows']));
+                $zip->addFromString("xl/worksheets/sheet{$n}.xml", $head.self::worksheet($sheet['header'], $sheet['rows'], $sheet['above']));
             }
             $style = count($this->sheets) + 1;
             $zip->addFromString('[Content_Types].xml', $head.'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -73,7 +76,7 @@ final class PlainXlsx
                 .'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
                 .'<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
                 .'<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>'
-                .'<cellXfs count="4"><xf fontId="0"/><xf fontId="1" applyFont="1"/><xf numFmtId="164" fontId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>');
+                .'<cellXfs count="5"><xf fontId="0"/><xf fontId="1" applyFont="1"/><xf numFmtId="164" fontId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/><xf numFmtId="10" fontId="0" applyNumberFormat="1"/></cellXfs></styleSheet>');
             $zip->close();
 
             return (string) file_get_contents($path);
@@ -84,9 +87,10 @@ final class PlainXlsx
 
     /**
      * @param  list<string>  $header
-     * @param  list<array{cells: list<string|int|float|null>, bold: bool}>  $rows
+     * @param  list<array{cells: list<string|int|float|XlsxValue|null>, bold: bool}>  $rows
+     * @param  list<list<string>>  $above
      */
-    private static function worksheet(array $header, array $rows): string
+    private static function worksheet(array $header, array $rows, array $above): string
     {
         $cols = '';
         foreach ($header as $c => $title) {
@@ -95,20 +99,25 @@ final class PlainXlsx
                 $value = $row['cells'][$c] ?? '';
                 $width = max($width, is_string($value) ? mb_strlen($value) + 2 : 14);
             }
-            $cols .= '<col min="'.($c + 1).'" max="'.($c + 1).'" width="'.max(10, min(60, $width)).'" customWidth="1"/>';
+            $cols .= '<col min="'.($c + 1).'" max="'.($c + 1).'" width="'.max(10, min(90, $width)).'" customWidth="1"/>';
         }
-        $data = self::row(1, $header, self::HEAD, self::HEAD);
+        $data = '';
+        foreach ($above as $r => $cells) {
+            $data .= self::row($r + 1, $cells, self::HEAD, self::HEAD);
+        }
+        $top = count($above) + 1;
+        $data .= self::row($top, $header, self::HEAD, self::HEAD);
         foreach ($rows as $r => $row) {
-            $data .= self::row($r + 2, $row['cells'], $row['bold'] ? self::BOLD : self::TEXT, $row['bold'] ? self::BOLD_AMOUNT : self::AMOUNT);
+            $data .= self::row($top + $r + 1, $row['cells'], $row['bold'] ? self::BOLD : self::TEXT, $row['bold'] ? self::BOLD_AMOUNT : self::AMOUNT);
         }
 
         return '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            .'<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+            .'<sheetViews><sheetView workbookViewId="0"><pane ySplit="'.$top.'" topLeftCell="A'.($top + 1).'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
             .($cols === '' ? '' : "<cols>{$cols}</cols>")."<sheetData>{$data}</sheetData>"
             .'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/></worksheet>';
     }
 
-    /** @param  list<string|int|float|null>  $cells */
+    /** @param  list<string|int|float|XlsxValue|null>  $cells */
     private static function row(int $number, array $cells, int $textStyle, int $numberStyle): string
     {
         $out = '';
@@ -117,6 +126,12 @@ final class PlainXlsx
                 continue;
             }
             $ref = self::column($c).$number;
+            if ($value instanceof XlsxValue) {
+                $formula = $value->formula === null ? '' : '<f>'.self::xml($value->formula).'</f>';
+                $out .= "<c r=\"{$ref}\" s=\"".($value->percent ? self::PERCENT : $numberStyle)."\">{$formula}<v>".json_encode($value->value).'</v></c>';
+
+                continue;
+            }
             $out .= is_string($value)
                 ? "<c r=\"{$ref}\" t=\"inlineStr\" s=\"{$textStyle}\"><is><t xml:space=\"preserve\">".self::xml($value).'</t></is></c>'
                 : "<c r=\"{$ref}\" s=\"{$numberStyle}\"><v>".json_encode($value).'</v></c>';
@@ -125,7 +140,7 @@ final class PlainXlsx
         return "<row r=\"{$number}\">{$out}</row>";
     }
 
-    private static function column(int $index): string
+    public static function column(int $index): string
     {
         $name = '';
         for ($i = $index + 1; $i > 0; $i = intdiv($i - 1, 26)) {

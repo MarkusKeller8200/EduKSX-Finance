@@ -5,6 +5,7 @@ namespace App\Statements;
 use App\Finance\Excel\Finding;
 use App\Models\Statement;
 use App\Models\StatementCode;
+use App\Models\StatementInput;
 use App\Models\StatementLine;
 use App\Support\Tenant;
 use EduKSX\Core\Data\DataChanges;
@@ -58,6 +59,12 @@ final class StatementService
                 [$current, $compare, $prior] = $line['cents'];
                 unset($line['cents']);
                 StatementLine::query()->create($line + ['statement_id' => $statement->id, 'current_cents' => $current, 'compare_cents' => $compare, 'prior_cents' => $prior]);
+            }
+            $known = StatementAnnex::inputs($reader->kind);
+            foreach (array_intersect_key($reader->inputs, $known) as $key => $values) {
+                if (array_filter($values, fn (?int $v) => $v !== null) !== []) {
+                    StatementInput::query()->create(['statement_id' => $statement->id, 'key' => $key] + self::inputValues($values));
+                }
             }
             [$passed, $differences] = $this->compare($reader, new StatementReport($statement));
             $findings = [...$reader->findings, ...$data->findings, ...$differences];
@@ -145,6 +152,39 @@ final class StatementService
 
             return $result;
         });
+    }
+
+    /**
+     * Angabe erfassen oder ändern, die sich nicht rechnen lässt.
+     *
+     * @param  array{int|null, int|null, int|null}  $values  Hundertstel; Spalten, die es bei dieser Angabe nicht gibt, bleiben leer
+     */
+    public function updateInput(Statement $statement, string $key, array $values, mixed $lockVersion = null): void
+    {
+        $definition = StatementAnnex::inputs($statement->kind)[$key] ?? throw new InvalidArgumentException('Diese Angabe gibt es bei diesem Abschluss nicht.');
+        foreach ([0, 1, 2] as $i) {
+            $values[$i] = in_array($i, $definition['columns'], true) ? $values[$i] : null;
+        }
+        DB::transaction(function () use ($statement, $key, $values, $lockVersion) {
+            $input = $statement->inputs()->where('key', $key)->first() ?? new StatementInput(['statement_id' => $statement->id, 'key' => $key]);
+            if ($input->exists) {
+                $input->assertLockVersion($lockVersion);
+            }
+            $input->fill(self::inputValues($values));
+            if ($input->isDirty()) {
+                $input->save();
+                $this->touch($statement);
+            }
+        });
+    }
+
+    /**
+     * @param  array{int|null, int|null, int|null}  $values
+     * @return array{current_value: int|null, compare_value: int|null, prior_value: int|null}
+     */
+    private static function inputValues(array $values): array
+    {
+        return ['current_value' => $values[0], 'compare_value' => $values[1], 'prior_value' => $values[2]];
     }
 
     public function deleteLine(StatementLine $line, mixed $lockVersion = null): void
@@ -272,6 +312,40 @@ final class StatementService
         }
         foreach ($reader->steps as $code => $printed) {
             $check('Gestufter Erfolgsausweis', (string) $code, $printed, $steps[$code] ?? [], 100);   // im Budget auf Franken gerundet
+        }
+
+        $annex = new StatementAnnex($report, $report->statement);
+        $cash = $reader->cash === [] ? [] : $annex->cashValues();
+        foreach ($reader->cash as $key => $printed) {
+            $check('Geldflussrechnung', $key, [$printed[0]], [$cash[$key][0] ?? 0], 100);
+        }
+        foreach ($reader->printed as $label => $printed) {
+            [$view, $name] = explode(':', $label, 2);
+            foreach ($report->table($view)['rows'] as $row) {
+                if (str_starts_with($row['name'], $name)) {
+                    $check(StatementReport::VIEWS[$view][1], $name, $printed, $row['cells'], 200);   // auf Franken gerundet
+
+                    break;
+                }
+            }
+        }
+        $ratios = $reader->ratios === [] ? [] : $annex->ratios();
+        foreach ($reader->ratios as $key => $printed) {
+            foreach ($printed as $i => $text) {
+                $value = $ratios[$key][$i] ?? null;
+                if ($text === null || $value === null) {
+                    continue;
+                }
+                $value = $key === 'debt_per_person' ? $value / 100 : $value * 100;
+                $decimals = strlen(explode('.', $text)[1] ?? '');
+                if (abs(round($value, $decimals) - (float) $text) < 0.0001) {
+                    $passed++;
+                } else {
+                    $name = ['self_financing' => 'Selbstfinanzierungsgrad', 'interest' => 'Zinsbelastungsanteil', 'debt_quotient' => 'Nettoverschuldungsquotient', 'debt_per_person' => 'Nettoschuld I pro Person'][$key];
+                    $year = $reader->kind->columns($reader->year)[$i];
+                    $findings[] = Finding::warning('Finanzkennzahlen', null, "{$name}, {$year}: Im PDF steht {$text}, gerechnet sind ".number_format($value, $decimals, '.', '').'.');
+                }
+            }
         }
 
         return [$passed, $findings];

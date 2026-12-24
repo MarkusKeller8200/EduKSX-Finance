@@ -72,9 +72,13 @@ Der Export baut auf der importierten Originaldatei auf. Formate, Formeln und üb
 Unter «Importieren» lassen sich Budget und Jahresrechnung der ganzen Schulgemeinde als PDF einlesen, sofern sie dem Formularsatz des Gemeindeamts Kanton Zürich entsprechen. Die Anwendung vergleicht jedes gedruckte Total mit den Einzelbeträgen und meldet Abweichungen.
 
 - **Bearbeiten:** Der Stift neben einer Zeile öffnet Beträge und Begründung. Totale, Ergebnis und Finanzierung rechnen nach.
+- **Angaben:** Einwohnerzahl, Steuerfuss und ähnliche Werte stehen in keiner Einzelzeile. Der Stift in den Finanzkennzahlen und den übrigen gerechneten Tabellen ändert sie.
 - **Dimensionen:** Ändert sich der Betrag einer Dimension, ändert sich die Institution um dieselbe Differenz.
-- **Tabellen als PDF:** Alle Tabellen mit Inhaltsverzeichnis, ohne Bericht und Anhang.
+- **Tabellen als PDF:** Alle Tabellen mit Inhaltsverzeichnis, ohne Bericht und Anträge.
+- **Excel:** Ein Blatt je Tabelle, benannt wie im Formularsatz des Gemeindeamts. Die Übersichten enthalten Summenformeln.
 - **Ganzes Dokument als PDF:** Die Tabellen sind ersetzt, alle übrigen Seiten bleiben wie im Original.
+
+Wer ein Dokument vor dieser Erweiterung eingelesen hat, liest es einmal neu ein, damit Kennzahlen und Geldflussrechnung vollständig sind. Eigene Bearbeitungen gehen dabei verloren.
 
 Nach einer Änderung sind die Tabellen als Entwurf bezeichnet. Bericht, Anträge, Beschlüsse und Unterschriften beziehen sich weiterhin auf die ursprünglichen Zahlen.
 

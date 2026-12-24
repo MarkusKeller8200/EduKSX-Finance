@@ -43,6 +43,20 @@ final class StatementPdfReader
     /** @var array<string, array{int|null, int|null, int|null}> Sachgruppe → gedruckte Summe aus dem gestuften Erfolgsausweis */
     public array $steps = [];
 
+    /** @var array<string, array{int|null, int|null, int|null}> Angaben, siehe StatementAnnex::inputs() */
+    public array $inputs = [];
+
+    /** @var array<string, array{0: int, 1?: int|null, 2?: int|null}> Geldflussrechnung: Jahr und Vorjahr */
+    public array $cash = [];
+
+    /** @var array<string, list<string|null>> gedruckte Kennzahlen ohne Einheit */
+    public array $ratios = [];
+
+    /** @var array<string, list<int>> gedruckte Summen: Steuerertrag, Abschreibungen, Haushaltsgleichgewicht */
+    public array $printed = [];
+
+    private int $cashRow = 0;
+
     /** @var array<string, string> «Institution|Konto|Vorhaben» → Begründung */
     public array $notes = [];
 
@@ -114,6 +128,7 @@ final class StatementPdfReader
             $this->view === null, str_ends_with($this->view, '_total') => null,
             in_array($this->view, ['ir_vv_groups', 'ir_fv_groups', 'financing', 'balance_summary'], true) => null,   // werden berechnet
             $this->view === 'er_steps' => $this->readSteps($rows),
+            in_array($this->view, StatementAnnex::VIEWS, true) => $this->readAnnex($rows, $texts),
             str_starts_with($this->view, 'notes') => $this->readNotes($rows, $page),
             $this->view === 'balance' => $this->readBalance($rows),
             default => $this->readAccounts($rows, $texts, $page),
@@ -129,6 +144,10 @@ final class StatementPdfReader
     {
         $head = implode("\n", array_slice($texts, 0, 9));
         $has = fn (string $needle): bool => str_contains($head, $needle);
+        $annex = $this->detectAnnex(array_slice($texts, 0, 9), $texts);
+        if ($annex !== null) {
+            return $annex;
+        }
         if ($has('Gestufter Erfolgsausweis')) {
             return 'er_steps';
         }
@@ -170,6 +189,125 @@ final class StatementPdfReader
             $has('Institutionelle Gliederung') => $part.'_institution_total',
             default => null,
         };
+    }
+
+    /**
+     * Tabellen, die gerechnet werden. Titel müssen allein auf ihrer Zeile stehen, damit Inhaltsverzeichnis und Bericht
+     * nicht dazugehören.
+     *
+     * @param  list<string>  $head
+     * @param  list<string>  $texts
+     */
+    private function detectAnnex(array $head, array $texts): ?string
+    {
+        if (preg_grep('/^Inhalt(sverzeichnis)?$/', $head) !== []) {
+            return null;
+        }
+        $title = fn (string $pattern): bool => preg_grep('/^'.$pattern.'( |$)/u', array_slice($head, 1)) !== [];
+        // Beide Teile auf einer Seite: Die Kennzahlen über mehrere Jahre stammen aus dem Finanzplan und bleiben beim Original
+        $plan = preg_grep('/^Eigenkapitalquote/u', $texts) !== [];
+
+        return match (true) {
+            $this->kind === StatementKind::Budget && $title('Steuerertrag und Steuerfuss') => 'taxes',
+            $title('Haushaltsgleichgewicht') && $title('Ausgleich des Budgets') && ! $plan => 'balanced_budget',
+            $this->kind === StatementKind::Accounts && $title('Geldflussrechnung - indirekte Methode') => 'cash_flow',
+            $this->kind === StatementKind::Accounts && $title('Eigenkapitalnachweis') => 'equity',
+            $this->kind === StatementKind::Budget && $title('Abschreibungen und Wertberichtigungen des Verwaltungsvermögens') => 'depreciation',
+            $title('Finanzkennzahlen') => 'key_figures',
+            default => null,
+        };
+    }
+
+    /**
+     * Angaben übernehmen und gedruckte Ergebnisse für die Kontrolle merken.
+     *
+     * @param  list<list<Word>>  $rows
+     * @param  list<string>  $texts
+     */
+    private function readAnnex(array $rows, array $texts): void
+    {
+        foreach ($rows as $i => $row) {
+            $text = $texts[$i] ?? '';
+            if ($this->view === 'cash_flow') {
+                $this->readCashRow($row);
+
+                continue;
+            }
+            $amounts = self::numbers($row);
+            foreach (match ($this->view) {
+                'key_figures' => ['population' => '/^Anzahl Einwohner/u', 'tax_rate' => '/^Steuerfuss/u', 'tax_power' => '/^Steuerkraft/u'],
+                'balanced_budget' => $this->kind === StatementKind::Budget ? ['financial_assets' => '/^Finanzvermögen per/u', 'debt' => '/^(\.\/\. )?Fremdkapital per/u'] : [],
+                default => [],
+            } as $key => $pattern) {
+                if (preg_match($pattern, $text) === 1 && $amounts !== []) {
+                    $values = array_map(fn (?string $v) => $v === null ? null : (int) round((float) $v * 100), $amounts);
+                    $this->inputs[$key] ??= $this->view === 'key_figures' ? [$values[0], $values[1] ?? null, $values[2] ?? null] : [null, null, end($values)];
+                }
+            }
+            foreach (match ($this->view) {
+                'key_figures' => ['self_financing' => '/^Selbstfinanzierungsgrad/u', 'interest' => '/^Zinsbelastungsanteil/u', 'debt_quotient' => '/^Nettoverschuldungsquotient/u', 'debt_per_person' => '/^Nettoschuld I/u'],
+                default => [],
+            } as $key => $pattern) {
+                if (preg_match($pattern, $text) === 1 && count($amounts) >= 3) {
+                    $this->ratios[$key] ??= array_slice($amounts, 0, 3);
+                }
+            }
+            foreach (match ($this->view) {
+                'taxes' => ['Gesamtaufwand' => 2, 'Ertrag ohne ordentliche Steuern Rechnungsjahr' => 2, 'Steuerertrag Rechnungsjahr' => 2],
+                'depreciation' => ['Total' => 3, 'Aufwand für Abschreibungen und Wertberichtigungen' => 3],
+                'balanced_budget' => ['Zulässiger Aufwandüberschuss bei einer Nettoschuld' => 1],
+                default => [],
+            } as $label => $count) {
+                if (preg_match('/^'.$label.'( |$)/u', $text) === 1 && count($amounts) >= $count) {
+                    $this->printed["{$this->view}:{$label}"] ??= array_map(fn (?string $v) => (int) round((float) $v * 100), array_slice($amounts, -$count));
+                }
+            }
+        }
+    }
+
+    /** @param  list<Word>  $row */
+    private function readCashRow(array $row): void
+    {
+        while ($row !== [] && in_array($row[0]['text'], ['+', '-', '+/-', '=', '–'], true)) {
+            array_shift($row);
+        }
+        $amounts = [];
+        while ($row !== [] && preg_match(self::AMOUNT, end($row)['text']) === 1) {
+            array_unshift($amounts, self::cents((string) array_pop($row)['text']));
+        }
+        $patterns = StatementAnnex::cashPatterns();
+        for ($i = $this->cashRow; $amounts !== [] && $i < count($patterns); $i++) {
+            if (preg_match($patterns[$i][1].'u', self::text($row)) === 1) {
+                $this->cash[$patterns[$i][0]] = [$amounts[0], $amounts[1] ?? null];
+                $this->inputs['cash_'.$patterns[$i][0]] = [null, null, $amounts[1] ?? null];
+                $this->cashRow = $i + 1;
+
+                return;
+            }
+        }
+    }
+
+    /**
+     * Zahlen am Schluss einer Zeile, ohne Einheiten; ein Strich steht für «nicht vorhanden».
+     *
+     * @param  list<Word>  $row
+     * @return list<string|null>
+     */
+    private static function numbers(array $row): array
+    {
+        $out = [];
+        foreach (array_reverse($row) as $word) {
+            $text = str_replace(["'", '’', '%'], '', $word['text']);
+            if (in_array($word['text'], ['%', 'Fr.', 'CHF'], true)) {
+                continue;
+            }
+            if (! in_array($text, ['-', '–'], true) && ! is_numeric($text)) {
+                break;
+            }
+            array_unshift($out, is_numeric($text) ? $text : null);
+        }
+
+        return $out;
     }
 
     /**
