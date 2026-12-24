@@ -32,7 +32,7 @@ final class Purposes
             'scope' => 'Organisation',
             'subjects' => 'Mitarbeitende der Fachstelle und Schulverwaltung',
             'recipients' => 'Verwaltung des Moduls',
-            'retention' => 'bis zum Austritt; Sitzungen nach Ablauf (2 Stunden Inaktivität)',
+            'retention' => 'bis zum Austritt; Sitzungen nach Ablauf (höchstens 8 Stunden Leerlauf)',
             'tables' => ['organizations', 'users', 'user_roles', 'sessions'],
         ],
         'history' => [

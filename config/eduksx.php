@@ -158,6 +158,14 @@ return [
     ],
 
     /*
+    | Systemprüfungen in der Administration. Ohne `mail` (Finance verschickt keine Mails) und ohne Prüfungen für den
+    | Anschluss an EduKSX-Ident.
+    */
+    'system' => [
+        'checks' => ['app_key', 'debug', 'url', 'secure_cookies', 'database', 'storage', 'queue', 'health'],
+    ],
+
+    /*
     | Zeitplan von Core: Debug-Ablauf (jede Minute), Prüfpunkt Sicherheitsprotokoll, Löschen alter Protokollpakete.
     */
     'schedule' => true,

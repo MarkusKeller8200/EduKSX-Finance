@@ -1,6 +1,6 @@
 # Datenmodell EduKSX-Finance
 
-Stand: 01.12.2026 · DB-Standard 1.x (EduKSX-Architektur `KONZEPT-DB-GUIDELINE.md`) · Modulschlüssel `finance`
+Stand: 24.12.2026 · DB-Standard 1.x (EduKSX-Architektur `KONZEPT-DB-GUIDELINE.md`) · Modulschlüssel `finance`
 
 Namen englisch, Beschreibungen deutsch (A8). Beträge als Ganzzahl in Rappen, Mengen in Tausendsteln, Faktoren und Anteile in Millionsteln (A4). Standardspalten (`id`, `organization_id`, `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `lock_version`) haben die festen Beschreibungen aus `eduksx/core` und sind nicht wiederholt. Alle Fachobjekte: UUID v7, optimistisches Sperren, Historie in `data_changes`.
 
@@ -27,6 +27,11 @@ Konto einer Person, die im Modul arbeitet · Geltungsbereich: Organisation · He
 | `password` | text | Passwort (Hash) | Anmeldung | geheim |
 | `remember_token` | text | Angemeldet bleiben | Anmeldung | geheim |
 | `last_login_at` | timestamptz | Letzte Anmeldung | Anmeldung | personenbezogen |
+| `two_factor_secret` | text | Zweiter Faktor: Schlüssel | verschlüsselt, «Mein Konto» | geheim |
+| `two_factor_recovery_codes` | text | Wiederherstellungscodes | verschlüsselt, nur Hashwerte | geheim |
+| `two_factor_confirmed_at` | timestamptz | Zweiter Faktor eingerichtet am | «Mein Konto» | intern |
+| `two_factor_last_step` | bigint | Letzter benutzter Zeitschritt | verhindert doppelte Verwendung eines Codes | intern |
+| `disabled_at` | timestamptz | Gesperrt am | Administration | intern |
 
 ## `user_roles`
 
@@ -52,6 +57,7 @@ Kostenstelle, z. B. 1130 «ICT Fachstelle A» · Geltungsbereich: Organisation �
 | `short_name` | text | Kürzel | Übersicht der Abrechnung | intern |
 | `location` | text | Standort | Abschnitt der Übersicht | intern |
 | `sort_order` | integer | Reihenfolge | Import | intern |
+| `function_code` | text | Funktion nach HRM2, vierstellig | Administration «Kostenstellen», z. B. 2120 Primarstufe | intern |
 
 ## `accounts`
 
@@ -84,6 +90,10 @@ Budget eines Jahres · Geltungsbereich: Organisation · Herkunft: Import
 | `year` | integer | Jahr | Zeile 1 «Budget JJJJ» | intern |
 | `title` | text | Titel | Import | intern |
 | `workbook_template_id` | uuid | Vorlage | Verweis auf workbook_templates | intern |
+| `status` | text | Stand: `draft` «Entwurf», `submitted` «Eingereicht», `approved` «Beschlossen» | Budget | intern |
+| `decided_on` | date | Beschluss vom | Beschluss erfassen | intern |
+| `decided_by` | text | Organ, z. B. Gemeindeversammlung | Beschluss erfassen | intern |
+| `decision_ref` | text | Beschlussnummer | Beschluss erfassen | intern |
 
 ## `budget_positions`
 
@@ -147,6 +157,7 @@ Konto der Rechnungskontrolle (Kostenstelle × Sachkonto, ein Blatt) · Geltungsb
 | `title` | text | Titel | Blatt, Zelle A4 | intern |
 | `overview_label` | text | Name in der Übersicht | Übersicht Spalte «Name» | intern |
 | `budget_cents` | bigint | Budget (Rappen) | Blatt «Budget» bzw. Budget übernehmen | intern |
+| `overrun_reason` | text | Begründung der Kreditüberschreitung | Konto | personenbezogen |
 
 ## `invoices`
 
@@ -171,6 +182,7 @@ Rechnung (Beleg) auf einem Konto · Geltungsbereich: Organisation · Herkunft: I
 | `split_group_id` | uuid | Aufgeteilte Rechnung | gleiche Kennung für alle Teile | intern |
 | `sort_order` | integer | Reihenfolge | Zeile im Blatt | intern |
 | `receipt_id` | uuid | Beleg (PDF) | Verweis auf receipts, beim Löschen des Belegs leer | intern |
+| `commitment_credit_id` | uuid | Verpflichtungskredit | Verweis auf commitment_credits (Vorhaben über mehrere Jahre) | intern |
 
 ## `receipts`
 
@@ -184,6 +196,70 @@ Beleg als PDF in der privaten Ablage (`finance/belege/<Organisation>/<Jahr>/`); 
 | `mime_type` | text | Dateiart | nur `application/pdf` (Prüfung der Signatur «%PDF-») | intern |
 | `size_bytes` | integer | Grösse | Upload | intern |
 | `sha256` | text | Prüfsumme | gleiche Datei wird nur einmal abgelegt | intern |
+
+## `budget_account_notes`
+
+Begründung einer Abweichung vom Vorjahresbudget, je Budget und Sachkonto · Geltungsbereich: Organisation · Herkunft: Budget
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `budget_id` | uuid | Budget | Verweis auf budgets | intern |
+| `account_id` | uuid | Konto | Verweis auf accounts | intern |
+| `reason` | text | Begründung | Eingabe | personenbezogen |
+
+## `supplementary_credits`
+
+Nachtragskredit zu einem Konto (Gemeindegesetz § 115) · Geltungsbereich: Organisation · Herkunft: Konto
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `ledger_account_id` | uuid | Konto | Verweis auf ledger_accounts | intern |
+| `amount_cents` | bigint | Betrag (Rappen), grösser als 0 | Eingabe | intern |
+| `decided_on` | date | Beschluss vom | Eingabe | intern |
+| `decided_by` | text | Organ | Eingabe | intern |
+| `decision_ref` | text | Beschlussnummer | Eingabe | intern |
+| `reason` | text | Begründung | Eingabe | personenbezogen |
+
+## `commitment_credits`
+
+Verpflichtungskredit für ein Vorhaben über mehrere Jahre (Gemeindegesetz §§ 106–112) · Geltungsbereich: Organisation · Herkunft: Verpflichtungskredite
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `number` | text | Nummer, je Organisation eindeutig | Eingabe | intern |
+| `name` | text | Bezeichnung | Eingabe | intern |
+| `credit_type` | text | Art: `object` «Objektkredit», `framework` «Rahmenkredit» | Eingabe | intern |
+| `expense_kind` | text | Ausgabe: `new` «Neue Ausgabe», `tied` «Gebundene Ausgabe» | Eingabe | intern |
+| `gross_cents` | bigint | Kredit brutto (Rappen) | Beschluss | intern |
+| `contributions_cents` | bigint | Zugesicherte Beiträge Dritter (Rappen) | Beschluss | intern |
+| `prior_expense_cents` | bigint | Ausgaben vor der Erfassung im Modul (Rappen) | Eingabe | intern |
+| `prior_income_cents` | bigint | Einnahmen vor der Erfassung im Modul (Rappen) | Eingabe | intern |
+| `decided_on` | date | Beschluss vom | Eingabe | intern |
+| `decided_by` | text | Organ | Eingabe | intern |
+| `decision_ref` | text | Beschlussnummer | Eingabe | intern |
+| `note` | text | Bemerkung | Eingabe | personenbezogen |
+| `status` | text | Stand: `open` «Offen», `settled` «Abgerechnet» | Abrechnung | intern |
+| `settled_on` | date | Abgerechnet am | Abrechnung | intern |
+| `accepted_on` | date | Abgenommen am | Abrechnung | intern |
+| `accepted_by` | text | Abgenommen durch (Organ) | Abrechnung | intern |
+| `settlement_reason` | text | Begründung der Abweichung | Abrechnung | personenbezogen |
+
+## `commitment_supplements`
+
+Zusatzkredit zu einem Verpflichtungskredit (Gemeindegesetz §§ 108–109) · Geltungsbereich: Organisation · Herkunft: Verpflichtungskredite
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `commitment_credit_id` | uuid | Verpflichtungskredit | Verweis auf commitment_credits | intern |
+| `amount_cents` | bigint | Betrag (Rappen), grösser als 0 | Eingabe | intern |
+| `decided_on` | date | Beschluss vom | Eingabe | intern |
+| `decided_by` | text | Organ | Eingabe | intern |
+| `decision_ref` | text | Beschlussnummer | Eingabe | intern |
+| `reason` | text | Begründung | Eingabe | personenbezogen |
+
+## Tabellen aus eduksx/core
+
+`settings` (Einstellungen), `security_events` und die zugehörigen Tabellen `security_*` (Sicherheitsprotokoll mit Prüfkette, Halten). Beschreibung und Datenklassen liefert `eduksx/core`.
 
 ## `data_changes`
 

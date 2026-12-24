@@ -30,17 +30,3 @@ export function percent(value: number | null | undefined): string {
     }
     return `${Math.round(value * 1000) / 10} %`;
 }
-
-/** Farbe nach Ausschöpfung des Budgets */
-export function usageTone(usage: number | null | undefined): string {
-    if (usage === null || usage === undefined) {
-        return 'bg-muted';
-    }
-    if (usage > 1) {
-        return 'bg-red-500';
-    }
-    if (usage > 0.85) {
-        return 'bg-amber-500';
-    }
-    return 'bg-emerald-500';
-}

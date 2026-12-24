@@ -14,6 +14,7 @@
     "license": "AGPL-3.0-or-later",
     "require": {
         "php": "^8.5",
+        "ext-zip": "*",
         "eduksx/core": "^0.11.0",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^13.46",
@@ -52,7 +53,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"npm run dev\" --names=server,queue,vite"
+            "npx concurrently -c \"#93c5fd,#fdba74\" \"php artisan serve\" \"npm run dev\" --names=server,vite"
         ],
         "lint": [
             "pint --parallel"
@@ -71,6 +72,7 @@
             "Composer\\Config::disableProcessTimeout",
             "@lint:check",
             "@types:check",
+            "npm run format:check",
             "npm run types:check",
             "@test"
         ],

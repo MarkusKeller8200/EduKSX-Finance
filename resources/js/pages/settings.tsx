@@ -1,60 +1,69 @@
-import AppearanceTabs from '@/components/appearance-tabs';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Facts } from '@/components/finance';
 import AppLayout from '@/layouts/app-layout';
 import { type SharedData } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Badge, Button, buttonClasses, Card, CardContent, CardHeader, Field, Input, PageHeader } from '@eduksx/ui';
+import { Link, useForm, usePage } from '@inertiajs/react';
 
-const roleLabels: Record<string, string> = { reader: 'Lesen', editor: 'Bearbeiten', admin: 'Verwalten' };
-
-export default function Settings({ roles }: { roles: string[] }) {
+export default function Settings({ role, second_factor, password_min }: { role: string; second_factor: boolean; password_min: number }) {
     const { auth } = usePage<SharedData>().props;
     const { data, setData, put, processing, errors, reset } = useForm({ current_password: '', password: '', password_confirmation: '' });
+    const field = (name: keyof typeof data, label: string, hint?: string) => (
+        <Field label={label} hint={hint} error={errors[name]} required>
+            <Input
+                type="password"
+                value={data[name]}
+                onChange={(e) => setData(name, e.target.value)}
+                autoComplete={name === 'current_password' ? 'current-password' : 'new-password'}
+            />
+        </Field>
+    );
     return (
-        <AppLayout breadcrumbs={[{ title: 'Einstellungen', href: '/einstellungen' }]}>
-            <Head title="Einstellungen" />
-            <div className="grid gap-4 md:grid-cols-2">
+        <AppLayout title="Mein Konto">
+            <PageHeader title="Mein Konto" />
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Konto</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-1 text-sm">
-                        <p className="font-medium">{auth.user.name}</p>
-                        <p className="text-muted-foreground">{auth.user.email}</p>
-                        <p>Rollen: {roles.map((r) => roleLabels[r] ?? r).join(', ') || '–'}</p>
+                    <CardHeader title="Angaben" />
+                    <CardContent className="grid gap-5">
+                        <Facts
+                            items={[
+                                ['Name', auth.user?.name],
+                                ['E-Mail', auth.user?.email],
+                                ['Rolle', role],
+                                [
+                                    'Zweiter Faktor',
+                                    second_factor ? (
+                                        <Badge variant="success">Eingerichtet</Badge>
+                                    ) : (
+                                        <Badge variant="warning">Nicht eingerichtet</Badge>
+                                    ),
+                                ],
+                            ]}
+                        />
+                        <div>
+                            <Link href="/einstellungen/zwei-faktor" className={buttonClasses({ variant: 'outline' })}>
+                                {second_factor ? 'Zweiten Faktor ansehen' : 'Zweiten Faktor einrichten'}
+                            </Link>
+                        </div>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Darstellung</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <AppearanceTabs />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Passwort ändern</CardTitle>
-                    </CardHeader>
+                    <CardHeader title="Passwort ändern" description="Andere angemeldete Geräte werden danach abgemeldet." />
                     <CardContent>
                         <form
-                            className="space-y-3"
+                            className="grid gap-4"
                             onSubmit={(e) => {
                                 e.preventDefault();
                                 put('/einstellungen/passwort', { preserveScroll: true, onSuccess: () => reset() });
                             }}
                         >
-                            {(['current_password', 'password', 'password_confirmation'] as const).map((f) => (
-                                <div key={f} className="grid gap-1.5">
-                                    <Label htmlFor={f}>{{ current_password: 'Aktuelles Passwort', password: 'Neues Passwort (mind. 12 Zeichen)', password_confirmation: 'Neues Passwort bestätigen' }[f]}</Label>
-                                    <Input id={f} type="password" value={data[f]} onChange={(e) => setData(f, e.target.value)} autoComplete={f === 'current_password' ? 'current-password' : 'new-password'} />
-                                    <InputError message={errors[f]} />
-                                </div>
-                            ))}
-                            <Button disabled={processing}>Speichern</Button>
+                            {field('current_password', 'Aktuelles Passwort')}
+                            {field('password', 'Neues Passwort', `Mindestens ${password_min} Zeichen`)}
+                            {field('password_confirmation', 'Neues Passwort bestätigen')}
+                            <div>
+                                <Button type="submit" loading={processing}>
+                                    Passwort speichern
+                                </Button>
+                            </div>
                         </form>
                     </CardContent>
                 </Card>

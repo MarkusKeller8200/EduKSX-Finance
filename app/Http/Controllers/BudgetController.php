@@ -85,6 +85,7 @@ final class BudgetController extends Controller
         if (array_key_exists('factor', $data)) {
             $values['factor_ppm'] = Money::scaled($data['factor'], 1_000_000);
         }
+
         return $this->attempt(fn () => $service->updatePosition($position, $values, $data['lock_version'] ?? null), 'Position gespeichert.');
     }
 
@@ -102,6 +103,7 @@ final class BudgetController extends Controller
         if (array_key_exists('share', $data)) {
             $values['share_ppm'] = Money::scaled($data['share'], 1_000_000);
         }
+
         return $this->attempt(fn () => $service->updateAmount($amount, $values, $data['lock_version'] ?? null), 'Betrag gespeichert.');
     }
 

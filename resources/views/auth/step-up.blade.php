@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Zweiten Faktor bestätigen · EduKSX-Finance</title>
-    @vite(['resources/css/app.css', 'resources/js/color-scheme.ts'])
+    @include('partials.color-scheme')
+    @vite(['resources/css/app.css'])
 </head>
 <body class="bg-background text-foreground grid min-h-dvh place-items-center p-4">
 <main class="bg-card w-full max-w-sm rounded-xl border p-6 shadow-sm">

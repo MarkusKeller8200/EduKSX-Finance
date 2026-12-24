@@ -1,17 +1,41 @@
-import InputError from '@/components/input-error';
-import { UsageBar } from '@/components/usage-bar';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { DecidedCredits } from '@/components/decided-credits';
+import { Amount, Facts, Metrics, StateBadge, UsageBar } from '@/components/finance';
+import { FormDialog, MONEY_INPUT } from '@/components/form-dialog';
 import AppLayout from '@/layouts/app-layout';
 import { centsToInput, chf, date } from '@/lib/format';
-import { type Invoice, type SharedData, type YearRef } from '@/types';
-import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { ExternalLink, FileText, Pencil, Plus, Split, Trash2 } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { type CreditState, type DecidedCredit, type Invoice, type SharedData, type YearRef } from '@/types';
+import {
+    Alert,
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    CardHeader,
+    Checkbox,
+    DeleteButton,
+    Dialog,
+    Field,
+    FieldError,
+    FieldGroup,
+    FileDrop,
+    IconButton,
+    Input,
+    NativeSelect,
+    PageHeader,
+    Progress,
+    Table,
+    TableBody,
+    TableCell,
+    TableEmpty,
+    TableFooter,
+    TableHead,
+    TableHeader,
+    TableRow,
+    todayIso,
+} from '@eduksx/ui';
+import { ExternalLink, FileText, Pencil, Plus } from '@eduksx/ui/lucide';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { type InputHTMLAttributes, useId, useState } from 'react';
 
 interface Account {
     id: string;
@@ -22,7 +46,16 @@ interface Account {
     budget_cents: number | null;
     effective_cents: number;
     planned_cents: number;
-    rest_cents: number;
+    supplement_cents: number;
+    credit_cents: number;
+    open_cents: number;
+    available_cents: number;
+    state: CreditState;
+    state_label: string;
+    overrun_reason: string | null;
+    is_income: boolean;
+    account_group: string;
+    function: string | null;
     lock_version: number;
 }
 
@@ -34,199 +67,310 @@ interface SplitTarget {
     same_account: boolean;
 }
 
+interface CommitmentOption {
+    id: string;
+    number: string;
+    name: string;
+    open: boolean;
+}
+
 interface Props {
     ledger: YearRef;
     account: Account;
+    budget_approved: boolean;
+    supplementary_credits: DecidedCredit[];
+    commitments: CommitmentOption[];
     invoices: Invoice[];
     split_targets: SplitTarget[];
     suppliers: string[];
     max_receipt_kb: number;
 }
 
-export default function LedgerAccountShow({ ledger, account, invoices, split_targets, suppliers, max_receipt_kb }: Props) {
-    const { auth } = usePage<SharedData>().props;
-    const [editing, setEditing] = useState<Invoice | null>(null);
-    const [creating, setCreating] = useState(false);
-    const usage = account.budget_cents ? account.effective_cents / account.budget_cents : null;
+export default function LedgerAccountShow({
+    ledger,
+    account,
+    budget_approved,
+    supplementary_credits,
+    commitments,
+    invoices,
+    split_targets,
+    suppliers,
+    max_receipt_kb,
+}: Props) {
+    const { can } = usePage<SharedData>().props.auth;
+    const [editing, setEditing] = useState<Invoice | 'new' | null>(null);
+    const [dialog, setDialog] = useState<'budget' | 'overrun' | null>(null);
+    const url = `/rechnungskontrolle/${ledger.id}/konten/${account.id}`;
+    const over = account.state === 'over' || account.state === 'unfunded';
+    const commitment = (id: string | null) => commitments.find((c) => c.id === id);
 
     return (
         <AppLayout
-            breadcrumbs={[
-                { title: 'Übersicht', href: '/' },
-                { title: ledger.title, href: `/rechnungskontrolle/${ledger.id}` },
-                { title: account.number, href: '#' },
-            ]}
+            title={`${account.number} ${account.name}`}
+            current={`ledger-${ledger.id}`}
+            breadcrumbs={[{ label: ledger.title, href: `/rechnungskontrolle/${ledger.id}` }, { label: account.number }]}
         >
-            <Head title={`${account.number} ${account.name}`} />
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <div className="text-muted-foreground font-mono text-sm">{account.number}</div>
-                    <h1 className="text-2xl font-semibold">{account.title}</h1>
-                </div>
-                {auth.can.write && (
-                    <Button onClick={() => setCreating(true)}>
-                        <Plus className="size-4" /> Rechnung erfassen
-                    </Button>
-                )}
-            </div>
+            <PageHeader
+                title={account.name}
+                description={
+                    <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono">{account.number}</span>
+                        <StateBadge state={account.state} label={account.state_label} />
+                    </span>
+                }
+                actions={
+                    can.write && (
+                        <Button icon={<Plus />} onClick={() => setEditing('new')}>
+                            Rechnung erfassen
+                        </Button>
+                    )
+                }
+            />
 
-            <div className="grid gap-4 md:grid-cols-4">
-                <BudgetCard account={account} ledger={ledger} canWrite={auth.can.write} />
-                <Stat label="Effektive Ausgaben" value={chf(account.effective_cents, true)} />
-                <Stat label="Restbetrag" value={chf(account.rest_cents, true)} tone={account.rest_cents < 0 ? 'text-red-600' : ''} extra={<UsageBar usage={usage} />} />
-                <Stat label="Geplante Ausgaben" value={chf(account.planned_cents, true)} />
-            </div>
+            <Metrics
+                items={[
+                    { label: account.is_income ? 'Budgetierter Ertrag' : 'Kredit (Budget und Nachträge)', value: chf(account.credit_cents) },
+                    { label: account.is_income ? 'Eingegangen' : 'Ausgegeben', value: chf(account.effective_cents) },
+                    { label: account.is_income ? 'Erwartet, noch offen' : 'Verpflichtet, noch offen', value: chf(account.open_cents) },
+                    { label: account.is_income ? 'Noch nicht erreicht' : 'Verfügbar', value: <Amount cents={account.available_cents} /> },
+                ]}
+            />
+
+            {over && (
+                <Alert
+                    variant="warning"
+                    title={account.overrun_reason ? 'Kreditüberschreitung begründet' : 'Kreditüberschreitung ohne Begründung'}
+                    action={
+                        can.write && (
+                            <Button variant="outline" size="sm" onClick={() => setDialog('overrun')}>
+                                {account.overrun_reason ? 'Begründung ändern' : 'Begründen'}
+                            </Button>
+                        )
+                    }
+                >
+                    {account.overrun_reason ??
+                        'Reicht der Kredit nicht, braucht es vor der Ausgabe einen Nachtragskredit. Gebundene und dringliche Ausgaben sind zu begründen.'}
+                </Alert>
+            )}
 
             <Card>
-                <CardHeader>
-                    <CardTitle>Rechnungen ({invoices.length})</CardTitle>
-                </CardHeader>
-                <CardContent className="overflow-x-auto">
-                    {invoices.length === 0 ? (
-                        <p className="text-muted-foreground text-sm">Noch keine Rechnungen auf diesem Konto.</p>
-                    ) : (
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="text-muted-foreground border-b text-left text-xs">
-                                    <th className="py-2 pr-2 font-medium">Datum</th>
-                                    <th className="py-2 pr-2 font-medium">Lieferant</th>
-                                    <th className="py-2 pr-2 font-medium">Rechnungsnummer</th>
-                                    <th className="py-2 pr-2 font-medium">Produkt</th>
-                                    <th className="py-2 pr-2 text-right font-medium">effektive Kosten</th>
-                                    <th className="py-2 pr-2 text-right font-medium">geplante Kosten</th>
-                                    <th className="py-2 pr-2 font-medium">Kürzel</th>
-                                    <th className="py-2 pr-2 font-medium">Beleg</th>
-                                    <th className="py-2" />
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {invoices.map((inv) => (
-                                    <tr key={inv.id} className="hover:bg-muted/50 border-b align-top">
-                                        <td className="py-1.5 pr-2 whitespace-nowrap tabular-nums">{date(inv.invoiced_on)}</td>
-                                        <td className="py-1.5 pr-2">{inv.supplier}</td>
-                                        <td className="py-1.5 pr-2 font-mono text-xs">{inv.invoice_number}</td>
-                                        <td className="py-1.5 pr-2">
+                <CardHeader
+                    title={`Rechnungen (${invoices.length})`}
+                    description="Ein Eintrag mit geplanten, aber ohne effektive Kosten gilt als offene Verpflichtung."
+                />
+                <CardContent>
+                    <Table scrollLabel="Rechnungen">
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Datum</TableHead>
+                                <TableHead>Lieferant</TableHead>
+                                <TableHead>Rechnungsnummer</TableHead>
+                                <TableHead>Produkt</TableHead>
+                                <TableHead numeric>Effektive Kosten</TableHead>
+                                <TableHead numeric>Geplante Kosten</TableHead>
+                                <TableHead>Kürzel</TableHead>
+                                <TableHead>Beleg</TableHead>
+                                {can.write && (
+                                    <TableHead>
+                                        <span className="sr-only">Aktionen</span>
+                                    </TableHead>
+                                )}
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {invoices.length === 0 && <TableEmpty colSpan={can.write ? 9 : 8}>Noch keine Rechnungen auf diesem Konto.</TableEmpty>}
+                            {invoices.map((inv) => {
+                                const credit = commitment(inv.commitment_credit_id);
+                                return (
+                                    <TableRow key={inv.id} className="align-top">
+                                        <TableCell className="whitespace-nowrap">{date(inv.invoiced_on)}</TableCell>
+                                        <TableCell>{inv.supplier}</TableCell>
+                                        <TableCell className="font-mono text-xs">{inv.invoice_number}</TableCell>
+                                        <TableCell className="min-w-48">
                                             {inv.product}
                                             {inv.note && <div className="text-muted-foreground text-xs">{inv.note}</div>}
-                                            {inv.split_group_id && (
-                                                <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-                                                    <Split className="size-3" /> aufgeteilt
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className={`py-1.5 pr-2 text-right tabular-nums ${(inv.amount_cents ?? 0) < 0 ? 'text-red-600' : ''}`}>{chf(inv.amount_cents)}</td>
-                                        <td className="py-1.5 pr-2 text-right tabular-nums">{chf(inv.planned_cents)}</td>
-                                        <td className="py-1.5 pr-2">
-                                            {inv.initials}
-                                            {inv.is_credit_card && <span className="ml-1 rounded border px-1 text-xs" title="Kreditkarte">KK</span>}
-                                        </td>
-                                        <td className="max-w-48 py-1.5 pr-2 text-xs">
+                                            <div className="mt-1 flex flex-wrap gap-1 empty:hidden">
+                                                {inv.split_group_id && <Badge variant="outline">Aufgeteilt</Badge>}
+                                                {inv.amount_cents === null && inv.planned_cents !== null && <Badge variant="info">Offen</Badge>}
+                                                {credit && (
+                                                    <Link href={`/verpflichtungskredite/${credit.id}`}>
+                                                        <Badge variant="secondary">Kredit {credit.number}</Badge>
+                                                    </Link>
+                                                )}
+                                            </div>
+                                            {inv.hint && <div className="text-warning mt-1 text-xs">{inv.hint}</div>}
+                                        </TableCell>
+                                        <TableCell numeric>
+                                            <Amount cents={inv.amount_cents} />
+                                        </TableCell>
+                                        <TableCell numeric>
+                                            <Amount cents={inv.planned_cents} />
+                                        </TableCell>
+                                        <TableCell>
+                                            {inv.initials} {inv.is_credit_card && <Badge variant="outline">Kreditkarte</Badge>}
+                                        </TableCell>
+                                        <TableCell className="max-w-48">
                                             {inv.receipt ? (
-                                                <a href={inv.receipt.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 underline underline-offset-2" title={`PDF, ${Math.round(inv.receipt.size_bytes / 1024)} KB`}>
-                                                    <FileText className="size-3 shrink-0 text-red-600" /> <span className="truncate">{inv.receipt_name ?? inv.receipt.file_name}</span>
+                                                <a
+                                                    href={inv.receipt.url}
+                                                    target="_blank"
+                                                    rel="noreferrer noopener"
+                                                    className="text-link inline-flex max-w-full items-center gap-1 underline underline-offset-4"
+                                                >
+                                                    <FileText className="size-4 shrink-0" aria-hidden="true" />{' '}
+                                                    <span className="truncate">{inv.receipt_name ?? inv.receipt.file_name}</span>
                                                 </a>
                                             ) : inv.receipt_url ? (
-                                                <a href={inv.receipt_url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 underline underline-offset-2">
-                                                    <ExternalLink className="size-3 shrink-0" /> <span className="truncate">{inv.receipt_name ?? 'Beleg'}</span>
+                                                <a
+                                                    href={inv.receipt_url}
+                                                    target="_blank"
+                                                    rel="noreferrer noopener"
+                                                    className="text-link inline-flex max-w-full items-center gap-1 underline underline-offset-4"
+                                                >
+                                                    <ExternalLink className="size-4 shrink-0" aria-hidden="true" />{' '}
+                                                    <span className="truncate">{inv.receipt_name ?? 'Beleg'}</span>
                                                 </a>
                                             ) : (
-                                                <span className="text-muted-foreground">{inv.receipt_name}</span>
+                                                inv.receipt_name
                                             )}
-                                        </td>
-                                        <td className="py-1.5 whitespace-nowrap">
-                                            {auth.can.write && (
-                                                <>
-                                                    <Button size="icon" variant="ghost" aria-label="Bearbeiten" onClick={() => setEditing(inv)}>
-                                                        <Pencil className="size-4" />
-                                                    </Button>
-                                                    <Button
-                                                        size="icon"
-                                                        variant="ghost"
-                                                        aria-label="Löschen"
-                                                        onClick={() => confirm(`Rechnung «${inv.supplier ?? ''} ${inv.invoice_number ?? ''}» löschen?`) && router.delete(`/rechnungen/${inv.id}`, { data: { lock_version: inv.lock_version }, preserveScroll: true })}
-                                                    >
-                                                        <Trash2 className="size-4" />
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                            <tfoot>
-                                <tr className="font-semibold">
-                                    <td colSpan={4} className="py-2">
-                                        Total Ausgaben
-                                    </td>
-                                    <td className="py-2 pr-2 text-right tabular-nums">{chf(account.effective_cents)}</td>
-                                    <td className="py-2 pr-2 text-right tabular-nums">{chf(account.planned_cents)}</td>
-                                    <td colSpan={3} />
-                                </tr>
-                            </tfoot>
-                        </table>
-                    )}
+                                        </TableCell>
+                                        {can.write && (
+                                            <TableCell className="text-right whitespace-nowrap">
+                                                <IconButton
+                                                    size="icon-sm"
+                                                    variant="ghost"
+                                                    label={`Rechnung ${inv.supplier ?? ''} ${inv.invoice_number ?? ''} bearbeiten`}
+                                                    icon={<Pencil />}
+                                                    onClick={() => setEditing(inv)}
+                                                />
+                                                <DeleteButton
+                                                    iconOnly
+                                                    size="sm"
+                                                    itemKind="Rechnung"
+                                                    itemName={[inv.supplier, inv.invoice_number].filter(Boolean).join(' ') || 'ohne Angaben'}
+                                                    onDelete={() =>
+                                                        router.delete(`/rechnungen/${inv.id}`, {
+                                                            data: { lock_version: inv.lock_version },
+                                                            preserveScroll: true,
+                                                        })
+                                                    }
+                                                />
+                                            </TableCell>
+                                        )}
+                                    </TableRow>
+                                );
+                            })}
+                        </TableBody>
+                        <TableFooter>
+                            <TableRow>
+                                <TableCell colSpan={4}>Total</TableCell>
+                                <TableCell numeric>
+                                    <Amount cents={account.effective_cents} />
+                                </TableCell>
+                                <TableCell numeric>
+                                    <Amount cents={account.planned_cents} />
+                                </TableCell>
+                                <TableCell colSpan={can.write ? 3 : 2} />
+                            </TableRow>
+                        </TableFooter>
+                    </Table>
                 </CardContent>
             </Card>
+
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                <Card>
+                    <CardHeader
+                        title="Kredit"
+                        action={
+                            can.write &&
+                            !budget_approved && (
+                                <Button variant="outline" size="sm" onClick={() => setDialog('budget')}>
+                                    Budget ändern
+                                </Button>
+                            )
+                        }
+                    />
+                    <CardContent className="grid gap-4">
+                        <Facts
+                            items={[
+                                ['Budget', <Amount cents={account.budget_cents ?? 0} />],
+                                ['Nachtragskredite', <Amount cents={account.supplement_cents} />],
+                                ['Sachgruppe', account.account_group],
+                                ['Funktion', account.function ?? 'nicht zugeordnet'],
+                                ['Kostenstelle', `${account.cost_center.code} ${account.cost_center.name}`],
+                            ]}
+                        />
+                        <UsageBar
+                            usage={account.credit_cents > 0 ? (account.effective_cents + account.open_cents) / account.credit_cents : null}
+                            state={account.state}
+                        />
+                        {budget_approved && (
+                            <p className="text-muted-foreground text-sm">
+                                Das Budget ist beschlossen. Mehr Mittel gibt es nur mit einem Nachtragskredit.
+                            </p>
+                        )}
+                    </CardContent>
+                </Card>
+                {!account.is_income && (
+                    <DecidedCredits
+                        kind="Nachtragskredit"
+                        description="Zusätzliche Mittel für dieses Jahr, vor der Ausgabe beschlossen"
+                        credits={supplementary_credits}
+                        storeUrl={`${url}/nachtragskredite`}
+                        deleteBase="/nachtragskredite"
+                        editable={can.credits}
+                    />
+                )}
+            </div>
 
             <datalist id="suppliers">
                 {suppliers.map((s) => (
                     <option key={s} value={s} />
                 ))}
             </datalist>
-            {creating && <InvoiceDialog ledger={ledger} account={account} targets={split_targets} maxKb={max_receipt_kb} onClose={() => setCreating(false)} />}
-            {editing && <InvoiceDialog ledger={ledger} account={account} targets={split_targets} maxKb={max_receipt_kb} invoice={editing} onClose={() => setEditing(null)} />}
+            {editing && (
+                <InvoiceDialog
+                    key={editing === 'new' ? 'new' : editing.id}
+                    ledger={ledger}
+                    account={account}
+                    targets={split_targets}
+                    commitments={commitments}
+                    maxKb={max_receipt_kb}
+                    invoice={editing === 'new' ? undefined : editing}
+                    onClose={() => setEditing(null)}
+                />
+            )}
+            {dialog === 'budget' && (
+                <FormDialog
+                    title="Budget ändern"
+                    description={`${account.number} ${account.name}`}
+                    submitLabel="Speichern"
+                    method="patch"
+                    url={url}
+                    initial={{ budget: centsToInput(account.budget_cents), lock_version: account.lock_version }}
+                    fields={[{ name: 'budget', label: 'Budget (CHF)', input: MONEY_INPUT }]}
+                    onClose={() => setDialog(null)}
+                />
+            )}
+            {dialog === 'overrun' && (
+                <FormDialog
+                    title="Kreditüberschreitung begründen"
+                    submitLabel="Speichern"
+                    method="patch"
+                    url={`${url}/begruendung`}
+                    initial={{ reason: account.overrun_reason ?? '', lock_version: account.lock_version }}
+                    fields={[
+                        {
+                            name: 'reason',
+                            label: 'Begründung',
+                            long: true,
+                            hint: 'Warum war die Ausgabe nötig, und weshalb liess sich kein Nachtragskredit einholen?',
+                        },
+                    ]}
+                    onClose={() => setDialog(null)}
+                />
+            )}
         </AppLayout>
-    );
-}
-
-function Stat({ label, value, tone, extra }: { label: string; value: string; tone?: string; extra?: React.ReactNode }) {
-    return (
-        <div className="rounded-xl border p-4">
-            <div className="text-muted-foreground text-xs">{label}</div>
-            <div className={`text-xl font-semibold tabular-nums ${tone ?? ''}`}>{value}</div>
-            {extra && <div className="mt-2">{extra}</div>}
-        </div>
-    );
-}
-
-function BudgetCard({ account, ledger, canWrite }: { account: Account; ledger: YearRef; canWrite: boolean }) {
-    const [edit, setEdit] = useState(false);
-    const { data, setData, patch, processing, errors } = useForm({ budget: centsToInput(account.budget_cents), lock_version: account.lock_version });
-    if (!edit) {
-        return (
-            <div className="rounded-xl border p-4">
-                <div className="text-muted-foreground flex items-center justify-between text-xs">
-                    Budget
-                    {canWrite && (
-                        <button type="button" className="underline underline-offset-2" onClick={() => setEdit(true)}>
-                            ändern
-                        </button>
-                    )}
-                </div>
-                <div className="text-xl font-semibold tabular-nums">{chf(account.budget_cents, true)}</div>
-            </div>
-        );
-    }
-    return (
-        <form
-            className="space-y-2 rounded-xl border p-4"
-            onSubmit={(e) => {
-                e.preventDefault();
-                patch(`/rechnungskontrolle/${ledger.id}/konten/${account.id}`, { preserveScroll: true, onSuccess: () => setEdit(false) });
-            }}
-        >
-            <Label htmlFor="budget">Budget (CHF)</Label>
-            <Input id="budget" value={data.budget} onChange={(e) => setData('budget', e.target.value)} inputMode="decimal" autoFocus />
-            <InputError message={errors.budget} />
-            <div className="flex gap-2">
-                <Button size="sm" disabled={processing}>
-                    Speichern
-                </Button>
-                <Button size="sm" variant="ghost" type="button" onClick={() => setEdit(false)}>
-                    Abbrechen
-                </Button>
-            </div>
-        </form>
     );
 }
 
@@ -244,20 +388,31 @@ type InvoiceForm = {
     note: string;
     receipt_name: string;
     receipt_url: string;
+    commitment_credit_id: string;
     lock_version: number;
     split: { ledger_account_id: string; weight: number }[];
     receipt: File | null;
     remove_receipt: boolean;
 };
 
-function InvoiceDialog({ ledger, account, targets, invoice, maxKb, onClose }: { ledger: YearRef; account: Account; targets: SplitTarget[]; invoice?: Invoice; maxKb: number; onClose: () => void }) {
-    const isNew = !invoice;
+interface InvoiceDialogProps {
+    ledger: YearRef;
+    account: Account;
+    targets: SplitTarget[];
+    commitments: CommitmentOption[];
+    invoice?: Invoice;
+    maxKb: number;
+    onClose: () => void;
+}
+
+function InvoiceDialog({ ledger, account, targets, commitments, invoice, maxKb, onClose }: InvoiceDialogProps) {
+    const id = useId();
     const [splitOn, setSplitOn] = useState(false);
     const { data, setData, post, processing, errors, transform, progress } = useForm<InvoiceForm>({
         receipt: null,
         remove_receipt: false,
         ledger_account_id: account.id,
-        invoiced_on: invoice?.invoiced_on ?? new Date().toISOString().substring(0, 10),
+        invoiced_on: invoice ? (invoice.invoiced_on ?? '') : todayIso(),
         supplier: invoice?.supplier ?? '',
         invoice_number: invoice?.invoice_number ?? '',
         product: invoice?.product ?? '',
@@ -269,114 +424,172 @@ function InvoiceDialog({ ledger, account, targets, invoice, maxKb, onClose }: { 
         note: invoice?.note ?? '',
         receipt_name: invoice?.receipt_name ?? '',
         receipt_url: invoice?.receipt_url ?? '',
+        commitment_credit_id: invoice?.commitment_credit_id ?? '',
         lock_version: invoice?.lock_version ?? 0,
         split: targets.filter((t) => t.same_account).map((t) => ({ ledger_account_id: t.id, weight: t.id === account.id ? 1 : 0 })),
     });
+    const messages = errors as Record<string, string>;
+    const selectable = commitments.filter((c) => c.open || c.id === invoice?.commitment_credit_id);
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
-        // Datei hochladen: immer multipart per POST, Änderung mit _method=patch
-        transform((d) => ({ ...d, split: splitOn ? d.split : [], ...(isNew ? {} : { _method: 'patch' }) }));
-        const options = { preserveScroll: true, forceFormData: true, onSuccess: onClose };
-        post(isNew ? `/rechnungskontrolle/${ledger.id}/rechnungen` : `/rechnungen/${invoice!.id}`, options);
-    };
-
-    const field = (name: Exclude<keyof InvoiceForm, 'split' | 'receipt' | 'remove_receipt' | 'is_credit_card' | 'lock_version'>, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-        <div className="grid gap-1.5">
-            <Label htmlFor={name}>{label}</Label>
-            <Input id={name} value={String(data[name] ?? '')} onChange={(e) => setData(name, e.target.value)} {...props} />
-            <InputError message={(errors as Record<string, string>)[name]} />
-        </div>
+    type TextField =
+        | 'invoiced_on'
+        | 'supplier'
+        | 'invoice_number'
+        | 'product'
+        | 'amount'
+        | 'planned'
+        | 'initials'
+        | 'decision'
+        | 'note'
+        | 'receipt_name'
+        | 'receipt_url';
+    const field = (name: TextField, label: string, props: InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => (
+        <Field label={label} hint={hint} error={messages[name]}>
+            <Input value={data[name]} onChange={(e) => setData(name, e.target.value)} {...props} />
+        </Field>
     );
 
     return (
-        <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle>{isNew ? 'Rechnung erfassen' : 'Rechnung bearbeiten'}</DialogTitle>
-                    <DialogDescription>
-                        {account.number} · {account.title}
-                    </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-                    {field('invoiced_on', 'Datum', { type: 'date' })}
-                    {field('supplier', 'Lieferant', { list: 'suppliers', autoFocus: true })}
-                    {field('invoice_number', 'Rechnungsnummer')}
-                    {field('product', 'Produkt')}
-                    {field('amount', splitOn ? 'Totalbetrag Rechnung (CHF)' : 'effektive Kosten (CHF)', { inputMode: 'decimal', placeholder: "z. B. 1'234.50" })}
-                    {field('planned', 'geplante Kosten (CHF)', { inputMode: 'decimal' })}
-                    {field('initials', 'Kürzel', { maxLength: 20 })}
-                    {field('decision', 'Beschluss oder Antrag')}
-                    <div className="sm:col-span-2">{field('note', 'Bemerkung')}</div>
-                    <div className="grid gap-1.5 rounded-lg border border-dashed p-3 sm:col-span-2">
-                        <Label htmlFor="receipt" className="flex items-center gap-1">
-                            <FileText className="size-4" /> Beleg als PDF ablegen (höchstens {Math.round(maxKb / 1024)} MB)
-                        </Label>
-                        {invoice?.receipt && !data.remove_receipt && (
-                            <div className="flex items-center gap-3 text-sm">
-                                <a href={invoice.receipt.url} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
-                                    {invoice.receipt.file_name}
-                                </a>
-                                <button type="button" className="text-muted-foreground text-xs underline" onClick={() => setData('remove_receipt', true)}>
-                                    entfernen
-                                </button>
-                            </div>
-                        )}
-                        <Input id="receipt" type="file" accept="application/pdf,.pdf" onChange={(e) => setData('receipt', e.target.files?.[0] ?? null)} />
-                        {progress && <progress value={progress.percentage} max={100} className="w-full" />}
-                        <p className="text-muted-foreground text-xs">Dateiname wird «JJJJ-MM-TT_Lieferant_Produkt.pdf». Im Excel-Export zeigt der Link auf das abgelegte PDF{splitOn ? '; alle Teile der Aufteilung verweisen auf denselben Beleg' : ''}.</p>
-                        <InputError message={(errors as Record<string, string>).receipt} />
+        <Dialog
+            open
+            onOpenChange={(open) => !open && onClose()}
+            size="lg"
+            title={invoice ? 'Rechnung bearbeiten' : 'Rechnung erfassen'}
+            description={`${account.number} ${account.name}`}
+            footer={
+                <>
+                    <Button variant="outline" onClick={onClose}>
+                        Abbrechen
+                    </Button>
+                    <Button type="submit" form={id} loading={processing}>
+                        {invoice ? 'Speichern' : 'Erfassen'}
+                    </Button>
+                </>
+            }
+        >
+            <form
+                id={id}
+                className="desk:grid-cols-2 grid gap-4"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    // Datei hochladen: immer multipart per POST, Änderung mit _method=patch
+                    transform((d) => ({ ...d, split: splitOn ? d.split : [], ...(invoice ? { _method: 'patch' } : {}) }));
+                    post(invoice ? `/rechnungen/${invoice.id}` : `/rechnungskontrolle/${ledger.id}/rechnungen`, {
+                        preserveScroll: true,
+                        forceFormData: true,
+                        onSuccess: (page) => !(page.props as unknown as SharedData).flash.error && onClose(),
+                    });
+                }}
+            >
+                {field('invoiced_on', 'Datum', { type: 'date' })}
+                {field('supplier', 'Lieferant', { list: 'suppliers' })}
+                {field('invoice_number', 'Rechnungsnummer')}
+                {field('product', 'Produkt')}
+                {field(
+                    'amount',
+                    splitOn ? 'Totalbetrag der Rechnung (CHF)' : 'Effektive Kosten (CHF)',
+                    MONEY_INPUT,
+                    'Leer lassen, solange keine Rechnung da ist',
+                )}
+                {field('planned', 'Geplante Kosten (CHF)', MONEY_INPUT, 'Bestellt oder zugesagt')}
+                {field('initials', 'Kürzel', { maxLength: 20 })}
+                {field('decision', 'Beschluss oder Antrag')}
+                {selectable.length > 0 && (
+                    <Field
+                        label="Verpflichtungskredit"
+                        hint="Für Vorhaben über mehrere Jahre"
+                        error={messages.commitment_credit_id}
+                        className="desk:col-span-2"
+                    >
+                        <NativeSelect value={data.commitment_credit_id} onChange={(e) => setData('commitment_credit_id', e.target.value)}>
+                            <option value="">Keiner</option>
+                            {selectable.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.number} {c.name}
+                                    {c.open ? '' : ' (abgerechnet)'}
+                                </option>
+                            ))}
+                        </NativeSelect>
+                    </Field>
+                )}
+                <div className="desk:col-span-2">{field('note', 'Bemerkung')}</div>
+                <FieldGroup
+                    title="Beleg"
+                    description={`PDF, höchstens ${Math.round(maxKb / 1024)} MB. Der Dateiname wird «JJJJ-MM-TT_Lieferant_Produkt.pdf», der Excel-Export verlinkt darauf.`}
+                    className="desk:col-span-2"
+                >
+                    {invoice?.receipt && !data.remove_receipt && (
+                        <div className="flex flex-wrap items-center gap-3 text-sm">
+                            <a
+                                href={invoice.receipt.url}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className="text-link underline underline-offset-4"
+                            >
+                                {invoice.receipt.file_name}
+                            </a>
+                            <Button variant="outline" size="sm" onClick={() => setData('remove_receipt', true)}>
+                                Beleg entfernen
+                            </Button>
+                        </div>
+                    )}
+                    <FileDrop
+                        label="PDF hierher ziehen oder auswählen"
+                        files={data.receipt ? [data.receipt] : []}
+                        onFilesChange={(files) => setData('receipt', files[0] ?? null)}
+                        accept=".pdf,application/pdf"
+                        typeLabel="PDF"
+                        maxSize={maxKb * 1024}
+                        multiple={false}
+                    />
+                    {messages.receipt && <FieldError>{messages.receipt}</FieldError>}
+                    {progress && <Progress label="Beleg hochladen" value={progress.percentage} />}
+                    <div className="desk:grid-cols-2 grid gap-4">
+                        {field('receipt_name', 'Bezeichnung')}
+                        {field('receipt_url', 'Anderer Link, z. B. SharePoint', { type: 'url', placeholder: 'https://…' })}
                     </div>
-                    {field('receipt_name', 'Beleg (Bezeichnung, optional)')}
-                    {field('receipt_url', 'Anderer Link, z. B. SharePoint (optional)', { type: 'url', placeholder: 'https://…' })}
-                    <div className="flex items-center gap-2 sm:col-span-2">
-                        <Checkbox id="is_credit_card" checked={data.is_credit_card} onCheckedChange={(v) => setData('is_credit_card', v === true)} />
-                        <Label htmlFor="is_credit_card">Mit Kreditkarte bezahlt</Label>
-                    </div>
-
-                    {isNew && targets.filter((t) => t.same_account).length > 1 && (
-                        <div className="space-y-2 rounded-lg border p-3 sm:col-span-2">
-                            <div className="flex items-center gap-2">
-                                <Checkbox id="split" checked={splitOn} onCheckedChange={(v) => setSplitOn(v === true)} />
-                                <Label htmlFor="split" className="flex items-center gap-1">
-                                    <Split className="size-4" /> Auf mehrere Kostenstellen aufteilen
-                                </Label>
-                            </div>
-                            {splitOn && (
-                                <div className="grid gap-2 sm:grid-cols-3">
+                </FieldGroup>
+                <Checkbox
+                    label="Mit Kreditkarte bezahlt"
+                    checked={data.is_credit_card}
+                    onChange={(e) => setData('is_credit_card', e.target.checked)}
+                    className="desk:col-span-2"
+                />
+                {!invoice && data.split.length > 1 && (
+                    <div className="desk:col-span-2 grid gap-3">
+                        <Checkbox label="Auf mehrere Kostenstellen aufteilen" checked={splitOn} onChange={(e) => setSplitOn(e.target.checked)} />
+                        {splitOn && (
+                            <FieldGroup
+                                title="Anteile"
+                                description="Als Gewichte, z. B. 1 und 1 für die Hälfte. Der Rundungsrest geht an das erste Konto."
+                            >
+                                <div className="desk:grid-cols-3 grid gap-3">
                                     {data.split.map((s, i) => {
-                                        const t = targets.find((x) => x.id === s.ledger_account_id)!;
+                                        const target = targets.find((t) => t.id === s.ledger_account_id);
                                         return (
-                                            <div key={s.ledger_account_id} className="grid gap-1">
-                                                <Label htmlFor={`w${i}`}>
-                                                    {t.cost_center} <span className="text-muted-foreground font-mono text-xs">{t.number}</span>
-                                                </Label>
+                                            <Field key={s.ledger_account_id} label={target?.cost_center ?? ''} hint={target?.number}>
                                                 <Input
-                                                    id={`w${i}`}
                                                     type="number"
                                                     min={0}
                                                     step="any"
                                                     value={s.weight}
-                                                    onChange={(e) => setData('split', data.split.map((x, j) => (j === i ? { ...x, weight: Number(e.target.value) } : x)))}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            'split',
+                                                            data.split.map((x, j) => (j === i ? { ...x, weight: Number(e.target.value) } : x)),
+                                                        )
+                                                    }
                                                 />
-                                            </div>
+                                            </Field>
                                         );
                                     })}
-                                    <p className="text-muted-foreground text-xs sm:col-span-3">Anteile als Gewichte, z. B. 1 und 1 für 50:50. Der Rundungsrest geht an das erste Konto; die Bemerkung nennt den Totalbetrag.</p>
-                                    <InputError message={(errors as Record<string, string>).split} />
                                 </div>
-                            )}
-                        </div>
-                    )}
-
-                    <DialogFooter className="sm:col-span-2">
-                        <Button type="button" variant="ghost" onClick={onClose}>
-                            Abbrechen
-                        </Button>
-                        <Button disabled={processing}>{isNew ? 'Erfassen' : 'Speichern'}</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
+                                {messages.split && <FieldError>{messages.split}</FieldError>}
+                            </FieldGroup>
+                        )}
+                    </div>
+                )}
+            </form>
         </Dialog>
     );
 }

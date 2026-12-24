@@ -23,7 +23,6 @@ final class ReportController extends Controller
 
         return Inertia::render('reports/show', [
             'ledger' => $ledger->only(['id', 'year', 'title']),
-            'years' => Ledger::query()->orderByDesc('year')->get(['id', 'year']),
             'dimensions' => ReportService::DIMENSIONS,
             'report' => $service->report($ledger, $dimension),
         ]);

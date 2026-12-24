@@ -206,7 +206,7 @@ final class Hrm2Test extends TestCase
         $expense = (int) Invoice::query()->whereHas('ledgerAccount', fn ($q) => $q->where('ledger_id', $ledger->id)->whereHas('account', fn ($a) => $a->where('code', 'like', '3%')))->sum('amount_cents');
         foreach (['sachgruppe', 'funktion', 'kostenstelle'] as $dimension) {
             $this->get("/auswertung/{$ledger->id}?gliederung={$dimension}")->assertOk()->assertInertia(fn (Assert $p) => $p
-                ->component('reports/show')->where('report.dimension', $dimension)->where('report.has_previous', true)
+                ->component('reports/show')->has('years.ledgers', 2)->where('report.dimension', $dimension)->where('report.has_previous', true)
                 ->where('report.sections', function ($sections) use ($expense) {
                     $by = collect($sections)->keyBy('key');
 
