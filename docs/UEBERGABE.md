@@ -20,8 +20,9 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Pull Request 5 prüfen und mergen | Erledigt |
 | Modul auf dem lokalen Docker testen ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11)) | Offen |
 | Budget und Jahresrechnung aus dem PDF testen ([#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23)) | Im Test |
+| Dashboard mit Grafiken prüfen, Pull Request mergen und testen ([#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27)) | In Arbeit |
 | Formularsätze des Gemeindeamts in Excel auswerten, Vorlagen von Hand herunterladen ([#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24)) | Offen |
-| Entscheide F1–F23 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
+| Entscheide F1–F26 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
 | DSFA bzw. Vorabkontrolle klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
@@ -45,6 +46,14 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Löschen nur nach Rückfrage.
 
 ## Sitzungen
+
+### Sitzung 24.12.2026 – Dashboard mit Grafiken
+
+- Übersicht mit Verlauf, Kostenstellen, Sachgruppen, Jahresvergleich und Verpflichtungskrediten (F24–F26). Zahlen aus
+  `app/Finance/DashboardService.php`, Bausteine in `resources/js/components/charts.tsx`.
+- Die Beispieldaten enthalten neu ein Vorjahr 2025, damit Verlauf und Jahresvergleich etwas zeigen.
+- `LineChart` und `BarChart` aus EduKSX-UI 0.13 passen nicht für grosse Beträge und lange Namen; Umgehung in `charts.tsx`,
+  nach einer Verbesserung in EduKSX-UI zurückbauen.
 
 ### Sitzung 24.12.2026 – Budget und Jahresrechnung der Schulgemeinde
 

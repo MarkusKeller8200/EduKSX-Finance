@@ -25,6 +25,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Suche über alle Seiten, Wahl der Seitenbreite und Vollbild in der Kopfzeile.
 - Budget und Jahresrechnung der ganzen Schulgemeinde aus dem PDF einlesen, mit Kontrolle aller gedruckten Totale.
 - Zahlen und Begründungen dieser Abschlüsse bearbeiten; Totale, Ergebnis und Finanzierung rechnen nach.
+- Übersicht mit Grafiken: Verlauf der Ausgaben mit Vorjahr und Kredit, Kostenstellen, Sachgruppen, Jahresvergleich und Verpflichtungskredite; mit Wahl des Jahres und jede Grafik auch als Tabelle.
 - Ausgabe als PDF, nur die Tabellen oder das ganze Dokument mit neu gerechneten Tabellen.
 
 ### Geändert
