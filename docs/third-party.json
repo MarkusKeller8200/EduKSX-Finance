@@ -18,6 +18,641 @@
       "use": "Dieses Projekt",
       "license": "AGPL-3.0-or-later",
       "url": "https://github.com/MarkusKeller8200/EduKSX-Finance"
+    },
+    {
+      "id": "npm:@eduksx/ui",
+      "group": "laufzeit",
+      "name": "@eduksx/ui",
+      "use": "Bausteine der Oberfläche (EduKSX-UI)",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@eduksx/ui",
+      "check": {
+        "type": "npm",
+        "package": "@eduksx/ui"
+      },
+      "checked": {
+        "version": "0.13.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@inertiajs/react",
+      "group": "laufzeit",
+      "name": "@inertiajs/react",
+      "use": "Verbindung von Laravel und React",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@inertiajs/react",
+      "check": {
+        "type": "npm",
+        "package": "@inertiajs/react"
+      },
+      "checked": {
+        "version": "3.11.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@tailwindcss/vite",
+      "group": "entwicklung",
+      "name": "@tailwindcss/vite",
+      "use": "CSS beim Bauen",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@tailwindcss/vite",
+      "check": {
+        "type": "npm",
+        "package": "@tailwindcss/vite"
+      },
+      "checked": {
+        "version": "4.3.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@types/react",
+      "group": "entwicklung",
+      "name": "@types/react",
+      "use": "Typen für TypeScript",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@types/react",
+      "check": {
+        "type": "npm",
+        "package": "@types/react"
+      },
+      "checked": {
+        "version": "19.3.3",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@types/react-dom",
+      "group": "entwicklung",
+      "name": "@types/react-dom",
+      "use": "Typen für TypeScript",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@types/react-dom",
+      "check": {
+        "type": "npm",
+        "package": "@types/react-dom"
+      },
+      "checked": {
+        "version": "19.3.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@vitejs/plugin-react",
+      "group": "entwicklung",
+      "name": "@vitejs/plugin-react",
+      "use": "React beim Bauen",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@vitejs/plugin-react",
+      "check": {
+        "type": "npm",
+        "package": "@vitejs/plugin-react"
+      },
+      "checked": {
+        "version": "5.2.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:globals",
+      "group": "entwicklung",
+      "name": "globals",
+      "use": "Liste bekannter Namen für ESLint",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/globals",
+      "check": {
+        "type": "npm",
+        "package": "globals"
+      },
+      "checked": {
+        "version": "15.15.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:laravel-vite-plugin",
+      "group": "entwicklung",
+      "name": "laravel-vite-plugin",
+      "use": "Einbindung in Laravel beim Bauen",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/laravel-vite-plugin",
+      "check": {
+        "type": "npm",
+        "package": "laravel-vite-plugin"
+      },
+      "checked": {
+        "version": "2.1.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:qrcode-generator",
+      "group": "laufzeit",
+      "name": "qrcode-generator",
+      "use": "QR-Code für den zweiten Faktor",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/qrcode-generator",
+      "check": {
+        "type": "npm",
+        "package": "qrcode-generator"
+      },
+      "checked": {
+        "version": "2.0.4",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:react",
+      "group": "laufzeit",
+      "name": "react",
+      "use": "Oberfläche",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/react",
+      "check": {
+        "type": "npm",
+        "package": "react"
+      },
+      "checked": {
+        "version": "19.3.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:react-dom",
+      "group": "laufzeit",
+      "name": "react-dom",
+      "use": "Oberfläche im Browser",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/react-dom",
+      "check": {
+        "type": "npm",
+        "package": "react-dom"
+      },
+      "checked": {
+        "version": "19.3.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:tailwindcss",
+      "group": "laufzeit",
+      "name": "tailwindcss",
+      "use": "Gestaltung (CSS)",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/tailwindcss",
+      "check": {
+        "type": "npm",
+        "package": "tailwindcss"
+      },
+      "checked": {
+        "version": "4.3.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:typescript",
+      "group": "entwicklung",
+      "name": "typescript",
+      "use": "Typen prüfen",
+      "license": "Apache-2.0",
+      "url": "https://www.npmjs.com/package/typescript",
+      "check": {
+        "type": "npm",
+        "package": "typescript"
+      },
+      "checked": {
+        "version": "5.9.3",
+        "license": "Apache-2.0",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:vite",
+      "group": "entwicklung",
+      "name": "vite",
+      "use": "Bau der Oberfläche",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/vite",
+      "check": {
+        "type": "npm",
+        "package": "vite"
+      },
+      "checked": {
+        "version": "7.3.8",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:@eslint/js",
+      "group": "entwicklung",
+      "name": "@eslint/js",
+      "use": "Regeln für den Quellcode",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/@eslint/js",
+      "check": {
+        "type": "npm",
+        "package": "@eslint/js"
+      },
+      "checked": {
+        "version": "9.39.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:concurrently",
+      "group": "entwicklung",
+      "name": "concurrently",
+      "use": "Mehrere Prozesse beim Entwickeln starten",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/concurrently",
+      "check": {
+        "type": "npm",
+        "package": "concurrently"
+      },
+      "checked": {
+        "version": "9.2.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:eslint",
+      "group": "entwicklung",
+      "name": "eslint",
+      "use": "Regeln für den Quellcode",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/eslint",
+      "check": {
+        "type": "npm",
+        "package": "eslint"
+      },
+      "checked": {
+        "version": "9.39.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:eslint-config-prettier",
+      "group": "entwicklung",
+      "name": "eslint-config-prettier",
+      "use": "Regeln für den Quellcode",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/eslint-config-prettier",
+      "check": {
+        "type": "npm",
+        "package": "eslint-config-prettier"
+      },
+      "checked": {
+        "version": "10.1.9",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:eslint-plugin-react",
+      "group": "entwicklung",
+      "name": "eslint-plugin-react",
+      "use": "Regeln für den Quellcode",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/eslint-plugin-react",
+      "check": {
+        "type": "npm",
+        "package": "eslint-plugin-react"
+      },
+      "checked": {
+        "version": "7.37.5",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:eslint-plugin-react-hooks",
+      "group": "entwicklung",
+      "name": "eslint-plugin-react-hooks",
+      "use": "Regeln für den Quellcode",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/eslint-plugin-react-hooks",
+      "check": {
+        "type": "npm",
+        "package": "eslint-plugin-react-hooks"
+      },
+      "checked": {
+        "version": "5.2.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:prettier",
+      "group": "entwicklung",
+      "name": "prettier",
+      "use": "Formatierung",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/prettier",
+      "check": {
+        "type": "npm",
+        "package": "prettier"
+      },
+      "checked": {
+        "version": "3.10.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:prettier-plugin-organize-imports",
+      "group": "entwicklung",
+      "name": "prettier-plugin-organize-imports",
+      "use": "Formatierung",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/prettier-plugin-organize-imports",
+      "check": {
+        "type": "npm",
+        "package": "prettier-plugin-organize-imports"
+      },
+      "checked": {
+        "version": "4.3.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:prettier-plugin-tailwindcss",
+      "group": "entwicklung",
+      "name": "prettier-plugin-tailwindcss",
+      "use": "Formatierung",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/prettier-plugin-tailwindcss",
+      "check": {
+        "type": "npm",
+        "package": "prettier-plugin-tailwindcss"
+      },
+      "checked": {
+        "version": "0.6.14",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "npm:typescript-eslint",
+      "group": "entwicklung",
+      "name": "typescript-eslint",
+      "use": "Regeln für den Quellcode",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/typescript-eslint",
+      "check": {
+        "type": "npm",
+        "package": "typescript-eslint"
+      },
+      "checked": {
+        "version": "8.74.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:eduksx/core",
+      "group": "laufzeit",
+      "name": "eduksx/core",
+      "use": "Gemeinsame Grundlagen von EduKSX",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/eduksx/core",
+      "check": {
+        "type": "packagist",
+        "package": "eduksx/core"
+      },
+      "checked": {
+        "version": "0.11.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:inertiajs/inertia-laravel",
+      "group": "laufzeit",
+      "name": "inertiajs/inertia-laravel",
+      "use": "Verbindung von Laravel und React",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/inertiajs/inertia-laravel",
+      "check": {
+        "type": "packagist",
+        "package": "inertiajs/inertia-laravel"
+      },
+      "checked": {
+        "version": "3.8.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:laravel/framework",
+      "group": "laufzeit",
+      "name": "laravel/framework",
+      "use": "Grundlage der Anwendung",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/laravel/framework",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/framework"
+      },
+      "checked": {
+        "version": "13.49.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:laravel/tinker",
+      "group": "laufzeit",
+      "name": "laravel/tinker",
+      "use": "Konsole für den Betrieb",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/laravel/tinker",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/tinker"
+      },
+      "checked": {
+        "version": "3.2.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:fakerphp/faker",
+      "group": "entwicklung",
+      "name": "fakerphp/faker",
+      "use": "Erfundene Testdaten",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/fakerphp/faker",
+      "check": {
+        "type": "packagist",
+        "package": "fakerphp/faker"
+      },
+      "checked": {
+        "version": "1.24.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:larastan/larastan",
+      "group": "entwicklung",
+      "name": "larastan/larastan",
+      "use": "Typen prüfen",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/larastan/larastan",
+      "check": {
+        "type": "packagist",
+        "package": "larastan/larastan"
+      },
+      "checked": {
+        "version": "3.16.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:laravel/pail",
+      "group": "entwicklung",
+      "name": "laravel/pail",
+      "use": "Protokoll beim Entwickeln",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/laravel/pail",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/pail"
+      },
+      "checked": {
+        "version": "1.3.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:laravel/pint",
+      "group": "entwicklung",
+      "name": "laravel/pint",
+      "use": "Formatierung",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/laravel/pint",
+      "check": {
+        "type": "packagist",
+        "package": "laravel/pint"
+      },
+      "checked": {
+        "version": "1.33.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:mockery/mockery",
+      "group": "entwicklung",
+      "name": "mockery/mockery",
+      "use": "Tests",
+      "license": "BSD-3-Clause",
+      "url": "https://packagist.org/packages/mockery/mockery",
+      "check": {
+        "type": "packagist",
+        "package": "mockery/mockery"
+      },
+      "checked": {
+        "version": "1.6.15",
+        "license": "BSD-3-Clause",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:nunomaduro/collision",
+      "group": "entwicklung",
+      "name": "nunomaduro/collision",
+      "use": "Tests",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/nunomaduro/collision",
+      "check": {
+        "type": "packagist",
+        "package": "nunomaduro/collision"
+      },
+      "checked": {
+        "version": "8.10.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "packagist:phpunit/phpunit",
+      "group": "entwicklung",
+      "name": "phpunit/phpunit",
+      "use": "Tests",
+      "license": "BSD-3-Clause",
+      "url": "https://packagist.org/packages/phpunit/phpunit",
+      "check": {
+        "type": "packagist",
+        "package": "phpunit/phpunit"
+      },
+      "checked": {
+        "version": "13.5.5",
+        "license": "BSD-3-Clause",
+        "date": "2026-12-24"
+      }
+    },
+    {
+      "id": "php",
+      "group": "laufzeit",
+      "name": "PHP",
+      "use": "Laufzeit im Image",
+      "license": "PHP-3.01",
+      "url": "https://www.php.net"
+    },
+    {
+      "id": "apache",
+      "group": "laufzeit",
+      "name": "Apache HTTP Server",
+      "use": "Webserver im Image",
+      "license": "Apache-2.0",
+      "url": "https://httpd.apache.org"
+    },
+    {
+      "id": "debian",
+      "group": "laufzeit",
+      "name": "Debian",
+      "use": "Grundlage des Images",
+      "license": "verschiedene (DFSG)",
+      "url": "https://www.debian.org"
+    },
+    {
+      "id": "sqlite",
+      "group": "laufzeit",
+      "name": "SQLite",
+      "use": "Datenbank",
+      "license": "Public Domain",
+      "url": "https://sqlite.org"
+    },
+    {
+      "id": "postgresql",
+      "group": "laufzeit",
+      "name": "PostgreSQL",
+      "use": "Datenbank (wahlweise)",
+      "license": "PostgreSQL",
+      "url": "https://www.postgresql.org"
     }
   ]
 }

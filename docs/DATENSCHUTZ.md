@@ -19,6 +19,14 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 **Status: OFFEN**
 
+Umgesetzt (zur Prüfung):
+
+- Excel-Datei der Fachstelle → Import → Datenbank und private Ablage der Instanz → Excel-Export an die Schulverwaltung.
+- Betroffene, Zwecke und Tabellen: [DATENSCHUTZ-VERZEICHNIS.md](DATENSCHUTZ-VERZEICHNIS.md). Die Original-Arbeitsmappe kann
+  ein Blatt mit Lohnkosten enthalten; vor dem Import entfernen, wenn es nicht gebraucht wird.
+
+Zu klären:
+
 - Welche Personendaten werden erhoben, von wem, zu welchem Zweck?
 - Wo werden sie gespeichert (Server, Region, Anbieter) und wohin fliessen sie (Schnittstellen, Exporte, E-Mail)?
 - Skizze oder Tabelle: Quelle → Verarbeitung → Ablage → Empfänger.
@@ -26,6 +34,12 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 ## 2. Aufbewahrung und Löschung
 
 **Status: OFFEN**
+
+Umgesetzt (zur Prüfung):
+
+- Fristen als Vorschlag im Verzeichnis, in eckigen Klammern. Fachdaten löscht das Modul noch nicht automatisch.
+
+Zu klären:
 
 - Aufbewahrungsfrist je Datenart (gesetzliche Grundlage bzw. Archivpflicht).
 - Wer löscht wann und wie (automatisch, von Hand)? Wie werden Löschungen nachgewiesen?
@@ -35,6 +49,13 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 **Status: OFFEN**
 
+Umgesetzt (zur Prüfung):
+
+- Rollen: [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md). Administration nur mit zweitem Faktor, heikle Änderungen mit frischer
+  Bestätigung. Änderungen stehen in der Historie, bei Freitexten ohne Inhalt; Anmeldungen im Sicherheitsprotokoll.
+
+Zu klären:
+
 - Rollen und Rechte: wer sieht und ändert welche Daten?
 - Anmeldung, Mehrfaktor, Protokollierung der Zugriffe.
 - Administratorzugänge und Notfallzugriff.
@@ -42,6 +63,12 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 ## 4. Drittanbieter und KI-Dienste
 
 **Status: OFFEN**
+
+Umgesetzt (zur Prüfung):
+
+- Das Modul sendet keine Daten an externe Dienste und nutzt keine KI-Dienste.
+
+Zu klären:
 
 - Welche externen Dienste (Hosting, E-Mail, Analyse, Bibliotheken mit Netzwerkzugriff) erhalten Daten?
 - KI-Dienste: Werden Personendaten an KI-Dienste übermittelt? Wenn ja, mit welcher Rechtsgrundlage und welchem Vertrag
@@ -51,6 +78,13 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 ## 5. Backups und Wiederherstellung
 
 **Status: OFFEN**
+
+Umgesetzt (zur Prüfung):
+
+- Lokaler Container: vor jedem Start eine Kopie der Datenbank im selben Volume, unverschlüsselt, ohne Belege. Das ersetzt
+  keine externe Sicherung.
+
+Zu klären:
 
 - Was wird wie oft gesichert, wo liegen die Sicherungen, wie lange werden sie aufbewahrt?
 - Sind Sicherungen verschlüsselt? Wann wurde die Wiederherstellung zuletzt getestet?

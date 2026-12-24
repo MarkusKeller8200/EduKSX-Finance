@@ -1,0 +1,85 @@
+# Konzept: EduKSX-Finance
+
+Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F17 zur Abnahme durch Projektverantwortliche:r
+
+## 1. Ziel
+
+Die Fachstelle plant das Budget und kontrolliert die laufenden Kosten nach HRM2 in einer Anwendung statt in zwei
+grossen Excel-Dateien, ohne die Zusammenarbeit mit der Schulverwaltung zu ändern: Diese erhält weiterhin dieselben
+Excel-Dateien.
+
+**Nichtziele:** keine Buchhaltung (Hauptbuch, Kreditoren, Zahlungen), keine Lohnbuchhaltung, kein Ersatz für die
+Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; das Modul behält eine Kopie als PDF (F8).
+
+## 2. Begriffe
+
+| Begriff | Bedeutung | Excel |
+| --- | --- | --- |
+| Kostenstelle | Organisationseinheit, z. B. 1130 Schule A | Blattname «1130 …» bzw. «1130.xxxx» |
+| Sachkonto | Kontoart, z. B. 3104.00 Lehrmittel | «xx30.3104.00» |
+| Konto (Rechnungskontrolle) | Kostenstelle × Sachkonto | ein Blatt «1130.3104» |
+| Budgetposition | Zeile mit Menge × Kosten × Faktor und Anteilen | Zeile der «Hilfstabelle» |
+| Funktion | Aufgabenbereich nach HRM2, vierstellig, z. B. 2120 Primarstufe | – |
+| Sachgruppe | erste zwei Stellen des Sachkontos, z. B. 31 Sach- und übriger Betriebsaufwand | – |
+| Kredit | Budgetkredit und Nachtragskredite eines Kontos | «Budget» |
+| Offene Verpflichtung | bestellt oder zugesagt, noch keine Rechnung | «geplante Kosten» ohne «effektive Kosten» |
+| Verpflichtungskredit | Kredit für ein Vorhaben über mehrere Jahre | – |
+| Vorlage | importierte Original-Arbeitsmappe | – |
+
+## 3. Entscheide
+
+| Nr. | Frage | Vorschlag | Status |
+| --- | --- | --- | --- |
+| F1 | Wie entsteht der Excel-Export? | Original als Vorlage speichern, nur Werte ersetzen (direkt im XML, ohne Zusatzpaket); keine Neuerzeugung | ENTWURF |
+| F2 | Was tun, wenn Zeilen fehlen? | Zeilen nach der letzten Position einfügen, in allen Blättern gleicher Struktur; Summen und Bezüge nachführen, Formeln ausfüllen | ENTWURF |
+| F3 | Werden Formelfehler der Vorlage korrigiert? | Nein, nur gemeldet (Plausibilitätsprüfung). Korrigieren in der Vorlage, dann neu importieren. Option «Formeln reparieren» ZU PRÜFEN | ENTWURF |
+| F4 | Betriebsart | isoliert (eine Instanz je Schule); `organization_id` trotzdem in jeder Tabelle (B1, E3) | ENTWURF |
+| F5 | Datenklasse | Modul «intern»: Freitexte können Namen enthalten (personenbezogen, Historie nur «geändert»); Lohnkosten nur in der Vorlage | ENTWURF |
+| F6 | Aufteilen von Rechnungen | je Konto eine Rechnung mit gemeinsamer `split_group_id`; Rundungsrest ans erste Konto | ENTWURF |
+| F8 | Wo liegen die Belege? | PDF in der privaten Ablage des Moduls, Link im Excel-Export auf das Modul (Anmeldung nötig); bestehende SharePoint-Links bleiben. Ablage zusätzlich in SharePoint ZU PRÜFEN | ENTWURF |
+| F7 | API | vorerst lesend mit Sitzung; Schreiben und Tokens mit dem Anschluss an EduKSX-Ident | ENTWURF |
+
+### HRM2 (Gemeindegesetz Kanton Zürich)
+
+| Nr. | Frage | Vorschlag | Grundlage | Status |
+| --- | --- | --- | --- | --- |
+| F9 | Wie wird gegliedert? | Funktion (je Kostenstelle, 4 Stellen) und Sachkonto (4 Stellen und Detail); Auswertung nach Sachgruppen, Funktionen oder Kostenstellen | Kontenrahmen HRM2, Handbuch Kap. 03 | ENTWURF |
+| F10 | Wann gilt ein Budget? | Entwurf, eingereicht, beschlossen (Datum, Organ, Nummer). Danach sind die Budgetkredite gesperrt | §§ 97–102, 113 | ENTWURF |
+| F11 | Was tun, wenn ein Budgetkredit nicht reicht? | Nachtragskredit mit Beschluss; eine Überschreitung wird angezeigt und begründet, aber nicht technisch verhindert | §§ 115, 116 | ENTWURF |
+| F12 | Was ist «verfügbar»? | Budget und Nachträge abzüglich Rechnungen und offener Verpflichtungen; Warnung ab 90 % (einstellbar) | Kreditkontrolle, § 112 | ENTWURF |
+| F13 | Vorhaben über mehrere Jahre | Verpflichtungskredit (Objekt- oder Rahmenkredit, neu oder gebunden) mit Zusatzkrediten, Verlauf und Abrechnung; netto nur mit zugesicherten Beiträgen | §§ 103–112 | ENTWURF |
+| F14 | Ertrag | brutto, nie mit Aufwand verrechnet; Ertragskonten zählen nicht zu den Ausgaben | Bruttoprinzip | ENTWURF |
+| F15 | Investition oder Aufwand? | Hinweis ab der Aktivierungsgrenze der Gemeinde (einstellbar, ab Werk aus); entscheiden muss die Gemeinde | Handbuch Kap. 05 und 07 | ENTWURF |
+| F16 | Wer darf was? | Lesen; Bearbeiten (Rechnungen, Entwurf); Verwalten (Beschlüsse, Import, Administration, nur mit zweitem Faktor) | KONZEPT-ROLLEN | ENTWURF |
+| F17 | Kontierung ICT | Hilfeseite nach dem Merkblatt des Kantons, ohne automatische Kontierung | Merkblatt ICT-Kosten vom 1.9.2026 | ENTWURF |
+
+Quellen: Gemeindegesetz Kanton Zürich, Handbuch über den Finanzhaushalt der Zürcher Gemeinden (Stand 2026), Merkblätter
+«ICT-Kosten» (1.9.2026) und «Bildung» (23.1.2025) auf zh.ch. Vor dem Echtbetrieb prüft die Finanzverwaltung der Gemeinde
+Gliederung und Begriffe.
+
+## 4. Umsetzung
+
+- Lesen und Schreiben von Excel: `app/Workbook` (Zellen, Datumsformate, geteilte Formeln, Hyperlinks, Kommentare,
+  Zeichnungen, Zeilen einfügen). Grenzen gegen manipulierte Dateien (Anzahl Teile, entpackte Grösse).
+- Aufbau erkennen über Beschriftungen («Datum», «Budget», «Total Ausgaben», «Budget JJJJ», «Jahreskosten», Kontonummern).
+- Unveränderte Werte werden nicht geschrieben – ein Export ohne Änderungen liefert identische Blätter.
+- Excel rechnet beim Öffnen neu (`fullCalcOnLoad`), die Berechnungskette wird neu aufgebaut.
+
+## 5. Offene Punkte
+
+| Punkt | Status |
+| --- | --- |
+| Entscheide F1–F17 abnehmen | Offen |
+| Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | Offen |
+| Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | Offen |
+| Neues Sachkonto in der Rechnungskontrolle anlegen (Blatt der Vorlage kopieren); heute nur über die Excel-Datei | Offen |
+| Option «Formeln reparieren» beim Export (F3) | Offen |
+| Anschluss an EduKSX-Ident, API-Tokens, schreibende API (F7) | Offen |
+| Eintrag im Modulregister ([Vorschlag](REGISTER-EINTRAG.md)) | Offen |
+| Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | Offen |
+
+## 6. Verlauf
+
+- 24.12.2026: Budgetierung und Kostenkontrolle nach HRM2 (F9–F17), Blueprint angewendet, Docker.
+- 01.12.2026: Belege als PDF ablegen und verlinken (F8).
+- 01.12.2026: Konzept und erste Umsetzung (0.1.0) angelegt.

@@ -1,0 +1,71 @@
+EduKSX-Finance plant das Budget einer Schule und kontrolliert die laufenden Kosten nach HRM2, dem Rechnungslegungsmodell der Zürcher Gemeinden. Die Buchhaltung führt weiterhin die Gemeinde.
+
+## So läuft ein Jahr ab
+
+1. **Budget importieren und planen:** Die Budgeteingabe aus Excel importieren, Positionen anpassen, grössere Abweichungen zum Vorjahr begründen.
+2. **Einreichen:** Die Beträge sind danach gesperrt.
+3. **Beschluss erfassen:** Datum, Organ und Beschlussnummer festhalten. Die Budgetkredite stehen danach in der Kostenkontrolle.
+4. **Rechnungen erfassen:** Bestellungen als geplante Kosten, Rechnungen als effektive Kosten, mit dem Beleg als PDF.
+5. **Kontrollieren:** Konten mit wenig Spielraum stehen auf der Übersicht. Reicht ein Kredit nicht, braucht es einen Nachtragskredit.
+6. **Auswerten:** Nach Sachgruppen, Funktionen oder Kostenstellen, mit Vorjahr und als Excel-Datei.
+
+## Übersicht
+
+![Übersicht mit Kredit, Ausgaben und Konten mit wenig Spielraum](/hilfe/uebersicht.png)
+
+**Verfügbar** ist der Kredit abzüglich der Ausgaben und der offenen Verpflichtungen. Eine offene Verpflichtung ist ein Eintrag mit geplanten, aber ohne effektive Kosten.
+
+| Stand             | Bedeutung                                                        |
+| ----------------- | ---------------------------------------------------------------- |
+| Im Rahmen         | Es ist genug Kredit vorhanden.                                   |
+| Bald ausgeschöpft | Die Warnschwelle ist erreicht, ohne andere Einstellung bei 90 %. |
+| Überschritten     | Ausgaben und offene Verpflichtungen sind höher als der Kredit.   |
+| Ohne Kredit       | Es gibt Ausgaben, aber weder Budget noch Nachtragskredit.        |
+| Einnahmen         | Ertragskonto. Mehr als budgetiert ist hier keine Überschreitung. |
+
+## Budget
+
+![Budget nach Sachgruppen mit Vorjahresvergleich](/hilfe/budget.png)
+
+Ein Budget ist zuerst ein Entwurf, dann eingereicht und zuletzt beschlossen. Nur im Entwurf lassen sich Beträge ändern. Einen Beschluss erfassen Personen mit der Rolle «Verwalten».
+
+Budgetkredite gelten für ein Jahr und verfallen Ende Dezember.
+
+## Kostenkontrolle und Rechnungen
+
+![Konto mit Rechnungen und Nachtragskrediten](/hilfe/konto.png)
+
+- **Rechnung aufteilen:** Beim Erfassen lässt sich eine Rechnung nach Anteilen auf mehrere Kostenstellen verteilen.
+- **Beleg:** Das PDF wird in der Anwendung abgelegt und im Excel-Export verlinkt. Öffnen kann es nur, wer angemeldet ist.
+- **Nachtragskredit:** Erhöht den Kredit eines Kontos. Er wird beschlossen, bevor die Ausgabe erfolgt.
+- **Kreditüberschreitung:** Lässt sich der Nachtragskredit nicht abwarten, etwa bei gebundenen Ausgaben, gehört eine Begründung dazu.
+
+## Verpflichtungskredite
+
+![Verpflichtungskredit mit Verlauf nach Jahren](/hilfe/verpflichtungskredit.png)
+
+Für Vorhaben über mehrere Jahre. Rechnungen aus allen Jahren lassen sich zuordnen. Der Kredit gilt brutto: Beiträge Dritter erhöhen ihn nicht. Reicht er nicht, braucht es einen Zusatzkredit. Am Schluss wird der Kredit abgerechnet und die Abrechnung abgenommen.
+
+## Auswertung
+
+![Auswertung nach Sachgruppen](/hilfe/auswertung.png)
+
+Aufwand und Ertrag stehen getrennt und werden nicht verrechnet. Für die Gliederung nach Funktionen braucht jede Kostenstelle eine Funktion; erfasst wird sie in der Administration.
+
+## Excel-Export
+
+Der Export baut auf der importierten Originaldatei auf. Formate, Formeln und übrige Blätter bleiben unverändert, nur die Werte werden ersetzt. Nachtragskredite, Verpflichtungskredite und Begründungen stehen nicht in dieser Datei, weil sie dort keinen Platz haben. Sie erscheinen in der Auswertung.
+
+## Rollen
+
+| Rolle      | Darf                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| Lesen      | alles ansehen und exportieren                                                                     |
+| Bearbeiten | zusätzlich Rechnungen erfassen und den Budgetentwurf bearbeiten                                   |
+| Verwalten  | zusätzlich Beschlüsse und Kredite erfassen, Excel importieren, Konten und Einstellungen verwalten |
+
+Die Administration verlangt einen zweiten Faktor. Einrichten lässt er sich unter «Mein Konto».
+
+## Quellen
+
+Grundlage sind das Gemeindegesetz des Kantons Zürich und das [Handbuch über den Finanzhaushalt der Zürcher Gemeinden](https://www.zh.ch/de/steuern-finanzen/gemeindefinanzen/finanzhaushalt-gemeinden/rechnungslegung.html). Massgebend bleiben Kontenplan und Finanzkompetenzen der eigenen Gemeinde.

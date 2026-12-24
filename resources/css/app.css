@@ -1,0 +1,69 @@
+/* Farben, Schrift, Dichte und Kontrast kommen aus @eduksx/ui; hier keine eigenen Farbwerte. */
+@import 'tailwindcss';
+@import '@eduksx/ui/tokens.css';
+@import '@eduksx/ui/theme.css';
+
+@source '../views';
+@source '../../node_modules/@eduksx/ui/dist';
+
+@custom-variant dark (&:is(.dark *));
+/* desk: nicht Handy – ab 640 px Breite, ausser Handy quer (Gegenstück: useDesk aus @eduksx/ui) */
+@custom-variant desk {
+    @media (min-width: 40rem) and (pointer: fine), (min-width: 40rem) and (min-height: 501px) {
+        @slot;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    a:not([class]) {
+        @apply text-link underline underline-offset-4;
+    }
+}
+
+/* Texte der Informationsseiten (aus Markdown) */
+@layer components {
+    .doc {
+        @apply max-w-3xl space-y-4 text-sm leading-relaxed;
+
+        h2 {
+            @apply mt-8 text-lg font-semibold;
+        }
+        h3 {
+            @apply mt-6 text-base font-semibold;
+        }
+        ul {
+            @apply list-disc space-y-1 pl-5;
+        }
+        ol {
+            @apply list-decimal space-y-1 pl-5;
+        }
+        code {
+            @apply bg-muted rounded px-1 py-0.5 text-xs;
+        }
+        pre {
+            @apply bg-muted overflow-x-auto rounded-md p-3;
+        }
+        table {
+            @apply block w-full overflow-x-auto;
+        }
+        th,
+        td {
+            @apply border-b px-2 py-1.5 text-left align-top;
+        }
+        img {
+            @apply my-4 rounded-lg border;
+        }
+    }
+}
+
+@media print {
+    aside,
+    footer,
+    .no-print {
+        display: none !important;
+    }
+}

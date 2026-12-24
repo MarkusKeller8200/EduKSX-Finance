@@ -1,0 +1,58 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Data\Purposes;
+use EduKSX\Core\Access\Abilities;
+use EduKSX\Core\Testing\AssertsConformance;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+/** Konformitätstest der Plattform (DB-Standard E5, API-Standard D8) aus eduksx/core */
+final class ConformanceTest extends TestCase
+{
+    use AssertsConformance, RefreshDatabase;
+
+    public function test_database(): void
+    {
+        $this->assertDatabaseConforms(['cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs']);
+    }
+
+    public function test_api_basics(): void
+    {
+        $this->assertApiBasicsConform();
+    }
+
+    public function test_openapi(): void
+    {
+        $this->assertOpenApiConforms(base_path('openapi/finance-v1.json'));
+    }
+
+    public function test_platform(): void
+    {
+        $this->assertPlatformEndpointsConform();
+    }
+
+    public function test_data_classes(): void
+    {
+        $this->assertDataClassesComplete(['cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs']);
+    }
+
+    public function test_zweck_fuer_jede_tabelle(): void
+    {
+        $ignore = ['migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs'];
+        $missing = [];
+        foreach (Schema::getTables() as $table) {
+            if (! in_array($table['name'], $ignore, true) && ! str_starts_with($table['name'], 'sqlite_') && ! in_array($table['name'], Purposes::tables(), true)) {
+                $missing[] = $table['name'];
+            }
+        }
+        $this->assertSame([], $missing, 'Tabellen ohne Zweck (DB-Standard B9)');
+    }
+
+    public function test_rollen(): void
+    {
+        $this->assertSame([], Abilities::problems());
+    }
+}

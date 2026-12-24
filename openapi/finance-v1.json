@@ -1,0 +1,644 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EduKSX-Finance API",
+    "version": "0.1.0",
+    "description": "Budget und Rechnungskontrolle einer Schule (lesend). Beträge in Rappen, Datum nach ISO 8601. Anmeldung vorerst über die Sitzung der Website; Tokens folgen mit dem Anschluss an EduKSX-Ident.",
+    "license": {
+      "name": "AGPL-3.0-or-later",
+      "identifier": "AGPL-3.0-or-later"
+    },
+    "x-eduksx-module": "finance",
+    "x-eduksx-api-standard": "1.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Rechnungskontrolle"
+    },
+    {
+      "name": "Budget"
+    },
+    {
+      "name": "Verpflichtungskredite",
+      "description": "Kredite über mehrere Jahre"
+    }
+  ],
+  "paths": {
+    "/ledgers": {
+      "get": {
+        "operationId": "listLedgers",
+        "tags": [
+          "Rechnungskontrolle"
+        ],
+        "summary": "Rechnungskontrollen aller Jahre",
+        "responses": {
+          "200": {
+            "description": "Liste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LedgerRef"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/ledgers/{ledger}": {
+      "get": {
+        "operationId": "getLedger",
+        "tags": [
+          "Rechnungskontrolle"
+        ],
+        "summary": "Übersicht eines Jahres: Budget, Ausgaben, Rest, Hochrechnung",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Ledger"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Übersicht",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/ledgers/{ledger}/invoices": {
+      "get": {
+        "operationId": "listLedgerInvoices",
+        "tags": [
+          "Rechnungskontrolle"
+        ],
+        "summary": "Alle Rechnungen eines Jahres",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Ledger"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rechnungen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Invoice"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/budgets": {
+      "get": {
+        "operationId": "listBudgets",
+        "tags": [
+          "Budget"
+        ],
+        "summary": "Budgets aller Jahre",
+        "responses": {
+          "200": {
+            "description": "Liste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LedgerRef"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/budgets/{budget}": {
+      "get": {
+        "operationId": "getBudget",
+        "tags": [
+          "Budget"
+        ],
+        "summary": "Budget je Sachkonto und Kostenstelle",
+        "parameters": [
+          {
+            "name": "budget",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Budget",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/ledgers/{ledger}/report": {
+      "get": {
+        "operationId": "getLedgerReport",
+        "tags": [
+          "Rechnungskontrolle"
+        ],
+        "summary": "Auswertung nach HRM2 mit Zwischentotalen und Vorjahr",
+        "description": "Budgetkredit, Nachtragskredite, Ist, offene Verpflichtungen, Rest und Vorjahr je Konto. Aufwand, Ertrag, Investitionsausgaben und -einnahmen stehen in getrennten Abschnitten.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Ledger"
+          },
+          {
+            "name": "dimension",
+            "in": "query",
+            "required": false,
+            "description": "Gliederung der Auswertung",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "account_group",
+                "function",
+                "cost_center"
+              ],
+              "default": "account_group"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Auswertung",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Report"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/commitment-credits": {
+      "get": {
+        "operationId": "listCommitmentCredits",
+        "tags": [
+          "Verpflichtungskredite"
+        ],
+        "summary": "Verpflichtungskredite mit Kontrolle",
+        "description": "Bewilligter Betrag, Zusatzkredite, bisherige Ausgaben, offene Verpflichtungen und Rest je Verpflichtungskredit.",
+        "responses": {
+          "200": {
+            "description": "Liste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CommitmentCredit"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "eduksx-finance-session",
+        "description": "Sitzung der Website (vorläufig)"
+      }
+    },
+    "parameters": {
+      "Ledger": {
+        "name": "ledger",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Fehler nach RFC 9457",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "LedgerRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "integer",
+            "description": "Jahr"
+          },
+          "title": {
+            "type": "string",
+            "description": "Titel"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Konto (Kostenstelle × Sachkonto)"
+          },
+          "invoiced_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Datum"
+          },
+          "supplier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Lieferant"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Rechnungsnummer"
+          },
+          "product": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Produkt"
+          },
+          "amount_cents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Effektive Kosten in Rappen"
+          },
+          "planned_cents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Geplante Kosten in Rappen"
+          },
+          "is_credit_card": {
+            "type": "boolean",
+            "description": "Kreditkarte"
+          },
+          "initials": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kürzel"
+          },
+          "decision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Beschluss oder Antrag"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Bemerkung"
+          },
+          "inventory_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Inventar (z. B. PICTS)"
+          },
+          "receipt_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Beleg"
+          },
+          "receipt_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link zum Beleg"
+          },
+          "split_group_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Aufgeteilte Rechnung"
+          },
+          "lock_version": {
+            "type": "integer"
+          }
+        }
+      },
+      "ReportAmounts": {
+        "type": "object",
+        "description": "Beträge in Rappen",
+        "properties": {
+          "budget_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "supplement_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "credit_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "actual_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "open_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "available_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "previous_cents": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "ledger_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "dimension": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ReportAmounts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "CommitmentCredit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "credit_type": {
+            "type": "string",
+            "enum": [
+              "object",
+              "framework"
+            ]
+          },
+          "expense_kind": {
+            "type": "string",
+            "enum": [
+              "new",
+              "tied"
+            ]
+          },
+          "gross_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "contributions_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "settled"
+            ]
+          },
+          "decided_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "settled_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "accepted_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "control": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

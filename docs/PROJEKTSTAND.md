@@ -1,21 +1,33 @@
 # EduKSX-Finance – Projektstand
 
-> Stand JJJJ-MM-TT (hh:mm): ein bis drei Sätze – was umgesetzt ist, was im Beta-Test ist, was als Nächstes kommt.
->
-> Davor JJJJ-MM-TT: … (neueste Einträge oben; ältere gelegentlich nach PROJEKTSTAND-ARCHIV.md verschieben)
+> Stand 24.12.2026: Budget und Kostenkontrolle nach HRM2 sind umgesetzt und im Test. Als Nächstes: Abnahme der
+> Entscheide F1–F17 im [Konzept](KONZEPT.md) und Test mit den eigenen Excel-Dateien auf dem lokalen Docker.
 
 ## Umgesetzt
 
-| Bereich  | Stand                            | Seit Version | Konzept                    |
-| -------- | -------------------------------- | ------------ | -------------------------- |
-| Beispiel | fertig / im Beta-Test / Prototyp | 0.1.0        | `docs/KONZEPT-BEISPIEL.md` |
+| Bereich | Status | Konzept |
+| --- | --- | --- |
+| Excel importieren und originalgetreu exportieren | Im Test | F1–F3 |
+| Budget: Positionen, Anteile, Begründungen, Beschluss | Im Test | F10 |
+| Rechnungen, Aufteilen, Belege als PDF | Im Test | F6, F8 |
+| Kreditkontrolle, Nachtragskredite, Überschreitung | Im Test | F11, F12 |
+| Verpflichtungskredite mit Zusatzkrediten und Abrechnung | Im Test | F13 |
+| Auswertung nach Sachgruppen, Funktionen, Kostenstellen; Excel | Im Test | F9, F14 |
+| Kontierungshilfe ICT, Aktivierungsgrenze | Im Test | F15, F17 |
+| Rollen, zweiter Faktor, Administration, Sicherheitsprotokoll | Im Test | F16 |
+| Lesende API mit OpenAPI-Beschreibung | Im Test | F7 |
+| Docker und Skript für den eigenen Rechner | Im Test | – |
 
-## Offen bzw. geplant
+## Offen
 
-- Meilenstein «0.2.0 – Thema»: #… (Status)
-- Sammlungen Fehler / Verbesserungen / Funktionen: nur nach Freigabe
+Siehe [Konzept, offene Punkte](KONZEPT.md#5-offene-punkte).
 
 ## Technik
 
-- Aufbau, wichtige Module, Datenablage, Schnittstellen – so knapp, dass ein neuer Chat sich zurechtfindet.
-- Prüfen: `composer ci:check`
+- Laravel 13, PHP 8.5, Inertia und React mit `@eduksx/ui`, Grundlagen aus `eduksx/core`. SQLite oder PostgreSQL 18
+  (Schema `finance`).
+- `app/Workbook`: Excel lesen und schreiben. `app/Finance`: Budget, Rechnungen, Kredite, Auswertung, Kontenrahmen.
+  `app/Access`: Rollen und zweiter Faktor. `app/Data`: Datenklassen und Zwecke.
+- Seiten in `resources/js/pages`, Hilfe- und Rechtstexte in `resources/content`.
+- [Datenmodell](DATENMODELL.md), [Rollen und Rechte](ROLLEN-RECHTE.md), [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md).
+- Prüfen: `composer ci:check`. In der CI zusätzlich PostgreSQL und der Bau des Docker-Images mit Startprüfung.
