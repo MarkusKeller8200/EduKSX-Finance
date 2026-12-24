@@ -19,7 +19,9 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | --- | --- |
 | Pull Request 5 prüfen und mergen | Erledigt |
 | Modul auf dem lokalen Docker testen ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11)) | Offen |
-| Entscheide F1–F18 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
+| Budget und Jahresrechnung aus dem PDF testen ([#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23)) | Im Test |
+| Formularsätze des Gemeindeamts in Excel auswerten, Vorlagen von Hand herunterladen ([#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24)) | Offen |
+| Entscheide F1–F23 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
 | DSFA bzw. Vorabkontrolle klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
@@ -31,6 +33,8 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
   erfundenen Dateien in `tests/Fixtures` (erzeugt aus dem Code).
 - Beispieldaten: `php artisan migrate:fresh --seed` (demo@example.org, demo-passwort-123), nie auf echten Daten.
 - PostgreSQL braucht das Schema `finance`: `create schema finance`.
+- PDF von Budget und Jahresrechnung brauchen `poppler-utils` und `qpdf` (im Image enthalten). Echte PDF nur lokal prüfen;
+  `tests/Fixtures/jahresrechnung-beispiel.pdf` ist erfunden und stammt aus der eigenen Ausgabe.
 - Ein Export ohne Änderungen muss identische Blätter liefern (`BudgetImportExportTest`).
 
 **Arbeitsregeln** (siehe AGENTS.md)
@@ -41,6 +45,11 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Löschen nur nach Rückfrage.
 
 ## Sitzungen
+
+### Sitzung 24.12.2026 – Budget und Jahresrechnung der Schulgemeinde
+
+- Bereich «Schulgemeinde» mit Einlesen, Bearbeiten und Ausgabe als PDF (F19–F23). Mit zwei echten Dokumenten lokal geprüft: alle
+  gedruckten Totale stimmen, erneutes Einlesen der Ausgabe ergibt dieselben Zahlen.
 
 ### Sitzung 24.12.2026 – Aufbau nach HRM2
 

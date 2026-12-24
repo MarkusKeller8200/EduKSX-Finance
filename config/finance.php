@@ -20,7 +20,7 @@ return [
     'max_receipt_kb' => (int) env('FINANCE_MAX_RECEIPT_KB', 20480),
 
     /*
-    | Grösste erlaubte Excel-Datei beim Import (Kilobyte).
+    | Grösste erlaubte Datei beim Import, Excel oder PDF (Kilobyte).
     */
     'max_upload_kb' => (int) env('FINANCE_MAX_UPLOAD_KB', 20480),
 

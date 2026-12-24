@@ -23,6 +23,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Einmalpasswort für neue und zurückgesetzte Konten; beim ersten Anmelden wird ein eigenes Passwort gesetzt.
 - Datei mit dem Einmalpasswort des ersten Kontos beim Start auf dem eigenen Rechner.
 - Suche über alle Seiten, Wahl der Seitenbreite und Vollbild in der Kopfzeile.
+- Budget und Jahresrechnung der ganzen Schulgemeinde aus dem PDF einlesen, mit Kontrolle aller gedruckten Totale.
+- Zahlen und Begründungen dieser Abschlüsse bearbeiten; Totale, Ergebnis und Finanzierung rechnen nach.
+- Ausgabe als PDF, nur die Tabellen oder das ganze Dokument mit neu gerechneten Tabellen.
 
 ### Geändert
 

@@ -258,6 +258,55 @@ Zusatzkredit zu einem Verpflichtungskredit (Gemeindegesetz §§ 108–109) · Ge
 | `decision_ref` | text | Beschlussnummer | Eingabe | intern |
 | `reason` | text | Begründung | Eingabe | personenbezogen |
 
+## `statements`
+
+Budget oder Jahresrechnung der ganzen Schulgemeinde, je Art und Jahr eines · Geltungsbereich: Organisation · Herkunft: Import aus PDF
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `kind` | text | Art: `budget` «Budget», `accounts` «Jahresrechnung» | Import | intern |
+| `year` | integer | Jahr | Import | intern |
+| `entity` | text | Name der Gemeinde | Import | intern |
+| `original_name` | text | Dateiname | Import | intern |
+| `storage_path` | text | Ablage des Originals | Import | intern |
+| `sha256` | text | Prüfsumme | Import | intern |
+| `size_bytes` | bigint | Grösse | Import | intern |
+| `page_map` | json | Ansicht und gedruckte Seitenzahl je Seite des Originals | Import, für die Ausgabe des ganzen Dokuments | intern |
+| `findings` | json | Ergebnis der Prüfung | Import | intern |
+| `checks_passed` | integer | Anzahl übereinstimmender Totale | Import | intern |
+| `closing_institution` | text | Institution der Abschlusskonten | Import | intern |
+| `closing_function` | text | Funktion der Abschlusskonten | Import | intern |
+| `edited_at` | timestamptz | Letzte Abweichung vom Original | Bearbeitung | intern |
+
+## `statement_codes`
+
+Bezeichnungen der Gliederungen eines Abschlusses · Geltungsbereich: Organisation · Herkunft: Import, neue Zeilen
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `statement_id` | uuid | Abschluss | Verweis auf statements | intern |
+| `scheme` | text | Gliederung: `institution`, `function`, `dimension`, `account`, `project`, `balance` | Import | intern |
+| `code` | text | Nummer; Dimension als «Institution/Nummer» | Import | intern |
+| `name` | text | Bezeichnung | Import | intern |
+
+## `statement_lines`
+
+Einzelbeträge eines Abschlusses; Totale werden immer gerechnet · Geltungsbereich: Organisation · Herkunft: Import, Bearbeitung
+
+| Spalte | Typ | Deutsch | Herkunft/Verwendung | Datenklasse |
+| --- | --- | --- | --- | --- |
+| `statement_id` | uuid | Abschluss | Verweis auf statements | intern |
+| `section` | text | Teil: `er` Erfolgsrechnung, `ir_vv` und `ir_fv` Investitionen Verwaltungs- und Finanzvermögen, `balance` Bilanz, `er_dim` und `ir_vv_dim` je Dimension | Import | intern |
+| `institution_code` | text | Institution | Import | intern |
+| `function_code` | text | Funktion | aus den Beträgen abgeleitet | intern |
+| `dimension_code` | text | Dimension | Import | intern |
+| `account_code` | text | Sachkonto bzw. Bilanzkonto | Import | intern |
+| `project_code` | text | Vorhaben | Import | intern |
+| `current_cents` | bigint | Betrag des Jahres (Rappen); Bilanz: Ende des Jahres | Import, Bearbeitung | intern |
+| `compare_cents` | bigint | Vergleich: Vorjahresbudget bzw. Budget (Rappen); Bilanz: Anfang des Jahres | Import, Bearbeitung | intern |
+| `prior_cents` | bigint | Frühere Rechnung (Rappen) | Import, Bearbeitung | intern |
+| `note` | text | Begründung der Abweichung | Import, Bearbeitung | personenbezogen |
+
 ## Tabellen aus eduksx/core
 
 `settings` (Einstellungen), `security_events` und die zugehörigen Tabellen `security_*` (Sicherheitsprotokoll mit Prüfkette, Halten). Beschreibung und Datenklassen liefert `eduksx/core`.
@@ -272,6 +321,7 @@ Historie jeder Änderung (eduksx/core) · Geltungsbereich: Organisation · Herku
 | --- | --- | --- | --- |
 | `workbook_templates.findings` | Ergebnis der Prüfung als Abbild | Nachvollziehbarkeit des Imports | unveränderlich je Import |
 | `workbook_templates` (Datei) | Werte der Arbeitsmappe zum Zeitpunkt des Imports | Vorlage für den originalgetreuen Export (Formate, Formeln, übrige Blätter) | Export ersetzt nur Werte aus der Datenbank; neuer Import ersetzt die Vorlage |
+| `statement_lines` mit Dimension | Beträge der Institution, aufgeteilt nach Dimensionen | Das Formular führt beide; in der Jahresrechnung ist die Aufteilung nur je vierstelligem Konto bekannt | Änderung einer Dimension zieht die Institution nach; Unterschiede werden angezeigt |
 | `invoices.note` bei aufgeteilten Rechnungen | Totalbetrag als Text | wie bisher in der Excel-Datei lesbar | beim Aufteilen gesetzt |
 
 ## Lohnkosten und weitere Blätter

@@ -23,7 +23,7 @@ export interface SharedData {
     version: string;
     build: string | null;
     auth: Auth;
-    years: { ledgers: { id: string; year: number }[]; budgets: { id: string; year: number }[] };
+    years: { ledgers: { id: string; year: number }[]; budgets: { id: string; year: number }[]; statements: { id: string; label: string }[] };
     links: { source: string; issues: string; pages: string; support: string };
     flash: { success?: string | null; error?: string | null; import?: ImportResult | null };
     [key: string]: unknown;

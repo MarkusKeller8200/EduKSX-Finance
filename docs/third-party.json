@@ -496,6 +496,23 @@
       }
     },
     {
+      "id": "packagist:setasign/fpdf",
+      "group": "laufzeit",
+      "name": "setasign/fpdf",
+      "use": "PDF von Budget und Jahresrechnung schreiben",
+      "license": "MIT",
+      "url": "https://packagist.org/packages/setasign/fpdf",
+      "check": {
+        "type": "packagist",
+        "package": "setasign/fpdf"
+      },
+      "checked": {
+        "version": "1.8.2",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
       "id": "packagist:fakerphp/faker",
       "group": "entwicklung",
       "name": "fakerphp/faker",
@@ -653,6 +670,22 @@
       "use": "Datenbank (wahlweise)",
       "license": "PostgreSQL",
       "url": "https://www.postgresql.org"
+    },
+    {
+      "id": "poppler",
+      "group": "laufzeit",
+      "name": "Poppler (pdftotext)",
+      "use": "Text aus PDF lesen, eigenes Programm im Image",
+      "license": "GPL-2.0-or-later",
+      "url": "https://poppler.freedesktop.org"
+    },
+    {
+      "id": "qpdf",
+      "group": "laufzeit",
+      "name": "qpdf",
+      "use": "PDF-Seiten zusammensetzen, eigenes Programm im Image",
+      "license": "Apache-2.0",
+      "url": "https://qpdf.sourceforge.io"
     }
   ]
 }

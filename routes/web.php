@@ -16,6 +16,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SecondFactorController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StatementController;
 use App\Http\Controllers\SupplementaryCreditController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +80,10 @@ Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () 
         Route::get('verpflichtungskredite', [CommitmentController::class, 'index'])->name('commitments.index');
         Route::get('verpflichtungskredite/{commitment}', [CommitmentController::class, 'show'])->name('commitments.show');
 
+        Route::get('schulgemeinde/{statement}', [StatementController::class, 'show'])->name('statements.show');
+        Route::get('schulgemeinde/{statement}/export', [StatementController::class, 'export'])->name('statements.export');
+        Route::get('schulgemeinde/{statement}/original/export', [StatementController::class, 'original'])->name('statements.original');
+
         Route::get('belege/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
 
         Route::get('einstellungen', [SettingsController::class, 'edit'])->name('settings');
@@ -97,6 +102,9 @@ Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () 
         Route::patch('budget/betraege/{amount}', [BudgetController::class, 'updateAmount'])->name('budgets.amounts.update');
         Route::post('budget/{budget}/konten/{account}/positionen', [BudgetController::class, 'storePosition'])->name('budgets.positions.store');
         Route::put('budget/{budget}/konten/{account}/begruendung', [BudgetController::class, 'reason'])->name('budgets.reason');
+        Route::post('schulgemeinde/{statement}/zeilen', [StatementController::class, 'storeLine'])->name('statements.lines.store');
+        Route::patch('schulgemeinde/zeilen/{line}', [StatementController::class, 'updateLine'])->name('statements.lines.update');
+        Route::delete('schulgemeinde/zeilen/{line}', [StatementController::class, 'destroyLine'])->name('statements.lines.destroy');
         Route::post('budget/{budget}/einreichen', [BudgetController::class, 'submit'])->name('budgets.submit');
         Route::post('budget/{budget}/zuruecknehmen', [BudgetController::class, 'withdraw'])->name('budgets.withdraw');
     });
@@ -120,6 +128,7 @@ Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () 
     Route::middleware('can:finance.import')->group(function () {
         Route::get('import', [ImportController::class, 'create'])->name('import');
         Route::post('import', [ImportController::class, 'store'])->name('import.store');
+        Route::delete('schulgemeinde/{statement}', [StatementController::class, 'destroy'])->name('statements.destroy');
         Route::post('rechnungskontrolle/{ledger}/neues-jahr', [LedgerController::class, 'rollover'])->name('ledgers.rollover');
     });
 });

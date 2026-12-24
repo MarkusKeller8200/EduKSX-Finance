@@ -36,11 +36,12 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --ignore
 # ---------- Laufzeit ----------
 FROM php:8.5-apache@sha256:5a8f5ee1cf2a7d60ea67723cc8447ac7932e894d3c36457e4df77feae9d5a579 AS app
 
-# zip: Excel-Dateien; sqlite3: Sicherung vor dem Update; pdo_pgsql: Betrieb mit PostgreSQL.
+# zip: Excel-Dateien; sqlite3: Sicherung vor dem Update; pdo_pgsql: Betrieb mit PostgreSQL;
+# poppler-utils und qpdf: PDF von Budget und Jahresrechnung lesen und zusammensetzen.
 # «zz-finance.conf» lädt nach security.conf von Debian. Kopfzeilen, die auch eduksx/core setzt, genau einmal: die aus
 # PHP entfernen und für alle Antworten (auch statische Dateien und Fehler) setzen. HSTS nur über HTTPS.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libzip-dev libpq-dev sqlite3 \
+    && apt-get install -y --no-install-recommends libzip-dev libpq-dev sqlite3 poppler-utils qpdf \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-install zip pdo_pgsql \
     && a2enmod rewrite headers \

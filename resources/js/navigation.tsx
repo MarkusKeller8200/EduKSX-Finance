@@ -1,6 +1,6 @@
 import { type SharedData } from '@/types';
 import { type NavGroup } from '@eduksx/ui';
-import { ChartColumn, FileUp, House, Info, Landmark, LogIn, Receipt, ShieldCheck, Wallet } from '@eduksx/ui/lucide';
+import { ChartColumn, FileText, FileUp, House, Info, Landmark, LogIn, Receipt, ShieldCheck, Wallet } from '@eduksx/ui/lucide';
 
 /** Seite ohne eigenen Menüpunkt: Adresse wie in der Route, dazu der Weg dorthin */
 export interface SitemapPage {
@@ -36,6 +36,17 @@ export function navGroups({ auth, years }: SharedData): NavGroup[] {
                   },
               ]
             : []),
+        ...(years.statements.length > 0
+            ? [
+                  {
+                      id: 'statement',
+                      label: 'Schulgemeinde',
+                      icon: <FileText />,
+                      color: 'var(--chart-5)',
+                      items: years.statements.map((s) => ({ id: `statement-${s.id}`, label: s.label, href: `/schulgemeinde/${s.id}` })),
+                  },
+              ]
+            : []),
         { id: 'commitments', label: 'Verpflichtungskredite', icon: <Landmark />, href: '/verpflichtungskredite' },
         {
             id: 'reports',
@@ -47,7 +58,7 @@ export function navGroups({ auth, years }: SharedData): NavGroup[] {
                 { id: 'guide', label: 'Kontierungshilfe', href: '/kontierung' },
             ],
         },
-        ...(auth.can.import ? [{ id: 'import', label: 'Excel importieren', icon: <FileUp />, href: '/import' }] : []),
+        ...(auth.can.import ? [{ id: 'import', label: 'Importieren', icon: <FileUp />, href: '/import' }] : []),
         ...(auth.can.admin
             ? [
                   {

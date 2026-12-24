@@ -16,23 +16,26 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 
 ### Im Programm bzw. auf dem Server enthalten
 
-| Komponente                                                                            | Verwendung                           | Lizenz              | Vermarkten |
-| ------------------------------------------------------------------------------------- | ------------------------------------ | ------------------- | ---------- |
-| [@eduksx/ui](https://www.npmjs.com/package/@eduksx/ui)                                | Bausteine der Oberfläche (EduKSX-UI) | MIT                 | ❔ offen   |
-| [@inertiajs/react](https://www.npmjs.com/package/@inertiajs/react)                    | Verbindung von Laravel und React     | MIT                 | ❔ offen   |
-| [qrcode-generator](https://www.npmjs.com/package/qrcode-generator)                    | QR-Code für den zweiten Faktor       | MIT                 | ❔ offen   |
-| [react](https://www.npmjs.com/package/react)                                          | Oberfläche                           | MIT                 | ❔ offen   |
-| [react-dom](https://www.npmjs.com/package/react-dom)                                  | Oberfläche im Browser                | MIT                 | ❔ offen   |
-| [tailwindcss](https://www.npmjs.com/package/tailwindcss)                              | Gestaltung (CSS)                     | MIT                 | ❔ offen   |
-| [eduksx/core](https://packagist.org/packages/eduksx/core)                             | Gemeinsame Grundlagen von EduKSX     | MIT                 | ❔ offen   |
-| [inertiajs/inertia-laravel](https://packagist.org/packages/inertiajs/inertia-laravel) | Verbindung von Laravel und React     | MIT                 | ❔ offen   |
-| [laravel/framework](https://packagist.org/packages/laravel/framework)                 | Grundlage der Anwendung              | MIT                 | ❔ offen   |
-| [laravel/tinker](https://packagist.org/packages/laravel/tinker)                       | Konsole für den Betrieb              | MIT                 | ❔ offen   |
-| [PHP](https://www.php.net)                                                            | Laufzeit im Image                    | PHP-3.01            | ❔ offen   |
-| [Apache HTTP Server](https://httpd.apache.org)                                        | Webserver im Image                   | Apache-2.0          | ❔ offen   |
-| [Debian](https://www.debian.org)                                                      | Grundlage des Images                 | verschiedene (DFSG) | ❔ offen   |
-| [SQLite](https://sqlite.org)                                                          | Datenbank                            | Public Domain       | ❔ offen   |
-| [PostgreSQL](https://www.postgresql.org)                                              | Datenbank (wahlweise)                | PostgreSQL          | ❔ offen   |
+| Komponente                                                                            | Verwendung                                           | Lizenz              | Vermarkten |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------- | ---------- |
+| [@eduksx/ui](https://www.npmjs.com/package/@eduksx/ui)                                | Bausteine der Oberfläche (EduKSX-UI)                 | MIT                 | ❔ offen   |
+| [@inertiajs/react](https://www.npmjs.com/package/@inertiajs/react)                    | Verbindung von Laravel und React                     | MIT                 | ❔ offen   |
+| [qrcode-generator](https://www.npmjs.com/package/qrcode-generator)                    | QR-Code für den zweiten Faktor                       | MIT                 | ❔ offen   |
+| [react](https://www.npmjs.com/package/react)                                          | Oberfläche                                           | MIT                 | ❔ offen   |
+| [react-dom](https://www.npmjs.com/package/react-dom)                                  | Oberfläche im Browser                                | MIT                 | ❔ offen   |
+| [tailwindcss](https://www.npmjs.com/package/tailwindcss)                              | Gestaltung (CSS)                                     | MIT                 | ❔ offen   |
+| [eduksx/core](https://packagist.org/packages/eduksx/core)                             | Gemeinsame Grundlagen von EduKSX                     | MIT                 | ❔ offen   |
+| [inertiajs/inertia-laravel](https://packagist.org/packages/inertiajs/inertia-laravel) | Verbindung von Laravel und React                     | MIT                 | ❔ offen   |
+| [laravel/framework](https://packagist.org/packages/laravel/framework)                 | Grundlage der Anwendung                              | MIT                 | ❔ offen   |
+| [laravel/tinker](https://packagist.org/packages/laravel/tinker)                       | Konsole für den Betrieb                              | MIT                 | ❔ offen   |
+| [setasign/fpdf](https://packagist.org/packages/setasign/fpdf)                         | PDF von Budget und Jahresrechnung schreiben          | MIT                 | ❔ offen   |
+| [PHP](https://www.php.net)                                                            | Laufzeit im Image                                    | PHP-3.01            | ❔ offen   |
+| [Apache HTTP Server](https://httpd.apache.org)                                        | Webserver im Image                                   | Apache-2.0          | ❔ offen   |
+| [Debian](https://www.debian.org)                                                      | Grundlage des Images                                 | verschiedene (DFSG) | ❔ offen   |
+| [SQLite](https://sqlite.org)                                                          | Datenbank                                            | Public Domain       | ❔ offen   |
+| [PostgreSQL](https://www.postgresql.org)                                              | Datenbank (wahlweise)                                | PostgreSQL          | ❔ offen   |
+| [Poppler (pdftotext)](https://poppler.freedesktop.org)                                | Text aus PDF lesen, eigenes Programm im Image        | GPL-2.0-or-later    | ❔ offen   |
+| [qpdf](https://qpdf.sourceforge.io)                                                   | PDF-Seiten zusammensetzen, eigenes Programm im Image | Apache-2.0          | ❔ offen   |
 
 ### Bau, Tests und Entwicklung (nicht ausgeliefert)
 
@@ -64,6 +67,6 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [nunomaduro/collision](https://packagist.org/packages/nunomaduro/collision)                        | Tests                                    | MIT          | ❔ offen   |
 | [phpunit/phpunit](https://packagist.org/packages/phpunit/phpunit)                                  | Tests                                    | BSD-3-Clause | ❔ offen   |
 
-**Noch zu klären (Vermarkten):** @eduksx/ui, @inertiajs/react, @tailwindcss/vite, @types/react, @types/react-dom, @vitejs/plugin-react, globals, laravel-vite-plugin, qrcode-generator, react, react-dom, tailwindcss, typescript, vite, @eslint/js, concurrently, eslint, eslint-config-prettier, eslint-plugin-react, eslint-plugin-react-hooks, prettier, prettier-plugin-organize-imports, prettier-plugin-tailwindcss, typescript-eslint, eduksx/core, inertiajs/inertia-laravel, laravel/framework, laravel/tinker, fakerphp/faker, larastan/larastan, laravel/pail, laravel/pint, mockery/mockery, nunomaduro/collision, phpunit/phpunit, PHP, Apache HTTP Server, Debian, SQLite, PostgreSQL
+**Noch zu klären (Vermarkten):** @eduksx/ui, @inertiajs/react, @tailwindcss/vite, @types/react, @types/react-dom, @vitejs/plugin-react, globals, laravel-vite-plugin, qrcode-generator, react, react-dom, tailwindcss, typescript, vite, @eslint/js, concurrently, eslint, eslint-config-prettier, eslint-plugin-react, eslint-plugin-react-hooks, prettier, prettier-plugin-organize-imports, prettier-plugin-tailwindcss, typescript-eslint, eduksx/core, inertiajs/inertia-laravel, laravel/framework, laravel/tinker, setasign/fpdf, fakerphp/faker, larastan/larastan, laravel/pail, laravel/pint, mockery/mockery, nunomaduro/collision, phpunit/phpunit, PHP, Apache HTTP Server, Debian, SQLite, PostgreSQL, Poppler (pdftotext), qpdf
 
 <!-- /third-party:liste -->

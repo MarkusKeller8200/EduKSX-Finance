@@ -19,7 +19,7 @@ final class SitemapTest extends TestCase
     {
         $navigation = (string) file_get_contents(resource_path('js/navigation.tsx'));
         // dieselbe Schreibweise wie in der Route: `${l.id}` steht für {ledger} bzw. {budget}
-        $navigation = str_replace(['/rechnungskontrolle/${l.id}', '/auswertung/${l.id}', '/budget/${b.id}'], ['/rechnungskontrolle/{ledger}', '/auswertung/{ledger}', '/budget/{budget}'], $navigation);
+        $navigation = str_replace(['/rechnungskontrolle/${l.id}', '/auswertung/${l.id}', '/budget/${b.id}', '/schulgemeinde/${s.id}'], ['/rechnungskontrolle/{ledger}', '/auswertung/{ledger}', '/budget/{budget}', '/schulgemeinde/{statement}'], $navigation);
         $missing = collect(Route::getRoutes()->getRoutes())
             ->filter(fn (RoutingRoute $r) => in_array('GET', $r->methods(), true) && in_array('web', $r->gatherMiddleware(), true))
             ->reject(fn (RoutingRoute $r) => in_array($r->uri(), self::NO_PAGE, true) || str_ends_with($r->uri(), '/export'))
