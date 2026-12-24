@@ -2,7 +2,7 @@
 
 Budgetierung und Kostenkontrolle nach HRM2 für Schulen und Schulgemeinden im Kanton Zürich – Budget, Rechnungskontrolle, Kreditkontrolle und originalgetreuer Excel-Austausch mit der Schulverwaltung.
 
-![Übersicht mit Kredit, Ausgaben und Konten mit wenig Spielraum](public/hilfebilder/uebersicht.png)
+![Übersicht mit Kredit, Ausgaben und Verlauf durch das Jahr](public/hilfebilder/uebersicht.png)
 
 > **Alpha:** noch kein Release. Vor dem Einsatz mit echten Daten die offenen Punkte im [Konzept](docs/KONZEPT.md#5-offene-punkte) klären.
 

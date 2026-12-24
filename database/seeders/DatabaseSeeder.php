@@ -50,6 +50,7 @@ class DatabaseSeeder extends Seeder
                     $statements->import(base_path('tests/Fixtures/jahresrechnung-beispiel.pdf'), 'Jahresrechnung_2031.pdf');
                 });
                 $this->hrm2();
+                $this->previousYear();
             });
         });
     }
@@ -100,6 +101,19 @@ class DatabaseSeeder extends Seeder
         $budget = Budget::query()->firstOrFail();
         foreach (Account::query()->whereIn('id', BudgetPosition::query()->where('budget_id', $budget->id)->select('account_id'))->orderBy('code')->limit(2)->get() as $i => $account) {
             BudgetAccountNote::query()->create(['budget_id' => $budget->id, 'account_id' => $account->id, 'reason' => ['Höhere Preise der Lizenzen', 'Ersatz der Geräte nach fünf Jahren'][$i]]);
+        }
+    }
+
+    /** Vorjahr mit Ausgaben über das ganze Jahr, für Verlauf und Jahresvergleich auf der Übersicht */
+    private function previousYear(): void
+    {
+        $ledger = Ledger::query()->create(['year' => 2025, 'title' => 'Rechnungskontrolle 2025']);
+        $months = [1 => 85_000, 2 => 210_000, 3 => 940_000, 5 => 320_000, 6 => 760_000, 8 => 1_480_000, 9 => 290_000, 10 => 410_000, 11 => 655_000, 12 => 120_000];
+        foreach (CostCenter::query()->orderBy('sort_order')->get() as $center) {
+            $account = $this->account($ledger, $center, '3113.00', 'Hardware', 5_800_000);
+            foreach ($months as $month => $cents) {
+                Invoice::query()->create(['ledger_account_id' => $account->id, 'invoiced_on' => sprintf('2025-%02d-15', $month), 'supplier' => 'Beispiel Technik AG', 'product' => 'Geräte und Zubehör', 'amount_cents' => $cents, 'sort_order' => $month]);
+            }
         }
     }
 

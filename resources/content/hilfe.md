@@ -11,9 +11,18 @@ EduKSX-Finance plant das Budget einer Schule und kontrolliert die laufenden Kost
 
 ## Übersicht
 
-![Übersicht mit Kredit, Ausgaben und Konten mit wenig Spielraum](/hilfebilder/uebersicht.png)
+![Übersicht mit Kredit, Ausgaben und Verlauf durch das Jahr](/hilfebilder/uebersicht.png)
 
 **Verfügbar** ist der Kredit abzüglich der Ausgaben und der offenen Verpflichtungen. Eine offene Verpflichtung ist ein Eintrag mit geplanten, aber ohne effektive Kosten.
+
+Die Grafiken zeigen den Stand des gewählten Jahres. **Belegt** sind die Ausgaben und die offenen Verpflichtungen zusammen.
+
+- **Verlauf:** Ausgaben nach Rechnungsdatum, von Monat zu Monat aufsummiert, mit Vorjahr und Kredit. Rechnungen ohne Datum fehlen im Verlauf; ihr Betrag steht darüber.
+- **Kostenstellen und Sachgruppen:** Belegter Betrag und Kredit.
+- **Jahresvergleich:** Höchstens fünf Jahre und das Budget des kommenden Jahres.
+- **Verpflichtungskredite:** Laufende Vorhaben über alle Jahre.
+
+Mit «Als Tabelle» erscheinen die Werte jeder Grafik als Tabelle.
 
 | Stand             | Bedeutung                                                        |
 | ----------------- | ---------------------------------------------------------------- |

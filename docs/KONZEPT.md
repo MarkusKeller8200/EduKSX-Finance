@@ -1,6 +1,6 @@
 # Konzept: EduKSX-Finance
 
-Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F23 zur Abnahme durch Projektverantwortliche:r
+Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F26 zur Abnahme durch Projektverantwortliche:r
 
 ## 1. Ziel
 
@@ -70,6 +70,14 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 | F22 | Wie wird bearbeitet? | Je Zeile drei Beträge und die Begründung; Zeilen hinzufügen und löschen. Eine geänderte Dimension zieht ihre Institution nach. Bilanz und Erfolgsrechnung werden nicht automatisch abgeglichen, ein Unterschied wird angezeigt | ENTWURF |
 | F23 | Was enthält das neue PDF? | Entweder nur die Tabellen oder das ganze Dokument, in dem die Tabellen ersetzt sind und Bericht, Anträge und Anhang unverändert bleiben. Nach einer Änderung steht «Entwurf» auf den Tabellen, und ein Hinweisblatt nennt die unveränderten Seiten: Beschlüsse und Unterschriften gelten nur für die ursprünglichen Zahlen | ENTWURF |
 
+### Dashboard
+
+| Nr. | Frage | Vorschlag | Status |
+| --- | --- | --- | --- |
+| F24 | Wo stehen die Grafiken? | Auf der Übersicht, also der Startseite, statt auf einer eigenen Seite. Gezeigt werden Verlauf durch das Jahr, Kostenstellen, Sachgruppen, Jahresvergleich und laufende Verpflichtungskredite der Fachstelle; das Jahr ist wählbar. Grafiken zur Schulgemeinde ZU PRÜFEN (F20) | ENTWURF |
+| F25 | Welche Zahlen zeigen sie? | Dieselben wie die Kostenkontrolle: Kredit mit Nachträgen; «belegt» sind Ausgaben und offene Verpflichtungen; Ertrag zählt nicht mit (F14). Der Verlauf folgt dem Rechnungsdatum. Daten ausserhalb des Jahres zählen zum ersten bzw. letzten Monat, Beträge ohne Datum werden daneben genannt | ENTWURF |
+| F26 | Womit werden sie gezeichnet? | Mit den Bausteinen von EduKSX-UI, ohne zusätzliches Paket; jede Grafik auch als Tabelle. Nur der Verlauf ist ein eigener Baustein, weil das Liniendiagramm von EduKSX-UI grosse Beträge abschneidet | ENTWURF |
+
 Quellen: Gemeindegesetz Kanton Zürich, Handbuch über den Finanzhaushalt der Zürcher Gemeinden (Stand 2026), Merkblätter
 «ICT-Kosten» (1.9.2026) und «Bildung» (23.1.2025) auf zh.ch. Vor dem Echtbetrieb prüft die Finanzverwaltung der Gemeinde
 Gliederung und Begriffe.
@@ -90,7 +98,7 @@ Gliederung und Begriffe.
 
 | Punkt | Issue | Status |
 | --- | --- | --- |
-| Entscheide F1–F23 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
+| Entscheide F1–F26 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
 | Import, Export und Belege mit den eigenen Dateien prüfen | [#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11) | Offen |
 | Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | [#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17) | Offen |
 | Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | [#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12) | Offen |
@@ -101,12 +109,14 @@ Gliederung und Begriffe.
 | Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | [#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16) | Offen |
 | Excel-Dateien und Belege vom Einchecken ausschliessen | [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19) | Offen |
 | Budget und Jahresrechnung der Schulgemeinde aus dem PDF (F19–F23) | [#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23) | Im Test |
+| Dashboard mit Grafiken auf der Übersicht (F24–F26) | [#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27) | In Arbeit |
 | Formularsätze des Gemeindeamts in Excel auswerten | [#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24) | Offen |
 | DSFA bzw. Vorabkontrolle klären | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | Offen |
 | Reste aus der Modulvorlage (ISMS-Nachweis, OpenAPI-Prüfung, Sitemap, Signet) | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Offen |
 
 ## 6. Verlauf
 
+- 24.12.2026: Dashboard mit Grafiken auf der Übersicht (F24–F26).
 - 24.12.2026: Budget und Jahresrechnung der Schulgemeinde einlesen, bearbeiten und ausgeben (F19–F23).
 - 24.12.2026: Datenlizenz (F18), Einstufung «vertraulich» (F5), Einmalpasswort bei der ersten Anmeldung.
 - 24.12.2026: Offene Punkte als Issues erfasst, Abweichung zur Excel-Übersicht bei F3 festgehalten.
