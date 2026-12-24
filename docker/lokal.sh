@@ -59,6 +59,24 @@ waehlen() { # setzt BRANCH
     [ "$nr" -eq 0 ] || BRANCH="${offen[$((nr - 1))]}"
 }
 
+# «docker-lokal» wird neu angelegt. Eigene Commits, deren Inhalt nicht in main steht, bleiben unter neuem Namen erhalten
+commits_sichern() {
+    local name nr=1
+    git rev-parse -q --verify "refs/heads/$TESTBRANCH" > /dev/null || return 0
+    [ -n "$(git log --no-merges --format=%h "$TESTBRANCH" --not --remotes=origin)" ] || return 0
+    # Nach einem Squash-Merge fehlen die Commits in main, ihr Inhalt nicht: Dann ändert ein Merge nichts an main
+    if [ "$(git merge-tree --write-tree origin/main "$TESTBRANCH" 2> /dev/null)" = "$(git rev-parse 'origin/main^{tree}')" ]; then
+        return 0
+    fi
+    name="$TESTBRANCH-$(date +%Y-%m-%d)"
+    while git rev-parse -q --verify "refs/heads/$name" > /dev/null; do
+        nr=$((nr + 1))
+        name="$TESTBRANCH-$(date +%Y-%m-%d)-$nr"
+    done
+    git branch -m "$TESTBRANCH" "$name" || fehler "Der Branch «$TESTBRANCH» liess sich nicht umbenennen."
+    echo "[Hinweis] Auf «$TESTBRANCH» lagen Commits, die nicht in main sind. Sie bleiben im Branch «$name» erhalten."
+}
+
 auschecken_und_mergen() { # [branch]
     echo "Neuesten Stand von GitHub holen …"
     git fetch --prune origin || fehler "GitHub nicht erreichbar oder kein Zugriff."
@@ -70,11 +88,7 @@ auschecken_und_mergen() { # [branch]
     [ -n "$BRANCH" ] || waehlen
     git rev-parse -q --verify "refs/remotes/origin/$BRANCH" > /dev/null || fehler "Den Branch «$BRANCH» gibt es auf GitHub nicht."
 
-    # «docker-lokal» wird neu angelegt; eigene Commits darauf nie verlieren
-    if git rev-parse -q --verify "refs/heads/$TESTBRANCH" > /dev/null \
-        && [ -n "$(git log --no-merges --format=%h "$TESTBRANCH" --not --remotes=origin)" ]; then
-        fehler "Auf «$TESTBRANCH» liegen eigene Commits, die nicht auf GitHub sind. Zuerst sichern: git branch -m $TESTBRANCH mein-stand"
-    fi
+    commits_sichern
     git checkout --quiet --no-track -B "$TESTBRANCH" origin/main || fehler "Auschecken fehlgeschlagen."
     if [ "$BRANCH" != main ]; then
         git config user.email > /dev/null \

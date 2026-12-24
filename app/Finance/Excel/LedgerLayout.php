@@ -52,7 +52,7 @@ final class LedgerLayout
      *     sheet: string, cost_center: string, account: string, title: ?string, overview_label: ?string,
      *     overview_row: ?int, budget_cell: ?string, budget_cents: ?int, budget_is_formula: bool, year_cell: ?string,
      *     year_label: ?string, header_row: int, columns: array<string, string>, first_row: int, last_row: int,
-     *     invoices: list<array<string, mixed>>
+     *     effective_row: ?int, total_row: ?int, invoices: list<array<string, mixed>>
      * }>
      */
     public array $sheets = [];
@@ -219,6 +219,8 @@ final class LedgerLayout
             'columns' => $columns,
             'first_row' => $headerRow + 1,
             'last_row' => $endRow - 1,
+            'effective_row' => $effectiveRow,
+            'total_row' => $totalRow,
             'invoices' => $invoices,
         ];
         $this->costCenters[$costCenter] ??= ['code' => $costCenter, 'short_name' => $costCenter, 'location' => null, 'sort_order' => 100 + count($this->costCenters)];

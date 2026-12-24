@@ -4,16 +4,21 @@ namespace App\Finance;
 
 use App\Enums\BudgetStatus;
 use App\Enums\CreditState;
+use App\Finance\Excel\LedgerLayout;
+use App\Models\Account;
 use App\Models\Budget;
 use App\Models\BudgetPositionAmount;
+use App\Models\CostCenter;
 use App\Models\Invoice;
 use App\Models\Ledger;
 use App\Models\LedgerAccount;
+use App\Workbook\XlsxWorkbook;
 use Carbon\CarbonImmutable;
 use EduKSX\Core\Settings\Settings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -71,6 +76,55 @@ final class LedgerService
             $invoice->delete();
             $this->receipts->deleteIfUnused($receipt);
         });
+    }
+
+    /** Konto anlegen, das die Excel-Vorlage noch nicht hat; der Export ergänzt Blatt und Zeile der Übersicht. */
+    public function createAccount(Ledger $ledger, CostCenter $center, string $code, ?string $name, ?int $budgetCents): LedgerAccount
+    {
+        $nature = explode('.', $code)[0];
+        if (preg_match('/^[3-6]\d{3}\.\d{2}$/', $code) !== 1 || ! isset(Hrm2::GROUPS[Hrm2::groupCode($code)])) {
+            throw new InvalidArgumentException('Das Sachkonto braucht die Form 3104.00 und eine Sachgruppe nach HRM2.');
+        }
+        if ($budgetCents !== null && $this->budgetApproved($ledger->year)) {
+            throw new InvalidArgumentException('Das Budget ist beschlossen. Das Konto ohne Budget anlegen und den Kredit als Nachtragskredit erfassen.');
+        }
+        // Ein Blatt der Excel-Datei steht für Kostenstelle und vierstelliges Sachkonto
+        $taken = LedgerAccount::query()->where('ledger_id', $ledger->id)->where('cost_center_id', $center->id)
+            ->whereHas('account', fn (Builder $q) => $q->where('code', 'like', $nature.'.%'))->with('account')->first();
+        if ($taken !== null) {
+            throw new InvalidArgumentException("Das Konto {$center->code}.{$taken->account->code} besteht bereits. Je Kostenstelle gibt es ein Konto pro vierstelligem Sachkonto.");
+        }
+
+        return DB::transaction(function () use ($ledger, $center, $code, $name, $budgetCents) {
+            $name = trim((string) $name);
+            $account = Account::query()->where('code', $code)->first();
+            if ($account === null && $name === '') {
+                throw new InvalidArgumentException("Das Sachkonto {$code} ist neu. Bitte eine Bezeichnung angeben.");
+            }
+            $account ??= Account::query()->create(['code' => $code, 'name' => $name]);
+            $label = $name === '' ? $account->name : $name;
+
+            return LedgerAccount::query()->create([
+                'ledger_id' => $ledger->id, 'cost_center_id' => $center->id, 'account_id' => $account->id,
+                'title' => "{$center->short_name} - {$label}", 'overview_label' => $label, 'budget_cents' => $budgetCents,
+            ]);
+        });
+    }
+
+    /** Versehentlich angelegtes Konto löschen. Konten der Excel-Vorlage bleiben, sonst stünden sie weiter im Export. */
+    public function deleteAccount(LedgerAccount $account): void
+    {
+        if ($account->invoiceRecords()->exists() || $account->supplementaryCredits()->exists()) {
+            throw new InvalidArgumentException('Das Konto hat Rechnungen oder Nachtragskredite und lässt sich nicht löschen.');
+        }
+        $template = Ledger::query()->findOrFail($account->ledger_id)->template;
+        if ($template !== null) {
+            $path = Storage::disk((string) config('finance.disk'))->path($template->storage_path);
+            if (is_file($path) && isset(LedgerLayout::read(XlsxWorkbook::open($path))->sheets[$account->sheetName()])) {
+                throw new InvalidArgumentException('Das Konto steht in der Excel-Vorlage und lässt sich nicht löschen.');
+            }
+        }
+        $account->delete();
     }
 
     public function updateBudget(LedgerAccount $account, ?int $budgetCents, mixed $lockVersion = null): LedgerAccount

@@ -26,6 +26,8 @@ final class XlsxWorkbook
 
     public const NS_PKG_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
 
+    public const REL_WORKSHEET = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet';
+
     public const REL_HYPERLINK = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';
 
     public const MAX_ENTRIES = 3000;
@@ -230,6 +232,164 @@ final class XlsxWorkbook
             $this->shiftAnnotations($name, $atRow, $count);
         }
         $this->shiftDefinedNames($sheetNames, $atRow, $count, $extendAdjacent);
+    }
+
+    /**
+     * Blatt kopieren und hinter $after einfügen, mit Formaten, Formeln, bedingten Formaten, Druckbereich und Links.
+     * Bezüge des Blatts auf sich selbst zeigen danach auf die Kopie. Zeichnungen, Kommentare und Tabellen gehören fest zu
+     * einem Blatt und werden nicht übernommen.
+     */
+    public function copySheet(string $source, string $name, string $after): XlsxSheet
+    {
+        if ($this->hasSheet($name) || ! $this->hasSheet($after)) {
+            throw new RuntimeException("Blatt «{$name}» lässt sich nicht anlegen.");
+        }
+        $sourcePart = $this->sheet($source)->partPath();
+        $dom = self::dom($this->sheet($source)->isDirty() ? $this->sheet($source)->toXml() : (string) $this->part($sourcePart));
+        self::detachSheet($dom, self::quoted($source), self::quoted($name));
+
+        $number = 1;
+        while ($this->part("xl/worksheets/sheet{$number}.xml") !== null) {
+            $number++;
+        }
+        $part = "xl/worksheets/sheet{$number}.xml";
+        $this->putPart($part, (string) $dom->saveXML());
+
+        $rels = $this->part(self::relsPath($sourcePart));
+        if ($rels !== null) {
+            $relDom = self::dom($rels);
+            foreach (iterator_to_array($relDom->getElementsByTagNameNS(self::NS_PKG_REL, 'Relationship')) as $rel) {
+                if ($rel->getAttribute('Type') !== self::REL_HYPERLINK) {
+                    $rel->parentNode?->removeChild($rel);
+                }
+            }
+            $this->putPart(self::relsPath($part), (string) $relDom->saveXML());
+        }
+
+        $types = (string) $this->part('[Content_Types].xml');
+        $override = '<Override PartName="/'.$part.'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+        $this->putPart('[Content_Types].xml', str_replace('</Types>', $override.'</Types>', $types));
+
+        $this->registerSheet($source, $name, $after, "worksheets/sheet{$number}.xml");
+        $parts = [];
+        foreach ($this->sheetParts as $existing => $path) {
+            $parts[$existing] = $path;
+            if ($existing === $after) {
+                $parts[$name] = $part;
+            }
+        }
+        $this->sheetParts = $parts;
+
+        return $this->sheet($name);
+    }
+
+    /** Blattname als Bezug in Formeln, z. B. '2130.3104'! */
+    public static function quoted(string $sheet): string
+    {
+        return "'".str_replace("'", "''", $sheet)."'!";
+    }
+
+    /** Alles entfernen, was fest zum kopierten Blatt gehört, und Bezüge auf sich selbst umstellen. */
+    private static function detachSheet(DOMDocument $dom, string $from, string $to): void
+    {
+        $xpath = self::xpath($dom);
+        $xpath->registerNamespace('mc', 'http://schemas.openxmlformats.org/markup-compatibility/2006');
+        $bound = ['m:drawing', 'm:legacyDrawing', 'm:legacyDrawingHF', 'm:drawingHF', 'm:picture', 'm:oleObjects', 'm:controls', 'm:tableParts', 'm:customProperties', 'm:webPublishItems', 'mc:AlternateContent', 'm:extLst/m:ext[.//@r:id]'];
+        foreach (iterator_to_array($xpath->query('/m:worksheet/'.implode(' | /m:worksheet/', $bound)) ?: []) as $node) {
+            if ($node instanceof DOMElement) {
+                $node->parentNode?->removeChild($node);
+            }
+        }
+        $empty = self::first($xpath, '/m:worksheet/m:extLst[not(*)]');
+        if ($empty !== null) {
+            $empty->parentNode?->removeChild($empty);
+        }
+        self::first($xpath, '/m:worksheet/m:pageSetup')?->removeAttributeNS(self::NS_REL, 'id');
+        self::first($xpath, '/m:worksheet/m:sheetPr')?->removeAttribute('codeName');
+        foreach ($xpath->query('/m:worksheet/m:sheetViews/m:sheetView') ?: [] as $view) {
+            if ($view instanceof DOMElement) {
+                $view->removeAttribute('tabSelected');
+            }
+        }
+        foreach ($xpath->query('//m:f | //m:cfRule/m:formula | //m:formula1 | //m:formula2 | //xm:f') ?: [] as $formula) {
+            if ($formula instanceof DOMElement && str_contains($formula->textContent, $from)) {
+                $formula->textContent = str_replace($from, $to, $formula->textContent);
+            }
+        }
+    }
+
+    /** Neues Blatt in xl/workbook.xml eintragen; Namen je Blatt und aktives Blatt zählen nach Position. */
+    private function registerSheet(string $source, string $name, string $after, string $target): void
+    {
+        $rels = self::dom((string) $this->part(self::relsPath('xl/workbook.xml')));
+        $ids = array_column($this->relationships('xl/workbook.xml'), 'id');
+        $next = 1;
+        while (in_array('rIdF'.$next, $ids, true)) {
+            $next++;
+        }
+        $rel = $rels->createElementNS(self::NS_PKG_REL, 'Relationship');
+        foreach (['Id' => 'rIdF'.$next, 'Type' => self::REL_WORKSHEET, 'Target' => $target] as $attribute => $value) {
+            $rel->setAttribute($attribute, $value);
+        }
+        $rels->documentElement?->appendChild($rel);
+        $this->putPart(self::relsPath('xl/workbook.xml'), (string) $rels->saveXML());
+
+        $dom = self::dom((string) $this->part('xl/workbook.xml'));
+        $xpath = self::xpath($dom);
+        $index = 0;
+        $sheetId = 0;
+        $position = 0;
+        $sourceIndex = null;
+        $anchor = null;
+        foreach ($xpath->query('//m:sheets/m:sheet') ?: [] as $sheet) {
+            if (! $sheet instanceof DOMElement) {
+                continue;
+            }
+            $sheetId = max($sheetId, (int) $sheet->getAttribute('sheetId'));
+            if ($sheet->getAttribute('name') === $source) {
+                $sourceIndex = $index;
+            }
+            if ($sheet->getAttribute('name') === $after) {
+                $anchor = $sheet;
+                $position = $index + 1;
+            }
+            $index++;
+        }
+        if ($anchor === null) {
+            throw new RuntimeException("Blatt «{$after}» fehlt in der Arbeitsmappe.");
+        }
+        $new = $dom->createElementNS(self::NS_MAIN, 'sheet');
+        $new->setAttribute('name', $name);
+        $new->setAttribute('sheetId', (string) ($sheetId + 1));
+        $new->setAttributeNS(self::NS_REL, 'r:id', 'rIdF'.$next);
+        $anchor->parentNode?->insertBefore($new, $anchor->nextSibling);
+
+        foreach (iterator_to_array($xpath->query('//m:definedNames/m:definedName[@localSheetId]') ?: []) as $node) {
+            if (! $node instanceof DOMElement) {
+                continue;
+            }
+            $local = (int) $node->getAttribute('localSheetId');
+            if ($local >= $position) {
+                $node->setAttribute('localSheetId', (string) ($local + 1));
+            }
+            if ($local === $sourceIndex) {
+                $copy = $dom->createElementNS(self::NS_MAIN, 'definedName');
+                foreach ($node->attributes as $attribute) {
+                    $copy->setAttribute($attribute->nodeName, (string) $attribute->nodeValue);
+                }
+                $copy->setAttribute('localSheetId', (string) $position);
+                $copy->appendChild($dom->createTextNode(str_replace(self::quoted($source), self::quoted($name), $node->textContent)));
+                $node->parentNode?->insertBefore($copy, $node->nextSibling);
+            }
+        }
+        foreach ($xpath->query('//m:bookViews/m:workbookView') ?: [] as $view) {
+            foreach (['activeTab', 'firstSheet'] as $attribute) {
+                if ($view instanceof DOMElement && $view->hasAttribute($attribute) && (int) $view->getAttribute($attribute) >= $position) {
+                    $view->setAttribute($attribute, (string) ((int) $view->getAttribute($attribute) + 1));
+                }
+            }
+        }
+        $this->putPart('xl/workbook.xml', (string) $dom->saveXML());
     }
 
     /**

@@ -67,6 +67,7 @@ Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () 
 
         Route::get('rechnungskontrolle/{ledger}', [LedgerController::class, 'show'])->name('ledgers.show');
         Route::get('rechnungskontrolle/{ledger}/export', [LedgerController::class, 'export'])->name('ledgers.export');
+        Route::get('rechnungskontrolle/{ledger}/formeln', [LedgerController::class, 'repairs'])->name('ledgers.repairs');
         Route::get('rechnungskontrolle/{ledger}/konten/{ledgerAccount}', [LedgerAccountController::class, 'show'])->name('ledger-accounts.show');
 
         Route::get('budget/{budget}', [BudgetController::class, 'show'])->name('budgets.show');
@@ -131,6 +132,8 @@ Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () 
         Route::get('import', [ImportController::class, 'create'])->name('import');
         Route::post('import', [ImportController::class, 'store'])->name('import.store');
         Route::delete('schulgemeinde/{statement}', [StatementController::class, 'destroy'])->name('statements.destroy');
+        Route::post('rechnungskontrolle/{ledger}/konten', [LedgerController::class, 'storeAccount'])->name('ledger-accounts.store');
+        Route::delete('rechnungskontrolle/{ledger}/konten/{ledgerAccount}', [LedgerAccountController::class, 'destroy'])->name('ledger-accounts.destroy');
         Route::post('rechnungskontrolle/{ledger}/neues-jahr', [LedgerController::class, 'rollover'])->name('ledgers.rollover');
     });
 });

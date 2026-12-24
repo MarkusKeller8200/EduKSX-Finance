@@ -3,13 +3,16 @@
 namespace Tests\Feature;
 
 use App\Finance\Excel\LedgerExporter;
+use App\Finance\Excel\LedgerLayout;
 use App\Finance\ImportService;
 use App\Finance\LedgerService;
+use App\Models\CostCenter;
 use App\Models\Invoice;
 use App\Models\Ledger;
 use App\Models\LedgerAccount;
 use App\Workbook\XlsxWorkbook;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 final class LedgerImportExportTest extends TestCase
@@ -18,7 +21,7 @@ final class LedgerImportExportTest extends TestCase
 
     private function import(): Ledger
     {
-        $this->user();
+        $this->actingAs($this->user());
         $result = app(ImportService::class)->import($this->fixture('abrechnung-beispiel.xlsx'), 'Abrechnung_2026.xlsx');
         $this->assertSame(2026, $result['year']);
         $this->assertSame(['Konten' => 9, 'Rechnungen' => 3, 'Kostenstellen' => 3], $result['counts']);
@@ -117,5 +120,82 @@ final class LedgerImportExportTest extends TestCase
         app(ImportService::class)->import($this->fixture('abrechnung-beispiel.xlsx'), 'x.xlsx', true);
         $this->assertSame(1, Ledger::query()->count());
         $this->assertSame(3, Invoice::query()->count());
+    }
+
+    public function test_neues_konto_erhaelt_blatt_und_zeile_in_der_uebersicht(): void
+    {
+        $ledger = $this->import();
+        $url = "/rechnungskontrolle/{$ledger->id}/konten";
+        $center = CostCenter::query()->where('code', '2130')->firstOrFail();
+        $data = ['cost_center_id' => $center->id, 'code' => '3110.00', 'budget' => '750'];
+        $this->post($url, $data)->assertSessionHas('error');   // Bezeichnung fehlt
+        $this->post($url, ['code' => '3110'] + $data)->assertSessionHasErrors('code');
+        $this->post($url, ['code' => '9110.00', 'name' => 'Falsch'] + $data)->assertSessionHas('error');
+        $this->post($url, ['code' => '3104.10', 'name' => 'Doppelt'] + $data)->assertSessionHas('error');   // gleiches Blatt 2130.3104
+        $this->post($url, ['name' => 'Büromöbel'] + $data)->assertSessionHas('success');
+        $account = $this->account($ledger, '2130.3110');
+        app(LedgerService::class)->createInvoice($account, ['invoiced_on' => '2026-04-01', 'supplier' => 'Schreinerei', 'amount_cents' => 12345, 'receipt_url' => 'https://example.org/stuhl.pdf']);
+
+        $file = (new LedgerExporter)->export($ledger);
+        $workbook = XlsxWorkbook::open($file['path']);
+        $this->assertSame(['Übersicht', '2130.3100', '2130.3104', '2130.3110', '2130.3113'], array_slice($workbook->sheetNames(), 0, 5));
+        $sheet = $workbook->sheet('2130.3110');
+        $this->assertSame('Nord - Büromöbel', $sheet->value('A4'));
+        $this->assertSame('2130.3110.00', $sheet->value('B6'));
+        $this->assertSame(750, $sheet->value('C8'));
+        $this->assertSame('E27', $sheet->formula('C9'));
+        $this->assertSame('Schreinerei', $sheet->value('B14'));
+        $this->assertNull($sheet->value('B15'));
+        $this->assertSame(['A1' => "#'Übersicht'!A1", 'K14' => 'https://example.org/stuhl.pdf'], $sheet->hyperlinks());
+        $overview = $workbook->sheet('Übersicht');
+        $this->assertSame(['Nord', 2130, '2130.3110.00', 'Büromöbel'], array_map(fn (string $c) => $overview->value($c.'8'), ['B', 'C', 'D', 'E']));
+        $this->assertSame(["'2130.3110'!C8", "'2130.3110'!C9", 'F8-G8'], array_map(fn (string $c) => $overview->formula($c.'8'), ['F', 'G', 'H']));
+        $this->assertSame("'2130.3113'!C8", $overview->formula('F9'));
+        $this->assertSame('SUM(F5:F17)', $overview->formula('F18'));
+
+        // Die Ausgabe lässt sich wieder einlesen
+        $layout = LedgerLayout::read($workbook);
+        $this->assertCount(10, $layout->sheets);
+        $this->assertSame(12345, $layout->sheets['2130.3110']['invoices'][0]['amount_cents']);
+        $this->assertSame([], array_filter(array_column($layout->findings, 'message'), fn (string $m) => str_contains($m, '3110')));
+    }
+
+    public function test_konto_anlegen_nur_mit_recht_und_loeschen_nur_ohne_vorlage(): void
+    {
+        $ledger = $this->import();
+        $admin = auth()->user();
+        $url = "/rechnungskontrolle/{$ledger->id}/konten";
+        $data = ['cost_center_id' => CostCenter::query()->where('code', '2230')->firstOrFail()->id, 'code' => '3110.00', 'name' => 'Büromöbel'];
+        $this->actingAs($this->user('editor', $this->organization))->post($url, $data)->assertForbidden();
+        $this->assertNotNull($admin);
+        $this->actingAs($admin)->post($url, $data)->assertSessionHas('success');
+
+        $this->delete("{$url}/{$this->account($ledger, '2230.3104')->id}")->assertSessionHas('error');   // steht in der Vorlage
+        $account = $this->account($ledger, '2230.3110');
+        $invoice = app(LedgerService::class)->createInvoice($account, ['amount_cents' => 100]);
+        $this->delete("{$url}/{$account->id}")->assertSessionHas('error');   // hat eine Rechnung
+        app(LedgerService::class)->deleteInvoice($invoice);
+        $this->delete("{$url}/{$account->id}")->assertRedirect("/rechnungskontrolle/{$ledger->id}");
+        $this->assertSame(9, LedgerAccount::query()->where('ledger_id', $ledger->id)->count());
+    }
+
+    public function test_formeln_reparieren_nur_auf_wahl(): void
+    {
+        $ledger = $this->import();
+        $exporter = new LedgerExporter;
+        $exporter->export($ledger);
+        $this->assertSame([], $exporter->repairs);
+
+        $file = $exporter->export($ledger, true);
+        $this->assertNotSame([], $exporter->repairs);
+        $workbook = XlsxWorkbook::open($file['path']);
+        foreach ($exporter->repairs as $repair) {
+            $this->assertSame($repair['after'], '='.$workbook->sheet($repair['sheet'])->formula($repair['cell']));
+        }
+        $warnings = array_filter(LedgerLayout::read($workbook)->findings, fn ($f) => str_contains($f->message, 'fester Wert') || str_contains($f->message, 'Fester Wert') || str_contains($f->message, 'erfasst nicht alle'));
+        $this->assertSame([], $warnings);
+        $count = count($exporter->repairs);
+        $this->get("/rechnungskontrolle/{$ledger->id}/formeln")->assertInertia(fn (Assert $p) => $p->component('ledgers/repairs')->has('repairs', $count));
+        $this->get("/rechnungskontrolle/{$ledger->id}/export?reparieren=1")->assertOk()->assertDownload('Abrechnung_2026.xlsx');
     }
 }

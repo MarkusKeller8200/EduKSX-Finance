@@ -98,6 +98,19 @@ final class LedgerAccountController extends Controller
         return $this->attempt(fn () => $service->updateBudget($ledgerAccount, $cents, $data['lock_version'] ?? null), 'Budget gespeichert.');
     }
 
+    public function destroy(Ledger $ledger, LedgerAccount $ledgerAccount, LedgerService $service): RedirectResponse
+    {
+        abort_unless($ledgerAccount->ledger_id === $ledger->id, 404);
+        $number = $ledgerAccount->number();
+        try {
+            $service->deleteAccount($ledgerAccount);
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('ledgers.show', $ledger)->with('success', "Konto {$number} gelöscht.");
+    }
+
     public function overrun(Request $request, Ledger $ledger, LedgerAccount $ledgerAccount, LedgerService $service): RedirectResponse
     {
         abort_unless($ledgerAccount->ledger_id === $ledger->id, 404);

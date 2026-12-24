@@ -1,3 +1,4 @@
+import { AmountBars } from '@/components/charts';
 import { Amount, Metrics } from '@/components/finance';
 import { Findings } from '@/components/findings';
 import { FormDialog, type FormField, MONEY_INPUT } from '@/components/form-dialog';
@@ -66,6 +67,19 @@ interface Code {
     name: string;
 }
 
+interface ChartRow {
+    label: string;
+    current_cents: number;
+    compare_cents: number;
+}
+
+interface Charts {
+    expense: ChartRow[];
+    income: ChartRow[];
+    functions: ChartRow[];
+    years: { label: string; expense_cents: number; income_cents: number; net_investment_cents: number }[];
+}
+
 interface Props {
     statement: {
         id: string;
@@ -81,6 +95,7 @@ interface Props {
     };
     columns: [string, string, string];
     views: Record<string, string>;
+    charts: Charts | null;
     table: { key: string; title: string; subtitle: string; columns: { group: string | null; label: string }[]; rows: Row[] } | null;
     lines: Record<string, Line>;
     inputs: Record<string, Input>;
@@ -105,10 +120,46 @@ function filterRows(rows: Row[], query: string): Row[] {
     return rows.filter((r) => shown.has(r));
 }
 
+/** Grafiken: links die Sachgruppen, rechts Aufgaben und Verlauf */
+function StatementCharts({ charts, columns }: { charts: Charts; columns: Props['columns'] }) {
+    const compared = (title: string, rows: ChartRow[]) =>
+        rows.length > 0 && (
+            <AmountBars
+                title={title}
+                valueLabel={columns[0]}
+                secondaryLabel={columns[1]}
+                data={rows.map((r) => ({ label: r.label, cents: r.current_cents, secondary_cents: r.compare_cents }))}
+            />
+        );
+    return (
+        <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-2">
+            <div className="grid gap-10">
+                {compared('Aufwand nach Sachgruppen', charts.expense)}
+                {compared('Ertrag nach Sachgruppen', charts.income)}
+            </div>
+            <div className="grid gap-10">
+                <AmountBars
+                    title="Aufwand und Ertrag im Vergleich"
+                    valueLabel="Aufwand"
+                    secondaryLabel="Ertrag"
+                    data={charts.years.map((y) => ({ label: y.label, cents: y.expense_cents, secondary_cents: y.income_cents }))}
+                />
+                <AmountBars
+                    title="Nettoinvestitionen im Vergleich"
+                    valueLabel="Nettoinvestitionen"
+                    data={charts.years.map((y) => ({ label: y.label, cents: y.net_investment_cents }))}
+                />
+                {compared('Nettoaufwand nach Aufgaben, ohne Finanzen und Steuern', charts.functions)}
+            </div>
+        </div>
+    );
+}
+
 export default function StatementShow({
     statement,
     columns,
     views,
+    charts,
     table,
     lines,
     inputs,
@@ -229,7 +280,7 @@ export default function StatementShow({
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Ansicht">
                             <NativeSelect
-                                value={table?.key ?? ''}
+                                value={charts ? 'grafiken' : (table?.key ?? '')}
                                 onChange={(e) => router.get(url, { ansicht: e.target.value }, { preserveScroll: true, preserveState: true })}
                             >
                                 {Object.entries(views).map(([key, label]) => (
@@ -239,73 +290,80 @@ export default function StatementShow({
                                 ))}
                             </NativeSelect>
                         </Field>
-                        <Field label="Suchen">
-                            <SearchField value={query} onValueChange={setQuery} placeholder="Nummer oder Bezeichnung" />
-                        </Field>
+                        {!charts && (
+                            <Field label="Suchen">
+                                <SearchField value={query} onValueChange={setQuery} placeholder="Nummer oder Bezeichnung" />
+                            </Field>
+                        )}
                     </div>
-                    <Table scrollLabel={table ? `${table.title}, ${table.subtitle}` : 'Tabelle'}>
-                        <TableHeader>
-                            {grouped && (
-                                <TableRow>
-                                    <TableHead colSpan={2} />
-                                    {heads
-                                        .filter((_, i) => i % 2 === 0)
-                                        .map((c) => (
-                                            <TableHead key={c.group} colSpan={2} scope="colgroup" className="text-right">
-                                                {c.group}
-                                            </TableHead>
-                                        ))}
-                                    {editable && <TableHead />}
-                                </TableRow>
-                            )}
-                            <TableRow>
-                                <TableHead>Nummer</TableHead>
-                                <TableHead>Bezeichnung</TableHead>
-                                {heads.map((c, i) => (
-                                    <TableHead key={i} numeric>
-                                        {c.label}
-                                    </TableHead>
-                                ))}
-                                {hasNotes && <TableHead>Begründung</TableHead>}
-                                {editable && (
-                                    <TableHead>
-                                        <span className="sr-only">Bearbeiten</span>
-                                    </TableHead>
+                    {charts && <StatementCharts charts={charts} columns={columns} />}
+                    {!charts && (
+                        <Table scrollLabel={table ? `${table.title}, ${table.subtitle}` : 'Tabelle'}>
+                            <TableHeader>
+                                {grouped && (
+                                    <TableRow>
+                                        <TableHead colSpan={2} />
+                                        {heads
+                                            .filter((_, i) => i % 2 === 0)
+                                            .map((c) => (
+                                                <TableHead key={c.group} colSpan={2} scope="colgroup" className="text-right">
+                                                    {c.group}
+                                                </TableHead>
+                                            ))}
+                                        {editable && <TableHead />}
+                                    </TableRow>
                                 )}
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {rows.length === 0 && (
-                                <TableEmpty colSpan={heads.length + 2 + (hasNotes ? 1 : 0) + (editable ? 1 : 0)}>Keine Zeilen gefunden.</TableEmpty>
-                            )}
-                            {rows.map((r, i) => (
-                                <TableRow key={i} className={cn(['group', 'total', 'subtotal'].includes(r.type) && 'bg-muted/40 font-medium')}>
-                                    <TableCell className="whitespace-nowrap tabular-nums">{r.code}</TableCell>
-                                    <TableCell className={cn('min-w-56', r.type === 'project' && 'pl-6')}>{r.name}</TableCell>
-                                    {r.cells.map((c, j) => (
-                                        <TableCell key={j} numeric>
-                                            {typeof c === 'string' ? c : <Amount cents={c} />}
-                                        </TableCell>
+                                <TableRow>
+                                    <TableHead>Nummer</TableHead>
+                                    <TableHead>Bezeichnung</TableHead>
+                                    {heads.map((c, i) => (
+                                        <TableHead key={i} numeric>
+                                            {c.label}
+                                        </TableHead>
                                     ))}
-                                    {hasNotes && <TableCell className="min-w-72">{r.note}</TableCell>}
+                                    {hasNotes && <TableHead>Begründung</TableHead>}
                                     {editable && (
-                                        <TableCell>
-                                            {(r.line || (r.input && inputs[r.input])) && (
-                                                <IconButton
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    label={`${r.code ?? ''} ${r.name} bearbeiten`}
-                                                    icon={<Pencil />}
-                                                    onClick={() => setEditing(r)}
-                                                />
-                                            )}
-                                        </TableCell>
+                                        <TableHead>
+                                            <span className="sr-only">Bearbeiten</span>
+                                        </TableHead>
                                     )}
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                    {can.write && !editable && (
+                            </TableHeader>
+                            <TableBody>
+                                {rows.length === 0 && (
+                                    <TableEmpty colSpan={heads.length + 2 + (hasNotes ? 1 : 0) + (editable ? 1 : 0)}>
+                                        Keine Zeilen gefunden.
+                                    </TableEmpty>
+                                )}
+                                {rows.map((r, i) => (
+                                    <TableRow key={i} className={cn(['group', 'total', 'subtotal'].includes(r.type) && 'bg-muted/40 font-medium')}>
+                                        <TableCell className="whitespace-nowrap tabular-nums">{r.code}</TableCell>
+                                        <TableCell className={cn('min-w-56', r.type === 'project' && 'pl-6')}>{r.name}</TableCell>
+                                        {r.cells.map((c, j) => (
+                                            <TableCell key={j} numeric>
+                                                {typeof c === 'string' ? c : <Amount cents={c} />}
+                                            </TableCell>
+                                        ))}
+                                        {hasNotes && <TableCell className="min-w-72">{r.note}</TableCell>}
+                                        {editable && (
+                                            <TableCell>
+                                                {(r.line || (r.input && inputs[r.input])) && (
+                                                    <IconButton
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        label={`${r.code ?? ''} ${r.name} bearbeiten`}
+                                                        icon={<Pencil />}
+                                                        onClick={() => setEditing(r)}
+                                                    />
+                                                )}
+                                            </TableCell>
+                                        )}
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    )}
+                    {can.write && !editable && !charts && (
                         <p className="text-muted-foreground text-sm">
                             Diese Ansicht ist gerechnet. Bearbeitet wird in den Ansichten mit Einzelkonten.
                         </p>

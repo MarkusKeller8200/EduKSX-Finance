@@ -52,6 +52,37 @@ final class FormulaShifter
         });
     }
 
+    /**
+     * Bereiche in einer Spalte desselben Blatts, z. B. «SUM(F5:F16)» → [[5, 16]]; einzelne Zellen als Bereich einer Zeile.
+     *
+     * @return list<array{int, int}>
+     */
+    public static function rowRanges(string $formula, string $column): array
+    {
+        $out = [];
+        self::eachReference($formula, function (array $m) use ($column, &$out): string {
+            if ($m[1] === '' && $m[3] === $column) {
+                $out[] = [(int) $m[5], (int) (($m[9] ?? '') !== '' ? $m[9] : $m[5])];
+            }
+
+            return $m[0];
+        });
+
+        return $out;
+    }
+
+    /**
+     * Relative Zeilen einzelner Bezüge auf dasselbe Blatt ersetzen.
+     *
+     * @param  callable(string, int): int  $row  Spalte und Zeile → neue Zeile
+     */
+    public static function mapRows(string $formula, callable $row): string
+    {
+        return self::eachReference($formula, fn (array $m): string => $m[1] !== '' || $m[4] === '$' || ($m[9] ?? '') !== ''
+            ? $m[0]
+            : $m[2].$m[3].$row($m[3], (int) $m[5]));
+    }
+
     /** Relative Spaltenteile um $delta verschieben (Formel in eine andere Spalte kopieren). */
     public static function fillRight(string $formula, int $delta): string
     {

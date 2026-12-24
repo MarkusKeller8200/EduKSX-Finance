@@ -15,6 +15,7 @@ use App\Models\StatementLine;
  *
  * @phpstan-type Row array{type: string, level: int, code: string|null, name: string, cells: list<int|string|null>, line: string|null, note?: string|null, input?: string, sum?: array<int, int>}
  * @phpstan-type Column array{group: string|null, label: string, format: string}
+ * @phpstan-type ChartRow array{label: string, current_cents: int, compare_cents: int}
  * @phpstan-type Table array{key: string, title: string, subtitle: string, columns: list<Column>, rows: list<Row>}
  */
 final class StatementReport
@@ -171,6 +172,45 @@ final class StatementReport
         }
 
         return $out;
+    }
+
+    /**
+     * Zahlen der Grafiken: Aufwand und Ertrag nach Sachgruppen, Nettoaufwand nach Aufgaben, Verlauf über die drei Spalten.
+     * Interne Verrechnungen (39, 49) heben sich auf und fehlen darum.
+     *
+     * @return array{expense: list<ChartRow>, income: list<ChartRow>, functions: list<ChartRow>, years: list<array{label: string, expense_cents: int, income_cents: int, net_investment_cents: int}>}
+     */
+    public function charts(): array
+    {
+        $groups = function (string $class): array {
+            $out = [];
+            foreach (Hrm2::GROUPS as $code => $name) {
+                $code = (string) $code;
+                [$current, $compare] = $code[0] === $class && $code[1] !== '9' ? $this->groupSum('er', [$code]) : [0, 0];
+                if ($current !== 0 || $compare !== 0) {
+                    $out[] = ['label' => "{$code} {$name}", 'current_cents' => $current, 'compare_cents' => $compare];
+                }
+            }
+
+            return $out;
+        };
+        $functions = [];
+        foreach ($this->byFunction('er', ['3', '4']) as [$function, $account, $cents]) {
+            $sign = $account[0] === '3' ? 1 : -1;
+            $functions[$function] ??= ['label' => trim($function.' '.$this->name('function', $function)), 'current_cents' => 0, 'compare_cents' => 0];
+            $functions[$function]['current_cents'] += $sign * $cents[0];
+            $functions[$function]['compare_cents'] += $sign * $cents[1];
+        }
+        // Finanzen und Steuern (9) decken den Aufwand der übrigen Aufgaben
+        $functions = array_values(array_filter($functions, fn (array $row, string|int $code) => ((string) $code)[0] !== '9' && ($row['current_cents'] !== 0 || $row['compare_cents'] !== 0), ARRAY_FILTER_USE_BOTH));
+        usort($functions, fn (array $a, array $b) => $b['current_cents'] <=> $a['current_cents']);
+        $totals = $this->totals();
+        $years = [];
+        foreach ($this->statement->kind->columns($this->statement->year) as $i => $label) {
+            $years[] = ['label' => $label, 'expense_cents' => $totals['expense'][$i], 'income_cents' => $totals['income'][$i], 'net_investment_cents' => $totals['net_investment'][$i]];
+        }
+
+        return ['expense' => $groups('3'), 'income' => $groups('4'), 'functions' => $functions, 'years' => $years];
     }
 
     /**

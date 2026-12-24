@@ -29,10 +29,11 @@ final class StatementController extends Controller
         $report = new StatementReport($statement);
         $views = $report->available();
         $view = $request->string('ansicht')->toString();
-        if (! isset($views[$view])) {
+        $charts = $view === 'grafiken';
+        if (! $charts && ! isset($views[$view])) {
             $view = isset($views['er_institution']) ? 'er_institution' : (string) array_key_first($views);
         }
-        $table = $view === '' ? null : $report->table($view);
+        $table = $charts || $view === '' ? null : $report->table($view);
         $ids = array_filter(array_column($table['rows'] ?? [], 'line'));
         $codes = $statement->codes()->whereIn('scheme', ['institution', 'dimension'])->orderBy('code')->get(['scheme', 'code', 'name']);
 
@@ -44,7 +45,8 @@ final class StatementController extends Controller
                 'checks_passed' => $statement->checks_passed, 'lock_version' => $statement->lock_version,
             ],
             'columns' => $statement->kind->columns($statement->year),
-            'views' => $views,
+            'views' => ['grafiken' => 'Grafiken'] + $views,
+            'charts' => $charts ? $report->charts() : null,
             'table' => $table,
             'lines' => StatementLine::query()->where('statement_id', $statement->id)->whereIn('id', $ids)->get()->mapWithKeys(fn (StatementLine $l) => [$l->id => [
                 'section' => $l->section, 'cents' => $l->cents(), 'note' => $l->note, 'lock_version' => $l->lock_version,

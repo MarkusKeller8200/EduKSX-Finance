@@ -287,6 +287,19 @@ final class StatementTest extends TestCase
         $this->actingAs($this->user('reader', $this->organization))->patch("{$url}/angaben/debt", ['prior' => '1'])->assertForbidden();
     }
 
+    public function test_grafiken(): void
+    {
+        $budget = $this->import($this->user());
+        $this->get("/schulgemeinde/{$budget->id}?ansicht=grafiken")->assertInertia(fn (Assert $p) => $p->where('table', null)
+            ->where('charts.years.0.expense_cents', 102000)->has('charts.years', 3)->etc());
+        $charts = (new StatementReport($budget))->charts();
+        $totals = (new StatementReport($budget))->totals();
+        $internal = (new StatementReport($budget))->groupSum('er', ['39'])[0];
+        $this->assertSame($totals['expense'][0], array_sum(array_column($charts['expense'], 'current_cents')) + $internal);
+        $this->assertNotSame([], $charts['functions']);
+        $this->get("/schulgemeinde/{$budget->id}")->assertInertia(fn (Assert $p) => $p->where('charts', null)->has('table.rows'));
+    }
+
     public function test_geldfluss_und_eigenkapital(): void
     {
         $accounts = $this->import($this->user(), StatementKind::Accounts);

@@ -13,17 +13,23 @@ use RuntimeException;
 /**
  * Originalgetreuer Export der Rechnungskontrolle: Die importierte Arbeitsmappe ist die Vorlage, nur Budget,
  * Rechnungen, Beleg-Links und Jahresangaben werden ersetzt. Reichen die Zeilen eines Kontoblatts nicht, werden Zeilen
- * eingefügt (Summen wachsen mit).
+ * eingefügt (Summen wachsen mit). Konten, die im Modul dazugekommen sind, erhalten ein eigenes Blatt.
  */
 final class LedgerExporter
 {
     /** @var list<Finding> */
     public array $findings = [];
 
+    /** @var list<array{sheet: string, cell: string, before: string, after: string}> reparierte Zellen */
+    public array $repairs = [];
+
     public function __construct(private readonly CellWriter $writer = new CellWriter) {}
 
-    /** @return array{path: string, filename: string} */
-    public function export(Ledger $ledger): array
+    /**
+     * @param  bool  $repair  fehlerhafte Formeln der Vorlage ersetzen (LedgerRepair)
+     * @return array{path: string, filename: string}
+     */
+    public function export(Ledger $ledger, bool $repair = false): array
     {
         $template = $ledger->template ?? throw new RuntimeException('Für diese Rechnungskontrolle gibt es keine Excel-Vorlage. Zuerst eine Abrechnung importieren.');
         $source = Storage::disk((string) config('finance.disk'))->path($template->storage_path);
@@ -33,19 +39,24 @@ final class LedgerExporter
         $workbook = XlsxWorkbook::open($source);
         $layout = LedgerLayout::read($workbook);
 
-        /** @var iterable<LedgerAccount> $accounts */
-        $accounts = $ledger->accounts()->with(['costCenter', 'account', 'invoices.receipt'])->get();
+        $accounts = $ledger->accounts()->with(['costCenter', 'account', 'invoices.receipt'])->get()
+            ->sortBy(fn (LedgerAccount $a) => $a->sheetName())->all();
         foreach ($accounts as $account) {
-            $name = $account->sheetName();
-            if (! isset($layout->sheets[$name])) {
-                $this->findings[] = Finding::warning($name, null, 'Blatt fehlt in der Vorlage – Rechnungen dieses Kontos sind nicht im Export.');
-
-                continue;
+            if (! isset($layout->sheets[$account->sheetName()])) {
+                $builder = new LedgerSheetBuilder($workbook, $layout);
+                $builder->add($account);
+                $layout = LedgerLayout::read($workbook);
+                array_push($this->findings, ...$builder->findings);
             }
-            $this->writeAccount($workbook, $layout->sheets[$name], $account);
+        }
+        foreach ($accounts as $account) {
+            $this->writeAccount($workbook, $layout->sheets[$account->sheetName()], $account);
         }
         if ($layout->year !== null && $layout->year !== $ledger->year) {
             $this->writeYear($workbook, $layout, $ledger->year);
+        }
+        if ($repair) {
+            $this->repair($workbook, array_values($accounts));
         }
 
         $target = tempnam(sys_get_temp_dir(), 'finance-export-').'.xlsx';
@@ -113,6 +124,32 @@ final class LedgerExporter
                 $sheet->replaceHyperlinks($columns['receipt'], $first, $last, $links);
             }
         }
+    }
+
+    /** @param  list<LedgerAccount>  $accounts */
+    private function repair(XlsxWorkbook $workbook, array $accounts): void
+    {
+        $layout = LedgerLayout::read($workbook);
+        $added = [];
+        foreach ($accounts as $account) {
+            $entry = $layout->sheets[$account->sheetName()];
+            if ($layout->overviewSheet === null || $entry['overview_row'] !== null) {
+                continue;
+            }
+            $builder = new LedgerSheetBuilder($workbook, $layout);
+            if ($builder->addToOverview($account, $entry) !== null) {
+                $added[$account->sheetName()] = $account->number();
+            }
+            array_push($this->findings, ...$builder->findings);
+            $layout = LedgerLayout::read($workbook);
+        }
+        $repair = new LedgerRepair;
+        $repair->run($workbook, $layout);
+        foreach ($added as $sheet => $number) {
+            $row = $layout->sheets[$sheet]['overview_row'];
+            array_unshift($repair->repairs, ['sheet' => (string) $layout->overviewSheet, 'cell' => "B{$row}:G{$row}", 'before' => '', 'after' => "Neue Zeile für das Konto {$number}"]);
+        }
+        $this->repairs = $repair->repairs;
     }
 
     private function writeYear(XlsxWorkbook $workbook, LedgerLayout $layout, int $year): void

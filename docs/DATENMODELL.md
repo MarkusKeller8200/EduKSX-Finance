@@ -4,7 +4,7 @@ Stand: 24.12.2026 · DB-Standard 1.x (EduKSX-Architektur `KONZEPT-DB-GUIDELINE.m
 
 Namen englisch, Beschreibungen deutsch (A8). Beträge als Ganzzahl in Rappen, Mengen in Tausendsteln, Faktoren und Anteile in Millionsteln (A4). Standardspalten (`id`, `organization_id`, `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `lock_version`) haben die festen Beschreibungen aus `eduksx/core` und sind nicht wiederholt. Alle Fachobjekte: UUID v7, optimistisches Sperren, Historie in `data_changes`.
 
-Datenklassen (B2) im Code: `app/Data/DataModel.php`; Zweck je Tabelle (B9): `app/Data/Purposes.php`.
+Datenklassen (B2) im Code: `app/Data/DataModel.php`; Tabellenart (A3a) und Beschreibungen (A8): `app/Data/TableTexts.php`; Zweck je Tabelle (B9): `app/Data/Purposes.php`.
 
 ## `organizations`
 
@@ -334,6 +334,7 @@ Historie jeder Änderung (eduksx/core) · Geltungsbereich: Organisation · Herku
 | `workbook_templates.findings` | Ergebnis der Prüfung als Abbild | Nachvollziehbarkeit des Imports | unveränderlich je Import |
 | `workbook_templates` (Datei) | Werte der Arbeitsmappe zum Zeitpunkt des Imports | Vorlage für den originalgetreuen Export (Formate, Formeln, übrige Blätter) | Export ersetzt nur Werte aus der Datenbank; neuer Import ersetzt die Vorlage |
 | `statement_lines` mit Dimension | Beträge der Institution, aufgeteilt nach Dimensionen | Das Formular führt beide; in der Jahresrechnung ist die Aufteilung nur je vierstelligem Konto bekannt | Änderung einer Dimension zieht die Institution nach; Unterschiede werden angezeigt |
+| `user_roles` | keine Doppelung, sondern Abweichung von A3a: Verknüpfung ohne zweiten Fremdschlüssel | Rollen sind feste Werte im Code (KONZEPT-ROLLEN), keine Tabelle | UNIQUE über Konto und Rolle, CHECK auf die drei Rollen |
 | `invoices.note` bei aufgeteilten Rechnungen | Totalbetrag als Text | wie bisher in der Excel-Datei lesbar | beim Aufteilen gesetzt |
 
 ## Lohnkosten und weitere Blätter

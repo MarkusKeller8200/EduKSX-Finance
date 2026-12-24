@@ -113,6 +113,11 @@ export function pagesWithoutMenu({ auth, years }: SharedData): Record<string, Si
                         label: 'Konto mit Rechnungen',
                         via: 'Kostenkontrolle › Konto',
                     },
+                    {
+                        path: '/rechnungskontrolle/{ledger}/formeln',
+                        label: 'Formeln reparieren',
+                        via: 'Kostenkontrolle › Excel-Vorlage',
+                    },
                 ] satisfies SitemapPage[],
             ]),
         ),

@@ -74,7 +74,7 @@ final class InfoController extends Controller
             }
         }
 
-        return Inertia::render('info/api', ['version' => (string) ($spec['info']['version'] ?? ''), 'base' => '/api/v1', 'endpoints' => $endpoints]);
+        return Inertia::render('info/api', ['version' => (string) ($spec['info']['version'] ?? ''), 'base' => '/api', 'endpoints' => $endpoints]);
     }
 
     private function page(string $title, string $file): Response

@@ -119,11 +119,16 @@ export default function LedgerAccountShow({
                     </span>
                 }
                 actions={
-                    can.write && (
-                        <Button icon={<Plus />} onClick={() => setEditing('new')}>
-                            Rechnung erfassen
-                        </Button>
-                    )
+                    <>
+                        {can.import && invoices.length === 0 && supplementary_credits.length === 0 && (
+                            <DeleteButton itemKind="Konto" itemName={account.number} onDelete={() => router.delete(url)} />
+                        )}
+                        {can.write && (
+                            <Button icon={<Plus />} onClick={() => setEditing('new')}>
+                                Rechnung erfassen
+                            </Button>
+                        )}
+                    </>
                 }
             />
 

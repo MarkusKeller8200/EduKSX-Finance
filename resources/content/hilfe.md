@@ -48,6 +48,7 @@ Budgetkredite gelten für ein Jahr und verfallen Ende Dezember.
 - **Beleg:** Das PDF wird in der Anwendung abgelegt und im Excel-Export verlinkt. Öffnen kann es nur, wer angemeldet ist.
 - **Nachtragskredit:** Erhöht den Kredit eines Kontos. Er wird beschlossen, bevor die Ausgabe erfolgt.
 - **Kreditüberschreitung:** Lässt sich der Nachtragskredit nicht abwarten, etwa bei gebundenen Ausgaben, gehört eine Begründung dazu.
+- **Konto anlegen:** Fehlt ein Sachkonto, legt es eine Person mit der Rolle «Verwalten» an. Ist das Budget beschlossen, startet das Konto ohne Kredit und braucht einen Nachtragskredit.
 
 ## Verpflichtungskredite
 
@@ -65,12 +66,17 @@ Aufwand und Ertrag stehen getrennt und werden nicht verrechnet. Für die Glieder
 
 Der Export baut auf der importierten Originaldatei auf. Formate, Formeln und übrige Blätter bleiben unverändert, nur die Werte werden ersetzt. Nachtragskredite, Verpflichtungskredite und Begründungen stehen nicht in dieser Datei, weil sie dort keinen Platz haben. Sie erscheinen in der Auswertung.
 
+Für ein selbst angelegtes Konto ergänzt der Export ein Blatt im Aufbau der bestehenden Konten und eine Zeile in der Übersicht.
+
+**Formeln reparieren:** Enthält die Originaldatei feste Werte oder unvollständige Summen, zeigt ihre Übersicht andere Zahlen als die Anwendung. Unter «Formeln beim Export reparieren» steht, welche Zellen betroffen sind; von dort lässt sich eine Datei mit korrigierten Formeln herunterladen.
+
 ## Budget und Jahresrechnung der Schulgemeinde
 
 ![Jahresrechnung der Schulgemeinde mit Kennzahlen und Tabelle](/hilfebilder/schulgemeinde.png)
 
 Unter «Importieren» lassen sich Budget und Jahresrechnung der ganzen Schulgemeinde als PDF einlesen, sofern sie dem Formularsatz des Gemeindeamts Kanton Zürich entsprechen. Die Anwendung vergleicht jedes gedruckte Total mit den Einzelbeträgen und meldet Abweichungen.
 
+- **Grafiken:** Die Ansicht «Grafiken» zeigt Aufwand und Ertrag nach Sachgruppen, den Nettoaufwand nach Aufgaben und den Vergleich der Jahre.
 - **Bearbeiten:** Der Stift neben einer Zeile öffnet Beträge und Begründung. Totale, Ergebnis und Finanzierung rechnen nach.
 - **Angaben:** Einwohnerzahl, Steuerfuss und ähnliche Werte stehen in keiner Einzelzeile. Der Stift in den Finanzkennzahlen und den übrigen gerechneten Tabellen ändert sie.
 - **Dimensionen:** Ändert sich der Betrag einer Dimension, ändert sich die Institution um dieselbe Differenz.
