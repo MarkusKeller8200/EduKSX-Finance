@@ -32,7 +32,7 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 | --- | --- | --- | --- |
 | F1 | Wie entsteht der Excel-Export? | Original als Vorlage speichern, nur Werte ersetzen (direkt im XML, ohne Zusatzpaket); keine Neuerzeugung | ENTWURF |
 | F2 | Was tun, wenn Zeilen fehlen? | Zeilen nach der letzten Position einfügen, in allen Blättern gleicher Struktur; Summen und Bezüge nachführen, Formeln ausfüllen | ENTWURF |
-| F3 | Werden Formelfehler der Vorlage korrigiert? | Nein, nur gemeldet (Plausibilitätsprüfung). Korrigieren in der Vorlage, dann neu importieren. Option «Formeln reparieren» ZU PRÜFEN | ENTWURF |
+| F3 | Werden Formelfehler der Vorlage korrigiert? | Nein, nur gemeldet (Plausibilitätsprüfung). Korrigieren in der Vorlage, dann neu importieren. Das Modul rechnet mit den erfassten Rechnungen; seine Zahlen können darum von der Excel-Übersicht abweichen. Option «Formeln reparieren» ZU PRÜFEN | ENTWURF |
 | F4 | Betriebsart | isoliert (eine Instanz je Schule); `organization_id` trotzdem in jeder Tabelle (B1, E3) | ENTWURF |
 | F5 | Datenklasse | Modul «intern»: Freitexte können Namen enthalten (personenbezogen, Historie nur «geändert»); Lohnkosten nur in der Vorlage | ENTWURF |
 | F6 | Aufteilen von Rechnungen | je Konto eine Rechnung mit gemeinsamer `split_group_id`; Rundungsrest ans erste Konto | ENTWURF |
@@ -67,19 +67,23 @@ Gliederung und Begriffe.
 
 ## 5. Offene Punkte
 
-| Punkt | Status |
-| --- | --- |
-| Entscheide F1–F17 abnehmen | Offen |
-| Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | Offen |
-| Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | Offen |
-| Neues Sachkonto in der Rechnungskontrolle anlegen (Blatt der Vorlage kopieren); heute nur über die Excel-Datei | Offen |
-| Option «Formeln reparieren» beim Export (F3) | Offen |
-| Anschluss an EduKSX-Ident, API-Tokens, schreibende API (F7) | Offen |
-| Eintrag im Modulregister ([Vorschlag](REGISTER-EINTRAG.md)) | Offen |
-| Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | Offen |
+| Punkt | Issue | Status |
+| --- | --- | --- |
+| Entscheide F1–F17 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
+| Import, Export und Belege mit den eigenen Dateien prüfen | [#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11) | Offen |
+| Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | [#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17) | Offen |
+| Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | [#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12) | Offen |
+| Neues Sachkonto in der Rechnungskontrolle anlegen (Blatt der Vorlage kopieren); heute nur über die Excel-Datei | [#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13) | Offen |
+| Option «Formeln reparieren» beim Export (F3) | [#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14) | Offen |
+| Anschluss an EduKSX-Ident, API-Tokens, schreibende API (F7) | [#15](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/15) | Offen |
+| Eintrag im Modulregister ([Vorschlag](REGISTER-EINTRAG.md)) | [#18](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/18) | Offen |
+| Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | [#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16) | Offen |
+| Excel-Dateien und Belege vom Einchecken ausschliessen | [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19) | Offen |
+| DSFA bzw. Vorabkontrolle klären | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | Offen |
 
 ## 6. Verlauf
 
+- 24.12.2026: Offene Punkte als Issues erfasst, Abweichung zur Excel-Übersicht bei F3 festgehalten.
 - 24.12.2026: Budgetierung und Kostenkontrolle nach HRM2 (F9–F17), Blueprint angewendet, Docker.
 - 01.12.2026: Belege als PDF ablegen und verlinken (F8).
 - 01.12.2026: Konzept und erste Umsetzung (0.1.0) angelegt.

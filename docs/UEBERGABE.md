@@ -18,12 +18,12 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Punkt | Status |
 | --- | --- |
 | Pull Request 5 prüfen und mergen | Erledigt |
-| Modul auf dem lokalen Docker testen | Offen |
-| Entscheide F1–F17 im Konzept abnehmen | Offen |
+| Modul auf dem lokalen Docker testen ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11)) | Offen |
+| Entscheide F1–F17 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
-| DSFA bzw. Vorabkontrolle klären (Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären») | Offen |
-| Weitere Punkte: [Konzept, Abschnitt 5](KONZEPT.md#5-offene-punkte) | Offen |
+| DSFA bzw. Vorabkontrolle klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
+| Weitere Punkte mit Issue: [Konzept, Abschnitt 5](KONZEPT.md#5-offene-punkte) | Offen |
 
 **Hinweise für die Arbeit**
 
@@ -54,6 +54,11 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Workflow «Einstellungen anwenden» ausgeführt: 15 erledigt, 0 fehlgeschlagen.
 - Achtung: Wird die Repository-Liste des Tokens gleichzeitig an zwei Orten bearbeitet, überschreibt die zweite
   Speicherung die erste. Fehler 403 im Workflow heisst zuerst: Liste des Tokens prüfen.
+
+### Sitzung 24.12.2026 – Excel-Export und PDF-Rechnung
+
+- Alle offenen Punkte als Issues erfasst ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) bis [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19), `triage`, Meilenstein 0.2.0) und im Konzept verlinkt.
+- Nichts am Code geändert. Umsetzung erst nach Freigabe.
 
 ## Entscheide
 
