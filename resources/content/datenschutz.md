@@ -8,6 +8,7 @@ Diese Seite beschreibt, welche Daten die Anwendung bearbeitet. Verantwortlich is
 | Budget, Rechnungen, Kredite und Belege                        | Budgetierung und Kostenkontrolle                                                  |
 | Bemerkungen, Produkte, Kürzel und Belege                      | können Namen enthalten, etwa bei Lizenzen für einzelne Personen                   |
 | Importierte Excel-Dateien                                     | Vorlage für den Export; sie können ein Blatt mit Lohnkosten enthalten             |
+| Budget und Jahresrechnung als PDF                             | Grundlage für Bearbeitung und Ausgabe; sie können Unterschriften enthalten        |
 | Änderungsverlauf                                              | Nachvollziehbarkeit; bei Feldern mit möglichem Personenbezug steht nur «geändert» |
 | Sicherheitsprotokoll mit Anmeldungen und Änderungen an Konten | Informationssicherheit                                                            |
 | Sitzung mit IP-Adresse und Browserkennung                     | Betrieb der Anmeldung                                                             |
@@ -20,7 +21,7 @@ Die Anwendung setzt nur technisch nötige Cookies für Sitzung und Formularschut
 
 ## Weitergabe
 
-Die Anwendung sendet keine Daten an Dritte. Exportierte Excel-Dateien gibt die Schule in eigener Verantwortung weiter.
+Die Anwendung sendet keine Daten an Dritte. Exportierte Dateien gibt die Schule in eigener Verantwortung weiter.
 
 ## Aufbewahrung
 

@@ -48,7 +48,7 @@ export default function Dashboard({ ledgers, budgets, current }: Props) {
                     action={
                         auth.can.import && (
                             <Link href="/import" className={buttonClasses()}>
-                                Excel importieren
+                                Importieren
                             </Link>
                         )
                     }

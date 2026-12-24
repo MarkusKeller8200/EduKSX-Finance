@@ -16,6 +16,7 @@ use App\Models\LedgerAccount;
 use App\Models\Organization;
 use App\Models\SupplementaryCredit;
 use App\Models\User;
+use App\Statements\StatementService;
 use App\Support\Tenant;
 use EduKSX\Core\Data\DataChanges;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,13 +26,13 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * Beispieldaten für die Entwicklung: Organisation, Konto demo@example.org (Passwort «demo-passwort-123», Rolle
- * Verwalten) und die erfundenen Beispiel-Arbeitsmappen aus tests/Fixtures. Nie produktiv ausführen.
+ * Verwalten) und die erfundenen Beispieldateien aus tests/Fixtures. Nie produktiv ausführen.
  */
 class DatabaseSeeder extends Seeder
 {
-    public function run(ImportService $import): void
+    public function run(ImportService $import, StatementService $statements): void
     {
-        DataChanges::withSource('system', function () use ($import) {
+        DataChanges::withSource('system', function () use ($import, $statements) {
             $organization = Organization::query()->create(['name' => 'Beispielschule']);
             $user = User::query()->create([
                 'organization_id' => $organization->id,
@@ -42,10 +43,11 @@ class DatabaseSeeder extends Seeder
             foreach (['reader', 'editor', 'admin'] as $role) {
                 DB::table('user_roles')->insert(['user_id' => $user->id, 'role' => $role, 'created_at' => now()]);
             }
-            Tenant::run($organization->id, function () use ($import) {
-                DataChanges::withSource('import', function () use ($import) {
+            Tenant::run($organization->id, function () use ($import, $statements) {
+                DataChanges::withSource('import', function () use ($import, $statements) {
                     $import->import(base_path('tests/Fixtures/abrechnung-beispiel.xlsx'), 'Abrechnung_2026.xlsx');
                     $import->import(base_path('tests/Fixtures/budget-beispiel.xlsx'), 'Budget_2027.xlsx');
+                    $statements->import(base_path('tests/Fixtures/jahresrechnung-beispiel.pdf'), 'Jahresrechnung_2031.pdf');
                 });
                 $this->hrm2();
             });

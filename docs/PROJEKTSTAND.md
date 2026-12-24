@@ -1,7 +1,7 @@
 # EduKSX-Finance – Projektstand
 
 > Stand 24.12.2026: Budget und Kostenkontrolle nach HRM2 sind umgesetzt und im Test. Als Nächstes: Abnahme der
-> Entscheide F1–F18 im [Konzept](KONZEPT.md) und Test mit den eigenen Excel-Dateien auf dem lokalen Docker.
+> Entscheide F1–F23 im [Konzept](KONZEPT.md) und Test mit den eigenen Dateien auf dem lokalen Docker.
 
 ## Umgesetzt
 
@@ -13,6 +13,7 @@
 | Kreditkontrolle, Nachtragskredite, Überschreitung | Im Test | F11, F12 |
 | Verpflichtungskredite mit Zusatzkrediten und Abrechnung | Im Test | F13 |
 | Auswertung nach Sachgruppen, Funktionen, Kostenstellen; Excel | Im Test | F9, F14 |
+| Budget und Jahresrechnung der Schulgemeinde: PDF einlesen, bearbeiten, ausgeben | Im Test | F19–F23 |
 | Kontierungshilfe ICT, Aktivierungsgrenze | Im Test | F15, F17 |
 | Rollen, zweiter Faktor, Administration, Sicherheitsprotokoll | Im Test | F16 |
 | Einmalpasswort für neue Konten, Datei für die erste Anmeldung | Im Test | F16 |
@@ -28,7 +29,7 @@ Siehe [Konzept, offene Punkte](KONZEPT.md#5-offene-punkte).
 - Laravel 13, PHP 8.5, Inertia und React mit `@eduksx/ui`, Grundlagen aus `eduksx/core`. SQLite oder PostgreSQL 18
   (Schema `finance`).
 - `app/Workbook`: Excel lesen und schreiben. `app/Finance`: Budget, Rechnungen, Kredite, Auswertung, Kontenrahmen.
-  `app/Access`: Rollen und zweiter Faktor. `app/Data`: Datenklassen und Zwecke.
+  `app/Statements`: Budget und Jahresrechnung der Schulgemeinde aus dem PDF. `app/Access`: Rollen und zweiter Faktor. `app/Data`: Datenklassen und Zwecke.
 - Seiten in `resources/js/pages`, Hilfe- und Rechtstexte in `resources/content`.
 - [Datenmodell](DATENMODELL.md), [Rollen und Rechte](ROLLEN-RECHTE.md), [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md).
 - Prüfen: `composer ci:check`. In der CI zusätzlich PostgreSQL und der Bau des Docker-Images mit Startprüfung.

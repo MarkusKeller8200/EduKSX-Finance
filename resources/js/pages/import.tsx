@@ -22,7 +22,7 @@ import {
 import { Link, useForm, usePage } from '@inertiajs/react';
 
 interface Props {
-    templates: { id: string; type: string; name: string; size: number; imported_at: string | null }[];
+    templates: { id: string; type: string; name: string; imported_at: string | null }[];
     max_kb: number;
 }
 
@@ -35,10 +35,10 @@ export default function Import({ templates, max_kb }: Props) {
     const result = flash.import;
 
     return (
-        <AppLayout title="Excel importieren" current="import">
+        <AppLayout title="Importieren" current="import">
             <PageHeader
-                title="Excel importieren"
-                description="Budgeteingabe oder Rechnungskontrolle. Die Art wird erkannt, die Datei bleibt unverändert als Vorlage für den Export gespeichert."
+                title="Importieren"
+                description="Budgeteingabe oder Rechnungskontrolle aus Excel, Budget oder Jahresrechnung der Schulgemeinde aus dem PDF. Die Art wird erkannt, die Datei bleibt unverändert gespeichert."
             />
             <Card>
                 <CardContent className="pt-5">
@@ -50,18 +50,18 @@ export default function Import({ templates, max_kb }: Props) {
                         }}
                     >
                         <FileDrop
-                            label="Excel-Datei (.xlsx) hierher ziehen oder auswählen"
+                            label="Excel-Datei (.xlsx) oder PDF hierher ziehen oder auswählen"
                             files={data.file ? [data.file] : []}
                             onFilesChange={(files) => setData('file', files[0] ?? null)}
-                            accept=".xlsx"
-                            typeLabel="Excel (.xlsx)"
+                            accept=".xlsx,.pdf"
+                            typeLabel="Excel (.xlsx) oder PDF"
                             maxSize={max_kb * 1024}
                             multiple={false}
                         />
                         {errors.file && <FieldError>{errors.file}</FieldError>}
                         <Checkbox
                             label="Bestehendes Jahr ersetzen"
-                            hint="Überschreibt Rechnungen oder Budget dieses Jahres. Gesperrt, sobald das Budget eingereicht ist oder Kredite erfasst sind."
+                            hint="Überschreibt die Daten dieses Jahres samt Änderungen. Gesperrt, sobald das Budget eingereicht ist oder Kredite erfasst sind."
                             checked={data.replace}
                             onChange={(e) => setData('replace', e.target.checked)}
                         />
@@ -84,16 +84,16 @@ export default function Import({ templates, max_kb }: Props) {
                                 .map(([k, v]) => `${v} ${k}`)
                                 .join(' · ')}
                         </p>
-                        <Findings findings={result.findings} />
+                        <Findings findings={result.findings} title="Prüfung der Datei" />
                     </CardContent>
                 </Card>
             )}
 
             {templates.length > 0 && (
                 <Card>
-                    <CardHeader title="Importierte Vorlagen" />
+                    <CardHeader title="Importierte Dateien" />
                     <CardContent>
-                        <Table scrollLabel="Importierte Vorlagen">
+                        <Table scrollLabel="Importierte Dateien">
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Datei</TableHead>

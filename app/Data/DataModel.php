@@ -81,6 +81,17 @@ final class DataModel
                 'split_group_id' => 'internal', 'sort_order' => 'internal', 'receipt_id' => 'internal',
                 'commitment_credit_id' => 'internal',
             ],
+            'statements' => self::AUDIT + [
+                'kind' => 'internal', 'year' => 'internal', 'entity' => 'internal', 'original_name' => 'internal', 'storage_path' => 'internal',
+                'sha256' => 'internal', 'size_bytes' => 'internal', 'page_map' => 'internal', 'findings' => 'internal', 'checks_passed' => 'internal',
+                'closing_institution' => 'internal', 'closing_function' => 'internal', 'edited_at' => 'internal',
+            ],
+            'statement_codes' => self::AUDIT + ['statement_id' => 'internal', 'scheme' => 'internal', 'code' => 'internal', 'name' => 'internal'],
+            'statement_lines' => self::AUDIT + [
+                'statement_id' => 'internal', 'section' => 'internal', 'institution_code' => 'internal', 'function_code' => 'internal',
+                'dimension_code' => 'internal', 'account_code' => 'internal', 'project_code' => 'internal', 'current_cents' => 'internal',
+                'compare_cents' => 'internal', 'prior_cents' => 'internal', 'note' => 'personal',
+            ],
             'receipts' => [
                 'id' => 'internal', 'organization_id' => 'internal', 'file_name' => 'personal', 'original_name' => 'personal',
                 'storage_path' => 'internal', 'mime_type' => 'internal', 'size_bytes' => 'internal', 'sha256' => 'internal',

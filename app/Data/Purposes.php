@@ -14,16 +14,17 @@ final class Purposes
      */
     public const MAP = [
         'finance' => [
-            'purpose' => 'Budget planen und Rechnungen der Fachstelle kontrollieren (Budgeteingabe, Rechnungskontrolle, Excel-Austausch mit der Schulverwaltung)',
+            'purpose' => 'Budget planen und Rechnungen der Fachstelle kontrollieren (Budgeteingabe, Rechnungskontrolle, Excel-Austausch mit der Schulverwaltung); Budget und Jahresrechnung der Schulgemeinde einlesen, bearbeiten und ausgeben',
             'basis' => 'Finanzhaushalt der Schulgemeinde (Gemeindegesetz Kanton Zürich, Rechnungslegung HRM2); Auftrag der Schulpflege an die Fachstelle',
             'scope' => 'Organisation',
-            'subjects' => 'Lieferanten; in Freitexten Lehrpersonen und Mitarbeitende (Empfänger von Lizenzen, Lehrmitteln); im Budget Stellen mit Lohnanteilen',
+            'subjects' => 'Lieferanten; in Freitexten Lehrpersonen und Mitarbeitende (Empfänger von Lizenzen, Lehrmitteln); im Budget Stellen mit Lohnanteilen; im PDF von Budget und Jahresrechnung unterzeichnende Behördenmitglieder',
             'recipients' => 'Fachstelle, Schulverwaltung (Finanzen), Schulpflege; Revisionsstelle auf Anfrage',
             'retention' => '[10 Jahre] nach Abschluss des Rechnungsjahres (Aufbewahrung Buchungsbelege), danach löschen oder dem Archiv anbieten',
             'tables' => [
                 'cost_centers', 'accounts', 'workbook_templates', 'budgets', 'budget_positions', 'budget_position_amounts',
                 'budget_position_values', 'budget_account_notes', 'ledgers', 'ledger_accounts', 'invoices', 'receipts',
                 'supplementary_credits', 'commitment_credits', 'commitment_supplements',
+                'statements', 'statement_codes', 'statement_lines',
             ],
         ],
         'accounts' => [

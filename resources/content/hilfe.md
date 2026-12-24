@@ -56,17 +56,30 @@ Aufwand und Ertrag stehen getrennt und werden nicht verrechnet. Für die Glieder
 
 Der Export baut auf der importierten Originaldatei auf. Formate, Formeln und übrige Blätter bleiben unverändert, nur die Werte werden ersetzt. Nachtragskredite, Verpflichtungskredite und Begründungen stehen nicht in dieser Datei, weil sie dort keinen Platz haben. Sie erscheinen in der Auswertung.
 
+## Budget und Jahresrechnung der Schulgemeinde
+
+![Jahresrechnung der Schulgemeinde mit Kennzahlen und Tabelle](/hilfebilder/schulgemeinde.png)
+
+Unter «Importieren» lassen sich Budget und Jahresrechnung der ganzen Schulgemeinde als PDF einlesen, sofern sie dem Formularsatz des Gemeindeamts Kanton Zürich entsprechen. Die Anwendung vergleicht jedes gedruckte Total mit den Einzelbeträgen und meldet Abweichungen.
+
+- **Bearbeiten:** Der Stift neben einer Zeile öffnet Beträge und Begründung. Totale, Ergebnis und Finanzierung rechnen nach.
+- **Dimensionen:** Ändert sich der Betrag einer Dimension, ändert sich die Institution um dieselbe Differenz.
+- **Tabellen als PDF:** Alle Tabellen mit Inhaltsverzeichnis, ohne Bericht und Anhang.
+- **Ganzes Dokument als PDF:** Die Tabellen sind ersetzt, alle übrigen Seiten bleiben wie im Original.
+
+Nach einer Änderung sind die Tabellen als Entwurf bezeichnet. Bericht, Anträge, Beschlüsse und Unterschriften beziehen sich weiterhin auf die ursprünglichen Zahlen.
+
 ## Erste Anmeldung
 
 Neue Konten erhalten ein Einmalpasswort. Bei der ersten Anmeldung wird es durch ein eigenes Passwort ersetzt, danach sind alle Seiten offen.
 
 ## Rollen
 
-| Rolle      | Darf                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------- |
-| Lesen      | alles ansehen und exportieren                                                                     |
-| Bearbeiten | zusätzlich Rechnungen erfassen und den Budgetentwurf bearbeiten                                   |
-| Verwalten  | zusätzlich Beschlüsse und Kredite erfassen, Excel importieren, Konten und Einstellungen verwalten |
+| Rolle      | Darf                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| Lesen      | alles ansehen und exportieren                                                                       |
+| Bearbeiten | zusätzlich Rechnungen erfassen, Budgetentwurf und Abschlüsse der Schulgemeinde bearbeiten           |
+| Verwalten  | zusätzlich Beschlüsse und Kredite erfassen, Dateien importieren, Konten und Einstellungen verwalten |
 
 Die Administration verlangt einen zweiten Faktor. Einrichten lässt er sich unter «Mein Konto».
 

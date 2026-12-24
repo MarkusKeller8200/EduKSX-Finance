@@ -40,7 +40,7 @@ export function UsageBar({ usage, state }: { usage: number | null | undefined; s
 
 export function Metrics({ items }: { items: { label: ReactNode; value: ReactNode }[] }) {
     return (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
             {items.map((item, i) => (
                 <Metric key={i} label={item.label} value={item.value} />
             ))}

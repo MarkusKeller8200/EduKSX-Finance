@@ -12,6 +12,7 @@ Budgetierung und Kostenkontrolle nach HRM2 für Schulen und Schulgemeinden im Ka
 - **Kostenkontrolle:** Rechnungen und Bestellungen je Konto, verfügbarer Kredit, Nachtragskredite, Belege als PDF.
 - **Verpflichtungskredite:** Vorhaben über mehrere Jahre mit Zusatzkrediten und Abrechnung.
 - **Auswertung nach HRM2:** nach Sachgruppen, Funktionen oder Kostenstellen, mit Vorjahr.
+- **Schulgemeinde:** Budget und Jahresrechnung aus dem PDF einlesen, bearbeiten und wieder als PDF ausgeben.
 - **Excel:** Die Schulverwaltung erhält dieselben Dateien wie bisher; Formate, Formeln und übrige Blätter bleiben erhalten.
 
 Die Buchhaltung führt weiterhin die Gemeinde.

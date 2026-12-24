@@ -1,12 +1,15 @@
 # Konzept: EduKSX-Finance
 
-Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F17 zur Abnahme durch Projektverantwortliche:r
+Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F23 zur Abnahme durch Projektverantwortliche:r
 
 ## 1. Ziel
 
 Die Fachstelle plant das Budget und kontrolliert die laufenden Kosten nach HRM2 in einer Anwendung statt in zwei
 grossen Excel-Dateien, ohne die Zusammenarbeit mit der Schulverwaltung zu ändern: Diese erhält weiterhin dieselben
 Excel-Dateien.
+
+Dazu liest das Modul Budget und Jahresrechnung der ganzen Schulgemeinde aus dem PDF ein, lässt die Zahlen bearbeiten
+und gibt das Dokument wieder als PDF aus.
 
 **Nichtziele:** keine Buchhaltung (Hauptbuch, Kreditoren, Zahlungen), keine Lohnbuchhaltung, kein Ersatz für die
 Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; das Modul behält eine Kopie als PDF (F8).
@@ -25,6 +28,9 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 | Offene Verpflichtung | bestellt oder zugesagt, noch keine Rechnung | «geplante Kosten» ohne «effektive Kosten» |
 | Verpflichtungskredit | Kredit für ein Vorhaben über mehrere Jahre | – |
 | Vorlage | importierte Original-Arbeitsmappe | – |
+| Abschluss | Budget oder Jahresrechnung der ganzen Schulgemeinde, eingelesen aus dem PDF | – |
+| Institution | Gliederung der Schulgemeinde nach Organisation, vierstellig | – |
+| Dimension | Unterteilung einer Institution, z. B. Hausdienst je Schulhaus | – |
 
 ## 3. Entscheide
 
@@ -54,6 +60,16 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 | F17 | Kontierung ICT | Hilfeseite nach dem Merkblatt des Kantons, ohne automatische Kontierung | Merkblatt ICT-Kosten vom 1.9.2026 | ENTWURF |
 | F18 | Dürfen die Daten weiterverwendet werden? | Nein: Finanzdaten der Schule, keine Datenlizenz; Hinweis in Fusszeile und «Rechtliches» | KONZEPT-MODULVORLAGE W10 | ENTWURF |
 
+### Budget und Jahresrechnung der Schulgemeinde
+
+| Nr. | Frage | Vorschlag | Status |
+| --- | --- | --- | --- |
+| F19 | Woher kommen die Zahlen? | Aus dem PDF nach dem Formularsatz «Schulgemeinde» des Gemeindeamts Kanton Zürich. Erkannt wird über Überschriften und Spalten, nicht über Seitenzahlen. Jedes gedruckte Total wird mit der Summe der Einzelbeträge verglichen, Abweichungen werden gemeldet | ENTWURF |
+| F20 | Verhältnis zum Budget der Fachstelle | Eigener Bereich «Schulgemeinde», ohne Verbindung zu Budget und Kostenkontrolle der Fachstelle | ENTWURF |
+| F21 | Was wird gespeichert? | Nur Einzelbeträge mit Institution, Funktion, Dimension, Konto und Vorhaben. Totale, Ergebnis, Abschlusskonten, gestufter Erfolgsausweis und Finanzierung sind immer gerechnet. Die Funktion je Institution ist aus den Beträgen abgeleitet | ENTWURF |
+| F22 | Wie wird bearbeitet? | Je Zeile drei Beträge und die Begründung; Zeilen hinzufügen und löschen. Eine geänderte Dimension zieht ihre Institution nach. Bilanz und Erfolgsrechnung werden nicht automatisch abgeglichen, ein Unterschied wird angezeigt | ENTWURF |
+| F23 | Was enthält das neue PDF? | Entweder nur die Tabellen oder das ganze Dokument, in dem die Tabellen ersetzt sind und Bericht, Anträge und Anhang unverändert bleiben. Nach einer Änderung steht «Entwurf» auf den Tabellen, und ein Hinweisblatt nennt die unveränderten Seiten: Beschlüsse und Unterschriften gelten nur für die ursprünglichen Zahlen | ENTWURF |
+
 Quellen: Gemeindegesetz Kanton Zürich, Handbuch über den Finanzhaushalt der Zürcher Gemeinden (Stand 2026), Merkblätter
 «ICT-Kosten» (1.9.2026) und «Bildung» (23.1.2025) auf zh.ch. Vor dem Echtbetrieb prüft die Finanzverwaltung der Gemeinde
 Gliederung und Begriffe.
@@ -65,12 +81,16 @@ Gliederung und Begriffe.
 - Aufbau erkennen über Beschriftungen («Datum», «Budget», «Total Ausgaben», «Budget JJJJ», «Jahreskosten», Kontonummern).
 - Unveränderte Werte werden nicht geschrieben – ein Export ohne Änderungen liefert identische Blätter.
 - Excel rechnet beim Öffnen neu (`fullCalcOnLoad`), die Berechnungskette wird neu aufgebaut.
+- Budget und Jahresrechnung der Schulgemeinde: `app/Statements`. `StatementPdfReader` liest die Tabellen (Text und Position
+  über `pdftotext`), `StatementAssembler` ordnet Funktionen und Vorhaben zu, `StatementReport` rechnet alle Ansichten für
+  Oberfläche, PDF und Kontrolle, `StatementPdf` schreibt das PDF und setzt es mit `qpdf` ins Original ein.
+- Die eigene Ausgabe lässt sich wieder einlesen und ergibt dieselben Zahlen (`StatementTest`).
 
 ## 5. Offene Punkte
 
 | Punkt | Issue | Status |
 | --- | --- | --- |
-| Entscheide F1–F18 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
+| Entscheide F1–F23 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
 | Import, Export und Belege mit den eigenen Dateien prüfen | [#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11) | Offen |
 | Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | [#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17) | Offen |
 | Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | [#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12) | Offen |
@@ -80,11 +100,14 @@ Gliederung und Begriffe.
 | Eintrag im Modulregister ([Vorschlag](REGISTER-EINTRAG.md)) | [#18](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/18) | Offen |
 | Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | [#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16) | Offen |
 | Excel-Dateien und Belege vom Einchecken ausschliessen | [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19) | Offen |
+| Budget und Jahresrechnung der Schulgemeinde aus dem PDF (F19–F23) | [#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23) | Im Test |
+| Formularsätze des Gemeindeamts in Excel auswerten | [#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24) | Offen |
 | DSFA bzw. Vorabkontrolle klären | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | Offen |
 | Reste aus der Modulvorlage (ISMS-Nachweis, OpenAPI-Prüfung, Sitemap, Signet) | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Offen |
 
 ## 6. Verlauf
 
+- 24.12.2026: Budget und Jahresrechnung der Schulgemeinde einlesen, bearbeiten und ausgeben (F19–F23).
 - 24.12.2026: Datenlizenz (F18), Einstufung «vertraulich» (F5), Einmalpasswort bei der ersten Anmeldung.
 - 24.12.2026: Offene Punkte als Issues erfasst, Abweichung zur Excel-Übersicht bei F3 festgehalten.
 - 24.12.2026: Budgetierung und Kostenkontrolle nach HRM2 (F9–F17), Blueprint angewendet, Docker.
