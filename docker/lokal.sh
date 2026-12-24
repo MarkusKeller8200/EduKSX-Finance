@@ -20,8 +20,6 @@ IMAGE=eduksx-finance:lokal
 TESTBRANCH=docker-lokal
 ERSTES_KONTO=admin@example.org
 PASSWORT_DATEI=docker/einmalpasswort.txt
-# Git Bash soll Pfade in Docker-Befehlen nicht in Windows-Pfade umschreiben
-export MSYS_NO_PATHCONV=1
 
 fehler() {
     printf '\n[Fehler] %s\n' "$*" >&2
@@ -145,7 +143,7 @@ bauen_und_starten() {
     echo "Container starten …"
     if ! "${compose[@]}" up -d --no-build --force-recreate --wait --wait-timeout 180; then
         "${compose[@]}" logs --tail=40 app >&2 || true
-        fehler "Start fehlgeschlagen, Protokoll oben. Ist der Port belegt: in docker/.env FINANCE_PORT=8093 setzen."
+        fehler "Start fehlgeschlagen, Protokoll oben. Ist der Port belegt: in docker/.env FINANCE_PORT=8095 setzen."
     fi
 
     # nur das eigene, abgelöste Image entfernen

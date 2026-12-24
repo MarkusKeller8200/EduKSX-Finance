@@ -26,7 +26,7 @@ Voraussetzungen: [Git](https://git-scm.com) und [Docker Desktop](https://www.doc
 | macOS, Linux | `docker/lokal.sh` |
 
 Das Skript holt den neuesten Stand, führt den gewählten Branch lokal mit `main` zusammen, baut das Image und startet den
-Container «eduksx-finance» auf http://localhost:8092. Ob der Merge auch nach GitHub soll, fragt es am Schluss.
+Container «eduksx-finance» auf http://localhost:8094. Ob der Merge auch nach GitHub soll, fragt es am Schluss.
 
 **Erste Anmeldung:** Das Skript legt ein Konto mit der Rolle «Verwalten» an und schreibt Adresse, E-Mail und Einmalpasswort in
 die Datei `docker/einmalpasswort.txt` auf deinem Rechner. Beim ersten Anmelden setzt du ein eigenes Passwort. Danach löscht
@@ -36,7 +36,7 @@ der nächste Lauf des Skripts die Datei. Sie kommt weder ins Repository noch ins
 | --- | --- |
 | Daten | Docker-Volume `eduksx-finance_storage`: Datenbank, Belege, Schlüssel. Bleibt bei jedem Update erhalten |
 | Sicherung | vor jedem Start automatisch in `storage/app/backups` (letzte 10, nur Datenbank, im selben Volume) |
-| Anderer Port | `FINANCE_PORT=8093` in `docker/.env` |
+| Anderer Port | `FINANCE_PORT=8095` in `docker/.env` |
 | Zugriff | nur vom eigenen Rechner |
 
 ## Entwickeln

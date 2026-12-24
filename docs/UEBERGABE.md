@@ -66,6 +66,8 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Einmalpasswort: `docker/lokal.sh` legt das erste Konto an und schreibt `docker/einmalpasswort.txt` (nie einchecken).
 - Core: Konformitätsprüfungen für Rollen, Klassifizierung und Protokoll ergänzt. Das Protokoll maskiert jetzt Personendaten,
   das Modul ist als «vertraulich» eingestuft.
+- Erster Start unter Windows: Port 8094 statt 8092 (dort läuft «eduksx-ai»); das Skript erkennt sein Repository jetzt auch
+  in Git Bash. `MSYS_NO_PATHCONV` dort nicht global setzen, sonst findet Git den Ordner nicht.
 - Der Baustein `Sitemap` fehlt in EduKSX-UI 0.13; mit der nächsten Version übernehmen.
 
 ## Entscheide
