@@ -40,7 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::post('abmelden', [AuthController::class, 'destroy'])->name('logout');
 });
 
-Route::middleware(['auth', 'second-factor'])->group(function () {
+Route::middleware(['auth', 'second-factor', 'own-password'])->group(function () {
     Route::get('einstellungen/zwei-faktor', [SecondFactorController::class, 'show'])->name('second-factor');
     Route::post('einstellungen/zwei-faktor', [SecondFactorController::class, 'begin'])->name('second-factor.begin');
     Route::post('einstellungen/zwei-faktor/bestaetigen', [SecondFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('second-factor.confirm');

@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
  * @property list<string>|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_step
+ * @property Carbon|null $one_time_password_at
  * @property int $lock_version
  */
 class User extends Authenticatable
@@ -37,7 +38,7 @@ class User extends Authenticatable
     /** Neue Konten ohne zweiten Faktor und nicht gesperrt (auch direkt nach dem Anlegen lesbar) */
     protected $attributes = [
         'remember_token' => null, 'last_login_at' => null, 'disabled_at' => null, 'two_factor_secret' => null, 'two_factor_recovery_codes' => null,
-        'two_factor_confirmed_at' => null, 'two_factor_last_step' => null,
+        'two_factor_confirmed_at' => null, 'two_factor_last_step' => null, 'one_time_password_at' => null,
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_step'];
@@ -48,7 +49,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed', 'last_login_at' => 'datetime', 'lock_version' => 'integer', 'disabled_at' => 'datetime',
             'two_factor_secret' => 'encrypted', 'two_factor_recovery_codes' => 'encrypted:array',
-            'two_factor_confirmed_at' => 'datetime', 'two_factor_last_step' => 'integer',
+            'two_factor_confirmed_at' => 'datetime', 'two_factor_last_step' => 'integer', 'one_time_password_at' => 'datetime',
         ];
     }
 

@@ -2,6 +2,10 @@
 
 EduKSX-Finance steht unter der [GNU Affero General Public License, Version 3 oder später](https://www.gnu.org/licenses/agpl-3.0.html). Den Quellcode der laufenden Version öffnet der Link «Quellcode» in der Fusszeile. Die Lizenzen der verwendeten Komponenten stehen im Repository unter [LIZENZEN.md](https://github.com/MarkusKeller8200/EduKSX-Finance/blob/main/docs/LIZENZEN.md).
 
+## Datenlizenz
+
+Die Finanzdaten in dieser Anwendung gehören der Schule. Sie sind nicht zur Weiternutzung freigegeben.
+
 ## Haftung
 
 Die Software wird ohne Gewähr bereitgestellt, soweit das Gesetz dies zulässt.

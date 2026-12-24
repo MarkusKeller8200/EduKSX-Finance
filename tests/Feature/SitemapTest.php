@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /** Jede Seite ohne Platzhalter steht in der Sitemap (KONZEPT-MODULVORLAGE §4.5, S7) */
@@ -13,24 +12,37 @@ final class SitemapTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Adressen ohne eigene Seite */
-    private const NO_PAGE = ['up', 'bestaetigen', 'health', 'metrics'];
+    /** Adressen ohne eigene Seite: Betrieb, Bestätigung des zweiten Faktors, Datei */
+    private const NO_PAGE = ['up', 'bestaetigen', 'health', 'metrics', 'belege/{receipt}'];
 
-    public function test_sitemap_vollstaendig(): void
+    public function test_jede_seite_steht_in_den_menuedaten(): void
     {
-        $listed = [];
-        $this->actingAs($this->user('admin'))->get('/sitemap')->assertInertia(function (Assert $p) use (&$listed) {
-            $p->where('groups', function ($groups) use (&$listed) {
-                $listed = collect($groups)->flatMap(fn ($g) => collect($g['pages'])->pluck('href'))->all();
-
-                return true;
-            });
-        });
+        $navigation = (string) file_get_contents(resource_path('js/navigation.tsx'));
+        // dieselbe Schreibweise wie in der Route: `${l.id}` steht für {ledger} bzw. {budget}
+        $navigation = str_replace(['/rechnungskontrolle/${l.id}', '/auswertung/${l.id}', '/budget/${b.id}'], ['/rechnungskontrolle/{ledger}', '/auswertung/{ledger}', '/budget/{budget}'], $navigation);
         $missing = collect(Route::getRoutes()->getRoutes())
-            ->filter(fn (RoutingRoute $r) => in_array('GET', $r->methods(), true) && in_array('web', $r->gatherMiddleware(), true) && ! str_contains($r->uri(), '{'))
+            ->filter(fn (RoutingRoute $r) => in_array('GET', $r->methods(), true) && in_array('web', $r->gatherMiddleware(), true))
+            ->reject(fn (RoutingRoute $r) => in_array($r->uri(), self::NO_PAGE, true) || str_ends_with($r->uri(), '/export'))
             ->map(fn (RoutingRoute $r) => '/'.ltrim($r->uri(), '/'))
-            ->reject(fn (string $uri) => in_array(ltrim($uri, '/'), [...self::NO_PAGE, 'anmelden'], true) || in_array($uri, $listed, true))
+            ->reject(fn (string $uri) => str_contains($navigation, "'{$uri}'") || str_contains($navigation, "`{$uri}`"))
             ->values()->all();
-        $this->assertSame([], $missing, 'Seiten fehlen in der Sitemap');
+        $this->assertSame([], $missing, 'Seiten fehlen in resources/js/navigation.tsx');
+    }
+
+    /** Der Webserver liefert Ordner und Dateien in public/ vor den Seiten aus. */
+    public function test_public_verdeckt_keine_seite(): void
+    {
+        $hidden = collect(Route::getRoutes()->getRoutes())
+            ->map(fn (RoutingRoute $r) => $r->uri())
+            ->filter(fn (string $uri) => $uri !== '/' && ! str_contains($uri, '{') && file_exists(public_path($uri)))
+            ->values()->all();
+        $this->assertSame([], $hidden);
+    }
+
+    public function test_suchmaschinen_nur_in_der_produktion(): void
+    {
+        $this->assertFileDoesNotExist(public_path('robots.txt'));
+        $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /');
+        $this->get('/sitemap.xml')->assertNotFound();
     }
 }

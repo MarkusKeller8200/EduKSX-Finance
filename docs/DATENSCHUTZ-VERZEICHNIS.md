@@ -13,5 +13,5 @@ Arbeitshilfe nach DB-Standard B9 und KONZEPT-DATENSCHUTZ-ZH, keine Rechtsberatun
 
 **Belege (PDF)** liegen in der privaten Ablage der Instanz und sind nur angemeldet und nur für die eigene Organisation abrufbar; Rechnungen können Namen von Lehrpersonen enthalten.
 
-**Klassifizierung:** intern (Kanton ZH). Die gespeicherten Original-Arbeitsmappen können ein Blatt mit Lohnkosten
+**Klassifizierung:** vertraulich (Kanton ZH), weil das Modul Zugangsdaten speichert; die Fachdaten sind intern. Die gespeicherten Original-Arbeitsmappen können ein Blatt mit Lohnkosten
 enthalten; sie liegen nur in der privaten Ablage der Instanz.

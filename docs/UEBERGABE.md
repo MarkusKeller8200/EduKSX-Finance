@@ -19,7 +19,7 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | --- | --- |
 | Pull Request 5 prüfen und mergen | Erledigt |
 | Modul auf dem lokalen Docker testen ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11)) | Offen |
-| Entscheide F1–F17 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
+| Entscheide F1–F18 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
 | DSFA bzw. Vorabkontrolle klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
@@ -59,6 +59,16 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 
 - Alle offenen Punkte als Issues erfasst ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) bis [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19), `triage`, Meilenstein 0.2.0) und im Konzept verlinkt.
 - Nichts am Code geändert. Umsetzung erst nach Freigabe.
+
+### Sitzung 24.12.2026 – Prüfung von Oberfläche, Core und erster Anmeldung
+
+- Oberfläche an die Richtlinie von EduKSX-UI angeglichen: Suche, Seitenbreite, Vollbild, Sitemap aus den Menüdaten, Datenlizenz.
+- Einmalpasswort: `docker/lokal.sh` legt das erste Konto an und schreibt `docker/einmalpasswort.txt` (nie einchecken).
+- Core: Konformitätsprüfungen für Rollen, Klassifizierung und Protokoll ergänzt. Das Protokoll maskiert jetzt Personendaten,
+  das Modul ist als «vertraulich» eingestuft.
+- Erster Start unter Windows: Port 8094 statt 8092 (dort läuft «eduksx-ai»); das Skript erkennt sein Repository jetzt auch
+  in Git Bash. `MSYS_NO_PATHCONV` dort nicht global setzen, sonst findet Git den Ordner nicht.
+- Der Baustein `Sitemap` fehlt in EduKSX-UI 0.13; mit der nächsten Version übernehmen.
 
 ## Entscheide
 

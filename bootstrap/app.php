@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureOwnPassword;
 use App\Http\Middleware\EnsureSecondFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetTenant;
@@ -30,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
-        $middleware->alias(['second-factor' => EnsureSecondFactor::class]);
+        $middleware->alias(['second-factor' => EnsureSecondFactor::class, 'own-password' => EnsureOwnPassword::class]);
         // Mandant vor dem Laden von Modellen aus der Route (globaler Scope, B1), nach der Anmeldung
         $middleware->appendToPriorityList(Authenticate::class, SetTenant::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, SetTenant::class);

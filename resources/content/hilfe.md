@@ -11,7 +11,7 @@ EduKSX-Finance plant das Budget einer Schule und kontrolliert die laufenden Kost
 
 ## Übersicht
 
-![Übersicht mit Kredit, Ausgaben und Konten mit wenig Spielraum](/hilfe/uebersicht.png)
+![Übersicht mit Kredit, Ausgaben und Konten mit wenig Spielraum](/hilfebilder/uebersicht.png)
 
 **Verfügbar** ist der Kredit abzüglich der Ausgaben und der offenen Verpflichtungen. Eine offene Verpflichtung ist ein Eintrag mit geplanten, aber ohne effektive Kosten.
 
@@ -25,7 +25,7 @@ EduKSX-Finance plant das Budget einer Schule und kontrolliert die laufenden Kost
 
 ## Budget
 
-![Budget nach Sachgruppen mit Vorjahresvergleich](/hilfe/budget.png)
+![Budget nach Sachgruppen mit Vorjahresvergleich](/hilfebilder/budget.png)
 
 Ein Budget ist zuerst ein Entwurf, dann eingereicht und zuletzt beschlossen. Nur im Entwurf lassen sich Beträge ändern. Einen Beschluss erfassen Personen mit der Rolle «Verwalten».
 
@@ -33,7 +33,7 @@ Budgetkredite gelten für ein Jahr und verfallen Ende Dezember.
 
 ## Kostenkontrolle und Rechnungen
 
-![Konto mit Rechnungen und Nachtragskrediten](/hilfe/konto.png)
+![Konto mit Rechnungen und Nachtragskrediten](/hilfebilder/konto.png)
 
 - **Rechnung aufteilen:** Beim Erfassen lässt sich eine Rechnung nach Anteilen auf mehrere Kostenstellen verteilen.
 - **Beleg:** Das PDF wird in der Anwendung abgelegt und im Excel-Export verlinkt. Öffnen kann es nur, wer angemeldet ist.
@@ -42,19 +42,23 @@ Budgetkredite gelten für ein Jahr und verfallen Ende Dezember.
 
 ## Verpflichtungskredite
 
-![Verpflichtungskredit mit Verlauf nach Jahren](/hilfe/verpflichtungskredit.png)
+![Verpflichtungskredit mit Verlauf nach Jahren](/hilfebilder/verpflichtungskredit.png)
 
 Für Vorhaben über mehrere Jahre. Rechnungen aus allen Jahren lassen sich zuordnen. Der Kredit gilt brutto: Beiträge Dritter erhöhen ihn nicht. Reicht er nicht, braucht es einen Zusatzkredit. Am Schluss wird der Kredit abgerechnet und die Abrechnung abgenommen.
 
 ## Auswertung
 
-![Auswertung nach Sachgruppen](/hilfe/auswertung.png)
+![Auswertung nach Sachgruppen](/hilfebilder/auswertung.png)
 
 Aufwand und Ertrag stehen getrennt und werden nicht verrechnet. Für die Gliederung nach Funktionen braucht jede Kostenstelle eine Funktion; erfasst wird sie in der Administration.
 
 ## Excel-Export
 
 Der Export baut auf der importierten Originaldatei auf. Formate, Formeln und übrige Blätter bleiben unverändert, nur die Werte werden ersetzt. Nachtragskredite, Verpflichtungskredite und Begründungen stehen nicht in dieser Datei, weil sie dort keinen Platz haben. Sie erscheinen in der Auswertung.
+
+## Erste Anmeldung
+
+Neue Konten erhalten ein Einmalpasswort. Bei der ersten Anmeldung wird es durch ein eigenes Passwort ersetzt, danach sind alle Seiten offen.
 
 ## Rollen
 

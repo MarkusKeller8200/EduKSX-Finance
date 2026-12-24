@@ -17,6 +17,7 @@ Route::prefix('v1')->middleware([
     StartSession::class,
     'auth',
     'second-factor',
+    'own-password',
     SetTenant::class,
     'can:finance.read',
     'throttle:api',

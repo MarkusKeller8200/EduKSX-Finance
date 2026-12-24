@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Budget;
-use App\Models\Ledger;
 use EduKSX\Core\Settings\Settings;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -56,9 +53,10 @@ final class InfoController extends Controller
         ]]);
     }
 
+    /** Inhalt aus den Menüdaten in resources/js/navigation.tsx */
     public function sitemap(): Response
     {
-        return Inertia::render('info/sitemap', ['groups' => $this->pages()]);
+        return Inertia::render('info/sitemap');
     }
 
     /** Beschreibung der API aus derselben Datei wie /api/openapi.json */
@@ -77,46 +75,6 @@ final class InfoController extends Controller
         }
 
         return Inertia::render('info/api', ['version' => (string) ($spec['info']['version'] ?? ''), 'base' => '/api/v1', 'endpoints' => $endpoints]);
-    }
-
-    /**
-     * Alle Seiten nach Bereich, mit den Rechten des aktuellen Kontos (ohne Anmeldung nur die öffentlichen).
-     *
-     * @return list<array{title: string, pages: list<array{href: string, label: string}>}>
-     */
-    private function pages(): array
-    {
-        $link = fn (string $href, string $label): array => ['href' => $href, 'label' => $label];
-        $groups = [];
-        if (Gate::allows('finance.read')) {
-            $ledgers = Ledger::query()->orderByDesc('year')->get(['id', 'year'])->all();
-            $budgets = Budget::query()->orderByDesc('year')->get(['id', 'year'])->all();
-            $groups[] = ['title' => 'Finanzen', 'pages' => [
-                $link('/', 'Übersicht'),
-                ...array_map(fn (Ledger $l) => $link("/rechnungskontrolle/{$l->id}", "Kostenkontrolle {$l->year}"), $ledgers),
-                ...array_map(fn (Budget $b) => $link("/budget/{$b->id}", "Budget {$b->year}"), $budgets),
-                $link('/verpflichtungskredite', 'Verpflichtungskredite'),
-                ...array_map(fn (Ledger $l) => $link("/auswertung/{$l->id}", "Auswertung {$l->year}"), $ledgers),
-                $link('/kontierung', 'Kontierungshilfe'),
-                ...(Gate::allows('finance.import') ? [$link('/import', 'Excel importieren')] : []),
-            ]];
-        }
-        if (Gate::allows('administration.access')) {
-            $groups[] = ['title' => 'Administration', 'pages' => [
-                $link('/admin', 'Übersicht'), $link('/admin/konten', 'Konten und Rollen'),
-                $link('/admin/kostenstellen', 'Kostenstellen'), $link('/admin/einstellungen', 'Einstellungen'),
-            ]];
-        }
-        $groups[] = ['title' => 'Konto', 'pages' => auth()->check()
-            ? [$link('/einstellungen', 'Mein Konto'), $link('/einstellungen/zwei-faktor', 'Zweiter Faktor')]
-            : [$link('/anmelden', 'Anmelden')]];
-        $groups[] = ['title' => 'Informationen', 'pages' => [
-            $link('/hilfe', 'Hilfe'), $link('/versionen', 'Versionen'), $link('/entwickler', 'Für Entwicklerinnen und Entwickler'),
-            $link('/api/docs', 'API'), $link('/ki-hinweise', 'KI-Hinweise'), $link('/datenschutz', 'Datenschutz'),
-            $link('/rechtliches', 'Rechtliches'), $link('/impressum', 'Impressum'), $link('/sitemap', 'Sitemap'),
-        ]];
-
-        return $groups;
     }
 
     private function page(string $title, string $file): Response

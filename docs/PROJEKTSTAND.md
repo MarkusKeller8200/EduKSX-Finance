@@ -1,7 +1,7 @@
 # EduKSX-Finance – Projektstand
 
 > Stand 24.12.2026: Budget und Kostenkontrolle nach HRM2 sind umgesetzt und im Test. Als Nächstes: Abnahme der
-> Entscheide F1–F17 im [Konzept](KONZEPT.md) und Test mit den eigenen Excel-Dateien auf dem lokalen Docker.
+> Entscheide F1–F18 im [Konzept](KONZEPT.md) und Test mit den eigenen Excel-Dateien auf dem lokalen Docker.
 
 ## Umgesetzt
 
@@ -15,6 +15,7 @@
 | Auswertung nach Sachgruppen, Funktionen, Kostenstellen; Excel | Im Test | F9, F14 |
 | Kontierungshilfe ICT, Aktivierungsgrenze | Im Test | F15, F17 |
 | Rollen, zweiter Faktor, Administration, Sicherheitsprotokoll | Im Test | F16 |
+| Einmalpasswort für neue Konten, Datei für die erste Anmeldung | Im Test | F16 |
 | Lesende API mit OpenAPI-Beschreibung | Im Test | F7 |
 | Docker und Skript für den eigenen Rechner | Im Test | – |
 

@@ -1,5 +1,5 @@
-# EduKSX-Finance auf dem eigenen Rechner: Container «eduksx-finance», http://localhost:8092.
-# Gestartet mit docker-lokal.bat (Windows) bzw. docker/lokal.sh. Anderer Port: FINANCE_PORT=8093 in docker/.env.
+# EduKSX-Finance auf dem eigenen Rechner: Container «eduksx-finance», http://localhost:8094.
+# Gestartet mit docker-lokal.bat (Windows) bzw. docker/lokal.sh. Anderer Port: FINANCE_PORT=8095 in docker/.env.
 
 name: eduksx-finance
 
@@ -14,9 +14,9 @@ services:
         restart: unless-stopped
         ports:
             # nur vom eigenen Rechner erreichbar
-            - '127.0.0.1:${FINANCE_PORT:-8092}:80'
+            - '127.0.0.1:${FINANCE_PORT:-8094}:80'
         environment:
-            APP_URL: http://localhost:${FINANCE_PORT:-8092}
+            APP_URL: http://localhost:${FINANCE_PORT:-8094}
             # ohne HTTPS nähme der Browser das Sitzungs-Cookie sonst nicht an
             SESSION_SECURE_COOKIE: 'false'
         volumes:
