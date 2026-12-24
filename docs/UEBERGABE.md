@@ -1,6 +1,6 @@
 # Übergabe an einen neuen Chat – EduKSX-Finance
 
-Stand: **24.12.2026** – Budget und Kostenkontrolle nach HRM2 umgesetzt, als Pull Request im Entwurf. Noch kein Release.
+Stand: **24.12.2026** – Budget und Kostenkontrolle nach HRM2 umgesetzt und in `main`. Noch kein Release.
 Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](KONZEPT.md). Bei jeder Übergabe nachführen.
 
 ## Start nächster Chat (Übergabe 24.12.2026)
@@ -9,7 +9,7 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 
 **Stand Code und CI**
 
-- `main` enthält nur den Grundstock des Blueprints; das Modul liegt im ersten Pull Request.
+- `main` enthält das Modul (Pull Request 5 am 24.12.2026 gemergt). Der Test auf dem lokalen Docker steht aus.
 - Release: keines. `VERSION` bleibt 0.1.0 bis zur ausdrücklichen Freigabe.
 - Prüfen: `composer ci:check`. Lokal starten: `docker-lokal.bat` bzw. `docker/lokal.sh`.
 
@@ -17,9 +17,11 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 
 | Punkt | Status |
 | --- | --- |
-| Pull Request prüfen und mergen | Offen |
+| Pull Request 5 prüfen und mergen | Erledigt |
+| Modul auf dem lokalen Docker testen | Offen |
 | Entscheide F1–F17 im Konzept abnehmen | Offen |
-| Repository-Einstellungen: Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten | Offen |
+| Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
+| Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | In Arbeit |
 | DSFA bzw. Vorabkontrolle klären (Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären») | Offen |
 | Weitere Punkte: [Konzept, Abschnitt 5](KONZEPT.md#5-offene-punkte) | Offen |
 
@@ -44,6 +46,11 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 
 - Blueprint angewendet, Stand 0.1.0 übernommen, auf EduKSX-Core 0.11 und EduKSX-UI 0.13 gehoben.
 - HRM2 umgesetzt (F9–F17), Administration mit zweitem Faktor, Hilfe- und Rechtsseiten, Docker und CI.
+
+### Sitzung 24.12.2026 – Repository-Einstellungen
+
+- Token `BLUEPRINT_ADMIN_TOKEN` für dieses Repository freigegeben, Einstellungen von Hand gesetzt und in
+  `.github/blueprint.toml` als erledigt eingetragen.
 
 ## Entscheide
 
