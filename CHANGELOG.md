@@ -32,6 +32,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Konto in der Rechnungskontrolle anlegen; der Excel-Export ergänzt Blatt, Zeile in der Übersicht und Totale.
 - Fehlerhafte Formeln beim Excel-Export auf Wunsch reparieren, mit Liste aller Änderungen.
 - Grafiken zu Budget und Jahresrechnung der Schulgemeinde.
+- Wahl des Stils unter «Erscheinungsbild»: Klassisch, Campus, Bühne oder Clay.
 - Nachweis für das ISMS der Schule und Prüfung der API-Beschreibung in der CI.
 
 ### Geändert
@@ -41,6 +42,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Bezeichnungen der Sachgruppen und Konto der Aufwertungen (4391) nach den Formularsätzen des Gemeindeamts.
 - Die Hilfe ist auch im Docker-Container erreichbar.
 - Protokolle maskieren Personendaten.
-- Sitemap aus dem Menü aufgebaut, mit dem Weg zu Seiten ohne Menüpunkt.
+- Sitemap aus dem Menü aufgebaut, mit Suche und dem Weg zu Seiten ohne Menüpunkt.
+- Eingeklappte Seitenleiste mit Symbol und Kurzwort je Hauptmenü.
+- EduKSX-UI 0.18.0 und Blueprint 0.17.0 übernommen.
 - Oberfläche mit den gemeinsamen Bausteinen von EduKSX-UI, mit hellem, dunklem und kontrastreichem Farbschema.
 - Ertragskonten zählen nicht mehr zu den Ausgabentotalen.

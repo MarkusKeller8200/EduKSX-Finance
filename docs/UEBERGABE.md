@@ -1,6 +1,6 @@
 # Übergabe an einen neuen Chat – EduKSX-Finance
 
-Stand: **24.12.2026** – Budget und Kostenkontrolle nach HRM2 umgesetzt und in `main`. Noch kein Release.
+Stand: **28.12.2026** – Budget und Kostenkontrolle nach HRM2 umgesetzt und in `main`. Noch kein Release.
 Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](KONZEPT.md). Bei jeder Übergabe nachführen.
 
 ## Start nächster Chat (Übergabe 24.12.2026)
@@ -26,7 +26,10 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Konto anlegen testen ([#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13)) | Im Test |
 | Formeln beim Export reparieren testen ([#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14)) | Im Test |
 | Excel-Dateien und Belege vom Einchecken ausgeschlossen ([#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19)) | Im Test |
-| Sitemap aus EduKSX-UI und Signet ([#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21)) | Offen |
+| Sitemap aus EduKSX-UI und Signet ([#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21)) | Im Test |
+| `docker/lokal.sh` an den Vertrag des Blueprints anpassen ([#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31)) | Offen |
+| Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen ([#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32)) | Offen |
+| Schrift Inter mit der Anwendung ausliefern ([#33](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/33)) | Offen |
 | Entscheide F1–F34 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
@@ -51,6 +54,14 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Löschen nur nach Rückfrage.
 
 ## Sitzungen
+
+### Sitzung 28.12.2026 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
+
+- Blueprint mit `apply.py --aktualisieren --nur-dateien` übernommen, ohne Konflikte.
+- Sitemap und Pflichtlinks der Fusszeile kommen jetzt aus EduKSX-UI. Neue Hauptmenüs brauchen ein Kurzwort `short`.
+- Stile Klassisch, Campus, Bühne und Clay sind wählbar. Der Text in `color-scheme.blade.php` ist eine Kopie von
+  `colorSchemeInitScript()` und bei jedem Update von EduKSX-UI zu vergleichen.
+- EduKSX-UI hat noch kein eigenes Symbol für `finance`; bis dahin erscheint das allgemeine EduKSX-Symbol.
 
 ### Sitzung 24.12.2026 – Offene Punkte aus dem Konzept
 

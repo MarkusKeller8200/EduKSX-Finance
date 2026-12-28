@@ -1,13 +1,6 @@
 import { type SharedData } from '@/types';
-import { type NavGroup } from '@eduksx/ui';
+import { type NavGroup, type SitemapPage } from '@eduksx/ui';
 import { ChartColumn, FileText, FileUp, House, Info, Landmark, LogIn, Receipt, ShieldCheck, Wallet } from '@eduksx/ui/lucide';
-
-/** Seite ohne eigenen Menüpunkt: Adresse wie in der Route, dazu der Weg dorthin */
-export interface SitemapPage {
-    path: string;
-    label: string;
-    via: string;
-}
 
 /** Menü der Seitenleiste, nach den Rechten des Kontos. Grundlage auch für Suche und Sitemap. */
 export function navGroups({ auth, years }: SharedData): NavGroup[] {
@@ -19,6 +12,7 @@ export function navGroups({ auth, years }: SharedData): NavGroup[] {
                   {
                       id: 'ledger',
                       label: 'Kostenkontrolle',
+                      short: 'Kosten',
                       icon: <Receipt />,
                       color: 'var(--chart-2)',
                       items: years.ledgers.map((l) => ({ id: `ledger-${l.id}`, label: String(l.year), href: `/rechnungskontrolle/${l.id}` })),
@@ -41,16 +35,18 @@ export function navGroups({ auth, years }: SharedData): NavGroup[] {
                   {
                       id: 'statement',
                       label: 'Schulgemeinde',
+                      short: 'Gemeinde',
                       icon: <FileText />,
                       color: 'var(--chart-5)',
                       items: years.statements.map((s) => ({ id: `statement-${s.id}`, label: s.label, href: `/schulgemeinde/${s.id}` })),
                   },
               ]
             : []),
-        { id: 'commitments', label: 'Verpflichtungskredite', icon: <Landmark />, href: '/verpflichtungskredite' },
+        { id: 'commitments', label: 'Verpflichtungskredite', short: 'Kredite', icon: <Landmark />, href: '/verpflichtungskredite' },
         {
             id: 'reports',
             label: 'Auswertung HRM2',
+            short: 'Auswertung',
             icon: <ChartColumn />,
             color: 'var(--chart-3)',
             items: [
@@ -64,6 +60,7 @@ export function navGroups({ auth, years }: SharedData): NavGroup[] {
                   {
                       id: 'admin',
                       label: 'Administration',
+                      short: 'Admin',
                       icon: <ShieldCheck />,
                       color: 'var(--chart-4)',
                       items: [
@@ -101,8 +98,8 @@ export function pagesWithoutMenu({ auth, years }: SharedData): Record<string, Si
     if (!auth.user) return {};
     return {
         home: [
-            { path: '/einstellungen', label: 'Mein Konto', via: 'Benutzermenü › Mein Konto' },
-            { path: '/einstellungen/zwei-faktor', label: 'Zweiter Faktor', via: 'Mein Konto › Zweiter Faktor' },
+            { path: '/einstellungen', label: 'Mein Konto', reach: 'link', via: 'Benutzermenü › Mein Konto' },
+            { path: '/einstellungen/zwei-faktor', label: 'Zweiter Faktor', reach: 'link', via: 'Mein Konto › Zweiter Faktor' },
         ],
         ...Object.fromEntries(
             years.ledgers.map((l) => [
@@ -111,11 +108,13 @@ export function pagesWithoutMenu({ auth, years }: SharedData): Record<string, Si
                     {
                         path: '/rechnungskontrolle/{ledger}/konten/{ledgerAccount}',
                         label: 'Konto mit Rechnungen',
+                        reach: 'link',
                         via: 'Kostenkontrolle › Konto',
                     },
                     {
                         path: '/rechnungskontrolle/{ledger}/formeln',
                         label: 'Formeln reparieren',
+                        reach: 'link',
                         via: 'Kostenkontrolle › Excel-Vorlage',
                     },
                 ] satisfies SitemapPage[],
@@ -124,9 +123,13 @@ export function pagesWithoutMenu({ auth, years }: SharedData): Record<string, Si
         ...Object.fromEntries(
             years.budgets.map((b) => [
                 `budget-${b.id}`,
-                [{ path: '/budget/{budget}/konten/{account}', label: 'Konto mit Positionen', via: 'Budget › Konto' }] satisfies SitemapPage[],
+                [
+                    { path: '/budget/{budget}/konten/{account}', label: 'Konto mit Positionen', reach: 'link', via: 'Budget › Konto' },
+                ] satisfies SitemapPage[],
             ]),
         ),
-        commitments: [{ path: '/verpflichtungskredite/{commitment}', label: 'Verpflichtungskredit', via: 'Verpflichtungskredite › Kredit' }],
+        commitments: [
+            { path: '/verpflichtungskredite/{commitment}', label: 'Verpflichtungskredit', reach: 'link', via: 'Verpflichtungskredite › Kredit' },
+        ],
     };
 }

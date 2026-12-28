@@ -95,6 +95,7 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                 header={
                     <SideNavHeader
                         brand={<BrandWordmark brand="education" suffix="Finance" />}
+                        module="finance"
                         organization={user?.organization ?? undefined}
                         homeHref="/"
                     />
@@ -168,16 +169,15 @@ export default function AppLayout({ title, current, breadcrumbs = [], children }
                         legalHref="/rechtliches"
                         sourceUrl={links.source}
                         issuesUrl={links.issues || undefined}
-                        links={[
-                            { label: 'Impressum', href: '/impressum' },
-                            { label: 'Daten: nicht freigegeben', href: '/rechtliches#datenlizenz' },
-                            { label: 'KI-Hinweise', href: '/ki-hinweise' },
-                            { label: 'API', href: '/api/docs' },
-                            { label: 'Entwickler', href: '/entwickler' },
-                            ...(links.pages ? [{ label: 'Projektseite', href: links.pages, external: true }] : []),
-                            ...(links.support ? [{ label: 'Unterstützen', href: links.support, external: true }] : []),
-                            { label: 'Sitemap', href: '/sitemap' },
-                        ]}
+                        imprintHref="/impressum"
+                        apiHref="/api/docs"
+                        developerHref="/entwickler"
+                        aiHref="/ki-hinweise"
+                        dataLicense="Daten nicht freigegeben"
+                        dataLicenseUrl="/rechtliches#datenlizenz"
+                        pagesUrl={links.pages || undefined}
+                        sponsorUrl={links.support || undefined}
+                        links={[{ label: 'Sitemap', href: '/sitemap' }]}
                         widthClassName={cn(width, viewAlignClass(align, true))}
                     />
                 </div>
