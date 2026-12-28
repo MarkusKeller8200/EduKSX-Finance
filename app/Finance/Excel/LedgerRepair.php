@@ -10,7 +10,7 @@ use App\Workbook\XlsxWorkbook;
 /**
  * Formeln der Rechnungskontrolle reparieren, die LedgerLayout beim Einlesen meldet: fester Wert statt Summe, Summen ohne
  * alle Rechnungszeilen, Bezüge der Übersicht auf ein falsches Blatt oder eine falsche Zeile. Danach rechnet Excel mit
- * denselben Rechnungen wie das Modul. Nur auf ausdrückliche Wahl beim Export.
+ * denselben Rechnungen wie das Modul. Läuft bei jedem Export; stimmen alle Formeln, ändert sich nichts.
  *
  * @phpstan-type Repair array{sheet: string, cell: string, before: string, after: string}
  */

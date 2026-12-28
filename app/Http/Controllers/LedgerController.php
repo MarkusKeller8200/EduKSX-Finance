@@ -50,12 +50,12 @@ final class LedgerController extends Controller
         return $this->attempt(fn () => $service->createAccount($ledger, $center, $data['code'], $data['name'] ?? null, $budget), "Konto {$center->code}.{$data['code']} angelegt.");
     }
 
-    /** Vorschau: welche Formeln der Export mit «Formeln reparieren» ersetzt */
+    /** Liste der Formeln, die der Export ersetzt */
     public function repairs(Ledger $ledger): Response|RedirectResponse
     {
         try {
             $exporter = new LedgerExporter;
-            $file = $exporter->export($ledger, true);
+            $file = $exporter->export($ledger);
             @unlink($file['path']);
         } catch (RuntimeException $e) {
             return redirect()->route('ledgers.show', $ledger)->with('error', $e->getMessage());
@@ -64,10 +64,10 @@ final class LedgerController extends Controller
         return Inertia::render('ledgers/repairs', ['ledger' => $ledger->only(['id', 'year', 'title']), 'repairs' => $exporter->repairs]);
     }
 
-    public function export(Request $request, Ledger $ledger): BinaryFileResponse|RedirectResponse
+    public function export(Ledger $ledger): BinaryFileResponse|RedirectResponse
     {
         try {
-            $file = (new LedgerExporter)->export($ledger, $request->boolean('reparieren'));
+            $file = (new LedgerExporter)->export($ledger);
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
