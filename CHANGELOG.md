@@ -45,5 +45,6 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Sitemap aus dem Menü aufgebaut, mit Suche und dem Weg zu Seiten ohne Menüpunkt.
 - Eingeklappte Seitenleiste mit Symbol und Kurzwort je Hauptmenü.
 - EduKSX-UI 0.18.0 und Blueprint 0.17.0 übernommen.
+- Sicherheitsupdate der Bibliothek Carbon auf 3.17.0.
 - Oberfläche mit den gemeinsamen Bausteinen von EduKSX-UI, mit hellem, dunklem und kontrastreichem Farbschema.
 - Ertragskonten zählen nicht mehr zu den Ausgabentotalen.
