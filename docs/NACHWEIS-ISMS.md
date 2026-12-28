@@ -21,4 +21,4 @@ die Zeile als Ganzes.
 | Vertrauliche Ablage | Belege, Vorlagen und PDF nur in der privaten Ablage und nur nach Anmeldung | Verschlüsselte Datenträger | Lohnangaben in den Excel-Dateien vor dem Import prüfen | Im Test |
 | Datenaustausch | Excel, PDF und lesende API nur mit dem Recht «lesen»; keine Übermittlung an Dritte durch das Modul | – | Exportierte Dateien schützen | Im Test |
 | Lücken in Abhängigkeiten | Prüfung bei jeder Änderung in der CI, [Lizenzen](LIZENZEN.md) | Updates einspielen | – | Im Test |
-| Vorabkontrolle bzw. DSFA | Verzeichnis und Datenklassen als Grundlage | – | Klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
+| Vorabkontrolle bzw. DSFA | Verzeichnis, Datenklassen und Entwurf der Unterlagen als Grundlage | – | Vorlegen und entscheiden ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | In Arbeit |

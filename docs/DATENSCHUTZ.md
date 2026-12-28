@@ -13,7 +13,8 @@ Quelle bzw. Entscheid).
 
 Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
-> **DSFA bzw. Vorabkontrolle:** Wegen der Bearbeitung durch ein öffentliches Organ ist zu klären, ob eine Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nötig ist – dazu gibt es das Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären».
+> **DSFA bzw. Vorabkontrolle:** Wegen der Bearbeitung durch ein öffentliches Organ ist zu klären, ob eine Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nötig ist – dazu gibt es das Issue «Datenschutz: DSFA bzw. Vorabkontrolle klären» ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)).
+> Ein Entwurf der Unterlagen liegt vor (Stand 28.12.2026, ausserhalb des Repositorys); beurteilt hat ihn noch niemand. Status: **OFFEN**.
 
 ## 1. Datenfluss
 
@@ -67,6 +68,7 @@ Zu klären:
 Umgesetzt (zur Prüfung):
 
 - Das Modul sendet keine Daten an externe Dienste und nutzt keine KI-Dienste.
+- Geplant: Kopie der Belege in SharePoint ([#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12)). Vorher zu klären: Vertrag, Datenstandort, Rechte der App, Löschung.
 
 Zu klären:
 

@@ -6,6 +6,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Das Startskript kann mit `--nur-bauen` nur bauen, ohne die laufende Anwendung zu ersetzen.
+
+### Geändert
+
+- Grafiken mit den Bausteinen von EduKSX-UI 0.18; Beschriftungen stehen über den Balken.
+- Die Schriften Inter und JetBrains Mono kommen mit der Anwendung, statt vom Gerät abzuhängen.
+- Die letzte Zeile des Startskripts nennt Adresse und Stand.
+
 ## [0.2.0] – 2026-12-28
 
 ### In Kürze

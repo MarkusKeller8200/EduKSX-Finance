@@ -130,6 +130,7 @@ jobs:
           test "${#passwort}" = 20
           test "$(stat -c %a docker/einmalpasswort.txt)" = 600
           if grep -qF "$passwort" ausgabe.txt; then echo "Einmalpasswort steht in der Ausgabe"; exit 1; fi
+          test "$(tail -n 1 ausgabe.txt)" = "Bereit: http://localhost:8094 (Stand $(git rev-parse --short HEAD))"
 
       - name: Container prüfen
         run: |
@@ -147,6 +148,12 @@ jobs:
           test "$(grep -ic '^x-content-type-options:' kopf.txt)" = 1
           docker exec eduksx-finance sh -c 'pdftotext -v && qpdf --version'
           docker exec -u www-data eduksx-finance php artisan finance:benutzer test@example.org 'Test Person' --rolle=admin > /dev/null
+
+      - name: Nur bauen lässt den Container laufen
+        run: |
+          vorher="$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' eduksx-finance)"
+          docker/lokal.sh --nur-bauen
+          test "$(docker inspect -f '{{.Id}} {{.State.StartedAt}}' eduksx-finance)" = "$vorher"
 
       - name: Neustart behält die Daten und sichert vorher
         run: |
