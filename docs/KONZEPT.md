@@ -122,10 +122,14 @@ Gliederung und Begriffe.
 | Startskript bricht nach einem Squash-Merge ab | [#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26) | Im Test |
 | DSFA bzw. Vorabkontrolle klären | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | Offen |
 | ISMS-Nachweis, OpenAPI-Prüfung und Core-Prüfungen aus der Modulvorlage | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Im Test |
-| Sitemap aus EduKSX-UI (nach Version 0.13) und Signet auf dem Handy | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Offen |
+| Sitemap aus EduKSX-UI und Signet in der Seitenleiste | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Im Test |
+| `docker/lokal.sh` an den Vertrag des Blueprints anpassen | [#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31) | Offen |
+| Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen | [#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32) | Offen |
+| Schrift Inter mit der Anwendung ausliefern | [#33](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/33) | Offen |
 
 ## 6. Verlauf
 
+- 28.12.2026: Blueprint 0.17.0 und EduKSX-UI 0.18.0 übernommen.
 - 24.12.2026: Konto anlegen, Formeln reparieren, Grafiken zur Schulgemeinde, DB-Standard 1.4 (F31–F34).
 - 24.12.2026: Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30).
 - 24.12.2026: Dashboard mit Grafiken auf der Übersicht (F24–F26).

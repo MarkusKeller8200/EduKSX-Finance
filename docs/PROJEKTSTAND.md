@@ -1,6 +1,6 @@
 # EduKSX-Finance – Projektstand
 
-> Stand 24.12.2026: Budget und Kostenkontrolle nach HRM2 sind umgesetzt und im Test. Als Nächstes: Abnahme der
+> Stand 28.12.2026: Budget und Kostenkontrolle nach HRM2 sind umgesetzt und im Test. Als Nächstes: Abnahme der
 > Entscheide F1–F34 im [Konzept](KONZEPT.md) und Test mit den eigenen Dateien auf dem lokalen Docker.
 
 ## Umgesetzt
@@ -30,7 +30,7 @@ Siehe [Konzept, offene Punkte](KONZEPT.md#5-offene-punkte).
 
 ## Technik
 
-- Laravel 13, PHP 8.5, Inertia und React mit `@eduksx/ui`, Grundlagen aus `eduksx/core`. SQLite oder PostgreSQL 18
+- Laravel 13, PHP 8.5, Inertia und React mit `@eduksx/ui` 0.18, Grundlagen aus `eduksx/core`. SQLite oder PostgreSQL 18
   (Schema `finance`).
 - `app/Workbook`: Excel lesen und schreiben. `app/Finance`: Budget, Rechnungen, Kredite, Auswertung, Kontenrahmen.
   `app/Statements`: Budget und Jahresrechnung der Schulgemeinde aus dem PDF. `app/Access`: Rollen und zweiter Faktor. `app/Data`: Datenklassen und Zwecke.
