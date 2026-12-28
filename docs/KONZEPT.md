@@ -1,6 +1,7 @@
 # Konzept: EduKSX-Finance
 
-Stand: 24.12.2026 · Status: **ENTWURF** – Entscheide F1–F30 zur Abnahme durch Projektverantwortliche:r
+Stand: 28.12.2026 · Status: **BESCHLOSSEN** – Entscheide F1–F34 am 28.12.2026 durch Projektverantwortliche:r abgenommen;
+F9–F18 mit dem Vorbehalt, dass die Finanzverwaltung Gliederung und Begriffe vor dem Echtbetrieb prüft
 
 ## 1. Ziel
 
@@ -34,57 +35,57 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 
 ## 3. Entscheide
 
-| Nr. | Frage | Vorschlag | Status |
+| Nr. | Frage | Entscheid | Status |
 | --- | --- | --- | --- |
-| F1 | Wie entsteht der Excel-Export? | Original als Vorlage speichern, nur Werte ersetzen (direkt im XML, ohne Zusatzpaket); keine Neuerzeugung | ENTWURF |
-| F2 | Was tun, wenn Zeilen fehlen? | Zeilen nach der letzten Position einfügen, in allen Blättern gleicher Struktur; Summen und Bezüge nachführen, Formeln ausfüllen | ENTWURF |
-| F3 | Werden Formelfehler der Vorlage korrigiert? | Nein, nur gemeldet (Plausibilitätsprüfung). Korrigieren in der Vorlage, dann neu importieren. Das Modul rechnet mit den erfassten Rechnungen; seine Zahlen können darum von der Excel-Übersicht abweichen. Auf Wunsch repariert der Export die Formeln (F32) | ENTWURF |
-| F4 | Betriebsart | isoliert (eine Instanz je Schule); `organization_id` trotzdem in jeder Tabelle (B1, E3) | ENTWURF |
-| F5 | Datenklasse | Modul «vertraulich», weil es Zugangsdaten speichert (höchste Stufe der Felder); Fachdaten «intern»: Freitexte können Namen enthalten (personenbezogen, Historie nur «geändert»); Lohnkosten nur in der Vorlage | ENTWURF |
-| F6 | Aufteilen von Rechnungen | je Konto eine Rechnung mit gemeinsamer `split_group_id`; Rundungsrest ans erste Konto | ENTWURF |
-| F8 | Wo liegen die Belege? | PDF in der privaten Ablage des Moduls, Link im Excel-Export auf das Modul (Anmeldung nötig); bestehende SharePoint-Links bleiben. Ablage zusätzlich in SharePoint ZU PRÜFEN | ENTWURF |
-| F7 | API | vorerst lesend mit Sitzung; Schreiben und Tokens mit dem Anschluss an EduKSX-Ident | ENTWURF |
+| F1 | Wie entsteht der Excel-Export? | Original als Vorlage speichern, nur Werte ersetzen (direkt im XML, ohne Zusatzpaket); keine Neuerzeugung | BESCHLOSSEN 28.12.2026 |
+| F2 | Was tun, wenn Zeilen fehlen? | Zeilen nach der letzten Position einfügen, in allen Blättern gleicher Struktur; Summen und Bezüge nachführen, Formeln ausfüllen | BESCHLOSSEN 28.12.2026 |
+| F3 | Werden Formelfehler der Vorlage korrigiert? | Heute nur gemeldet (Plausibilitätsprüfung): korrigieren in der Vorlage, dann neu importieren. Das Modul rechnet mit den erfassten Rechnungen; seine Zahlen können darum von der Excel-Übersicht abweichen. Der Export soll die Formeln künftig immer reparieren ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37), noch nicht umgesetzt); bis dahin auf Wunsch (F32) | BESCHLOSSEN 28.12.2026 |
+| F4 | Betriebsart | isoliert (eine Instanz je Schule); `organization_id` trotzdem in jeder Tabelle (B1, E3) | BESCHLOSSEN 28.12.2026 |
+| F5 | Datenklasse | Modul «vertraulich», weil es Zugangsdaten speichert (höchste Stufe der Felder); Fachdaten «intern»: Freitexte können Namen enthalten (personenbezogen, Historie nur «geändert»); Lohnkosten nur in der Vorlage | BESCHLOSSEN 28.12.2026 |
+| F6 | Aufteilen von Rechnungen | je Konto eine Rechnung mit gemeinsamer `split_group_id`; Rundungsrest ans erste Konto | BESCHLOSSEN 28.12.2026 |
+| F8 | Wo liegen die Belege? | PDF in der privaten Ablage des Moduls, Link im Excel-Export auf das Modul (Anmeldung nötig); bestehende SharePoint-Links bleiben. Künftig zusätzlich in SharePoint ([#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12)), erst nach Datenschutzprüfung und Freigabe der App. ZU PRÜFEN: massgebende Fassung und Löschung der Kopie | BESCHLOSSEN 28.12.2026 |
+| F7 | API | vorerst lesend mit Sitzung; Schreiben und Tokens mit dem Anschluss an EduKSX-Ident | BESCHLOSSEN 28.12.2026 |
 
 ### HRM2 (Gemeindegesetz Kanton Zürich)
 
-| Nr. | Frage | Vorschlag | Grundlage | Status |
+| Nr. | Frage | Entscheid | Grundlage | Status |
 | --- | --- | --- | --- | --- |
-| F9 | Wie wird gegliedert? | Funktion (je Kostenstelle, 4 Stellen) und Sachkonto (4 Stellen und Detail); Auswertung nach Sachgruppen, Funktionen oder Kostenstellen | Kontenrahmen HRM2, Handbuch Kap. 03 | ENTWURF |
-| F10 | Wann gilt ein Budget? | Entwurf, eingereicht, beschlossen (Datum, Organ, Nummer). Danach sind die Budgetkredite gesperrt | §§ 97–102, 113 | ENTWURF |
-| F11 | Was tun, wenn ein Budgetkredit nicht reicht? | Nachtragskredit mit Beschluss; eine Überschreitung wird angezeigt und begründet, aber nicht technisch verhindert | §§ 115, 116 | ENTWURF |
-| F12 | Was ist «verfügbar»? | Budget und Nachträge abzüglich Rechnungen und offener Verpflichtungen; Warnung ab 90 % (einstellbar) | Kreditkontrolle, § 112 | ENTWURF |
-| F13 | Vorhaben über mehrere Jahre | Verpflichtungskredit (Objekt- oder Rahmenkredit, neu oder gebunden) mit Zusatzkrediten, Verlauf und Abrechnung; netto nur mit zugesicherten Beiträgen | §§ 103–112 | ENTWURF |
-| F14 | Ertrag | brutto, nie mit Aufwand verrechnet; Ertragskonten zählen nicht zu den Ausgaben | Bruttoprinzip | ENTWURF |
-| F15 | Investition oder Aufwand? | Hinweis ab der Aktivierungsgrenze der Gemeinde (einstellbar, ab Werk aus); entscheiden muss die Gemeinde | Handbuch Kap. 05 und 07 | ENTWURF |
-| F16 | Wer darf was? | Lesen; Bearbeiten (Rechnungen, Entwurf); Verwalten (Beschlüsse, Import, Administration, nur mit zweitem Faktor) | KONZEPT-ROLLEN | ENTWURF |
-| F17 | Kontierung ICT | Hilfeseite nach dem Merkblatt des Kantons, ohne automatische Kontierung | Merkblatt ICT-Kosten vom 1.9.2026 | ENTWURF |
-| F18 | Dürfen die Daten weiterverwendet werden? | Nein: Finanzdaten der Schule, keine Datenlizenz; Hinweis in Fusszeile und «Rechtliches» | KONZEPT-MODULVORLAGE W10 | ENTWURF |
+| F9 | Wie wird gegliedert? | Funktion (je Kostenstelle, 4 Stellen) und Sachkonto (4 Stellen und Detail); Auswertung nach Sachgruppen, Funktionen oder Kostenstellen | Kontenrahmen HRM2, Handbuch Kap. 03 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F10 | Wann gilt ein Budget? | Entwurf, eingereicht, beschlossen (Datum, Organ, Nummer). Danach sind die Budgetkredite gesperrt | §§ 97–102, 113 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F11 | Was tun, wenn ein Budgetkredit nicht reicht? | Nachtragskredit mit Beschluss; eine Überschreitung wird angezeigt und begründet, aber nicht technisch verhindert | §§ 115, 116 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F12 | Was ist «verfügbar»? | Budget und Nachträge abzüglich Rechnungen und offener Verpflichtungen; Warnung ab 90 % (einstellbar) | Kreditkontrolle, § 112 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F13 | Vorhaben über mehrere Jahre | Verpflichtungskredit (Objekt- oder Rahmenkredit, neu oder gebunden) mit Zusatzkrediten, Verlauf und Abrechnung; netto nur mit zugesicherten Beiträgen | §§ 103–112 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F14 | Ertrag | brutto, nie mit Aufwand verrechnet; Ertragskonten zählen nicht zu den Ausgaben | Bruttoprinzip | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F15 | Investition oder Aufwand? | Hinweis ab der Aktivierungsgrenze der Gemeinde (einstellbar, ab Werk aus); entscheiden muss die Gemeinde | Handbuch Kap. 05 und 07 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F16 | Wer darf was? | Lesen; Bearbeiten (Rechnungen, Entwurf); Verwalten (Beschlüsse, Import, Administration, nur mit zweitem Faktor) | KONZEPT-ROLLEN | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F17 | Kontierung ICT | Hilfeseite nach dem Merkblatt des Kantons, ohne automatische Kontierung | Merkblatt ICT-Kosten vom 1.9.2026 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
+| F18 | Dürfen die Daten weiterverwendet werden? | Nein: Finanzdaten der Schule, keine Datenlizenz; Hinweis in Fusszeile und «Rechtliches» | KONZEPT-MODULVORLAGE W10 | BESCHLOSSEN 28.12.2026, mit Vorbehalt |
 
 ### Budget und Jahresrechnung der Schulgemeinde
 
-| Nr. | Frage | Vorschlag | Status |
+| Nr. | Frage | Entscheid | Status |
 | --- | --- | --- | --- |
-| F19 | Woher kommen die Zahlen? | Aus dem PDF nach dem Formularsatz «Schulgemeinde» des Gemeindeamts Kanton Zürich. Erkannt wird über Überschriften und Spalten, nicht über Seitenzahlen. Jedes gedruckte Total wird mit der Summe der Einzelbeträge verglichen, Abweichungen werden gemeldet | ENTWURF |
-| F20 | Verhältnis zum Budget der Fachstelle | Eigener Bereich «Schulgemeinde», ohne Verbindung zu Budget und Kostenkontrolle der Fachstelle | ENTWURF |
-| F21 | Was wird gespeichert? | Nur Einzelbeträge mit Institution, Funktion, Dimension, Konto und Vorhaben. Totale, Ergebnis, Abschlusskonten, gestufter Erfolgsausweis und Finanzierung sind immer gerechnet. Die Funktion je Institution ist aus den Beträgen abgeleitet | ENTWURF |
-| F22 | Wie wird bearbeitet? | Je Zeile drei Beträge und die Begründung; Zeilen hinzufügen und löschen. Eine geänderte Dimension zieht ihre Institution nach. Bilanz und Erfolgsrechnung werden nicht automatisch abgeglichen, ein Unterschied wird angezeigt | ENTWURF |
-| F23 | Was enthält das neue PDF? | Entweder nur die Tabellen oder das ganze Dokument, in dem die Tabellen ersetzt sind und Bericht, Anträge und die übrigen Seiten des Anhangs unverändert bleiben. Nach einer Änderung steht «Entwurf» auf den Tabellen, und ein Hinweisblatt nennt die unveränderten Seiten: Beschlüsse und Unterschriften gelten nur für die ursprünglichen Zahlen | ENTWURF |
-| F27 | Welche Tabellen kommen aus dem Formularsatz dazu? | Steuerertrag, Haushaltsgleichgewicht, Abschreibungen und Finanzkennzahlen; in der Jahresrechnung Geldflussrechnung und Eigenkapitalnachweis. Gerechnet nach den Formeln der Vorlagen und beim Einlesen mit den gedruckten Werten verglichen. Der übrige Anhang, die Kennzahlen aus dem Finanzplan über zehn Jahre und die Finanzierung nach Eigenwirtschaftsbetrieben bleiben Seiten des Originals: ZU PRÜFEN | ENTWURF |
-| F28 | Woher kommen Werte, die in keiner Einzelzeile stehen? | Einwohnerzahl, Steuerfuss, Steuerkraft, Finanzvermögen, Fremdkapital und das Vorjahr der Geldflussrechnung sind «Angaben»: aus dem PDF gelesen, von Hand änderbar | ENTWURF |
-| F29 | Konto der Aufwertungen im Verwaltungsvermögen | 4391 nach der Vorlage; 4490 zählt weiterhin mit, weil ältere Dokumente es verwenden | ENTWURF |
-| F30 | Wie entsteht die Excel-Datei der Schulgemeinde? | Neu erzeugt, mit Blattnamen, Reihenfolge und Zeilen der Vorlagen und mit Summenformeln in den Übersichten. Die Vorlage des Kantons liegt nicht im Repository und wird nicht ausgefüllt; ihre Formatierung, Titel- und Antragsblätter und der übrige Anhang fehlen. Die institutionelle Gliederung kennt die Vorlage nicht, sie steht in zusätzlichen Blättern | ENTWURF |
+| F19 | Woher kommen die Zahlen? | Aus dem PDF nach dem Formularsatz «Schulgemeinde» des Gemeindeamts Kanton Zürich. Erkannt wird über Überschriften und Spalten, nicht über Seitenzahlen. Jedes gedruckte Total wird mit der Summe der Einzelbeträge verglichen, Abweichungen werden gemeldet | BESCHLOSSEN 28.12.2026 |
+| F20 | Verhältnis zum Budget der Fachstelle | Eigener Bereich «Schulgemeinde», ohne Verbindung zu Budget und Kostenkontrolle der Fachstelle | BESCHLOSSEN 28.12.2026 |
+| F21 | Was wird gespeichert? | Nur Einzelbeträge mit Institution, Funktion, Dimension, Konto und Vorhaben. Totale, Ergebnis, Abschlusskonten, gestufter Erfolgsausweis und Finanzierung sind immer gerechnet. Die Funktion je Institution ist aus den Beträgen abgeleitet | BESCHLOSSEN 28.12.2026 |
+| F22 | Wie wird bearbeitet? | Je Zeile drei Beträge und die Begründung; Zeilen hinzufügen und löschen. Eine geänderte Dimension zieht ihre Institution nach. Bilanz und Erfolgsrechnung werden nicht automatisch abgeglichen, ein Unterschied wird angezeigt | BESCHLOSSEN 28.12.2026 |
+| F23 | Was enthält das neue PDF? | Entweder nur die Tabellen oder das ganze Dokument, in dem die Tabellen ersetzt sind und Bericht, Anträge und die übrigen Seiten des Anhangs unverändert bleiben. Nach einer Änderung steht «Entwurf» auf den Tabellen, und ein Hinweisblatt nennt die unveränderten Seiten: Beschlüsse und Unterschriften gelten nur für die ursprünglichen Zahlen | BESCHLOSSEN 28.12.2026 |
+| F27 | Welche Tabellen kommen aus dem Formularsatz dazu? | Steuerertrag, Haushaltsgleichgewicht, Abschreibungen und Finanzkennzahlen; in der Jahresrechnung Geldflussrechnung und Eigenkapitalnachweis. Gerechnet nach den Formeln der Vorlagen und beim Einlesen mit den gedruckten Werten verglichen. Der übrige Anhang, die Kennzahlen aus dem Finanzplan über zehn Jahre und die Finanzierung nach Eigenwirtschaftsbetrieben bleiben Seiten des Originals | BESCHLOSSEN 28.12.2026 |
+| F28 | Woher kommen Werte, die in keiner Einzelzeile stehen? | Einwohnerzahl, Steuerfuss, Steuerkraft, Finanzvermögen, Fremdkapital und das Vorjahr der Geldflussrechnung sind «Angaben»: aus dem PDF gelesen, von Hand änderbar | BESCHLOSSEN 28.12.2026 |
+| F29 | Konto der Aufwertungen im Verwaltungsvermögen | 4391 nach der Vorlage; 4490 zählt weiterhin mit, weil ältere Dokumente es verwenden | BESCHLOSSEN 28.12.2026 |
+| F30 | Wie entsteht die Excel-Datei der Schulgemeinde? | Neu erzeugt, mit Blattnamen, Reihenfolge und Zeilen der Vorlagen und mit Summenformeln in den Übersichten. Die Vorlage des Kantons liegt nicht im Repository und wird nicht ausgefüllt; ihre Formatierung, Titel- und Antragsblätter und der übrige Anhang fehlen. Die institutionelle Gliederung kennt die Vorlage nicht, sie steht in zusätzlichen Blättern | BESCHLOSSEN 28.12.2026 |
 
 ### Dashboard
 
-| Nr. | Frage | Vorschlag | Status |
+| Nr. | Frage | Entscheid | Status |
 | --- | --- | --- | --- |
-| F24 | Wo stehen die Grafiken? | Auf der Übersicht, also der Startseite, statt auf einer eigenen Seite. Gezeigt werden Verlauf durch das Jahr, Kostenstellen, Sachgruppen, Jahresvergleich und laufende Verpflichtungskredite der Fachstelle; das Jahr ist wählbar. Grafiken zur Schulgemeinde stehen bei ihrem Abschluss (F33) | ENTWURF |
-| F25 | Welche Zahlen zeigen sie? | Dieselben wie die Kostenkontrolle: Kredit mit Nachträgen; «belegt» sind Ausgaben und offene Verpflichtungen; Ertrag zählt nicht mit (F14). Der Verlauf folgt dem Rechnungsdatum. Daten ausserhalb des Jahres zählen zum ersten bzw. letzten Monat, Beträge ohne Datum werden daneben genannt | ENTWURF |
-| F26 | Womit werden sie gezeichnet? | Mit den Bausteinen von EduKSX-UI, ohne zusätzliches Paket; jede Grafik auch als Tabelle. Nur der Verlauf ist ein eigener Baustein, weil das Liniendiagramm von EduKSX-UI grosse Beträge abschneidet | ENTWURF |
-| F31 | Wie entsteht ein neues Sachkonto in der Rechnungskontrolle? | «Konto anlegen» mit Kostenstelle, Sachkonto und Bezeichnung, Rolle «Verwalten». Ist das Budget beschlossen, bleibt der Kredit null; Geld kommt dann über einen Nachtragskredit (F10, F11). Der Export kopiert ein bestehendes Blatt der Vorlage, leert es und ergänzt eine Zeile in der Übersicht samt Totalen. Zeichnungen und Kommentare des kopierten Blatts kommen nicht mit. Löschen geht nur ohne Rechnungen und Nachtragskredite und nur für selbst angelegte Konten | ENTWURF |
-| F32 | Was macht «Formeln reparieren»? | Nur auf Wahl und mit Liste jeder Zelle vorher und nachher. Ersetzt feste Werte und falsche Bereiche in den Kontoblättern und Bezüge der Übersicht; der normale Export bleibt originalgetreu, die Vorlage unverändert. Zeilen der Übersicht ohne Kontoblatt, etwa Abschreibungen, bleiben stehen, darum kann das Gesamttotal dort von der Anwendung abweichen | ENTWURF |
-| F33 | Welche Grafiken gibt es zur Schulgemeinde? | Beim Abschluss als Ansicht «Grafiken»: Aufwand und Ertrag nach Sachgruppen, Nettoaufwand nach Aufgaben ohne Finanzen und Steuern, Aufwand, Ertrag und Nettoinvestitionen der drei Spalten. Interne Verrechnungen (39, 49) fehlen in den Sachgruppen. Die Startseite bleibt bei der Fachstelle, weil die Zahlen eine andere Grösse und einen anderen Zweck haben | ENTWURF |
-| F34 | Nach welcher Version des DB-Standards arbeitet das Modul? | 1.4, weil die Prüfungen von EduKSX-Core für Pflichtspalten und deutsche Beschreibungen bestehen. Version 1.5 ZU PRÜFEN | ENTWURF |
+| F24 | Wo stehen die Grafiken? | Auf der Übersicht, also der Startseite, statt auf einer eigenen Seite. Gezeigt werden Verlauf durch das Jahr, Kostenstellen, Sachgruppen, Jahresvergleich und laufende Verpflichtungskredite der Fachstelle; das Jahr ist wählbar. Grafiken zur Schulgemeinde stehen bei ihrem Abschluss (F33) | BESCHLOSSEN 28.12.2026 |
+| F25 | Welche Zahlen zeigen sie? | Dieselben wie die Kostenkontrolle: Kredit mit Nachträgen; «belegt» sind Ausgaben und offene Verpflichtungen; Ertrag zählt nicht mit (F14). Der Verlauf folgt dem Rechnungsdatum. Daten ausserhalb des Jahres zählen zum ersten bzw. letzten Monat, Beträge ohne Datum werden daneben genannt | BESCHLOSSEN 28.12.2026 |
+| F26 | Womit werden sie gezeichnet? | Mit den Bausteinen von EduKSX-UI, ohne zusätzliches Paket; jede Grafik auch als Tabelle. Ein Balken mit Kredit und Belegung bleibt aus dem Baustein für Balken zusammengesetzt | BESCHLOSSEN 28.12.2026 |
+| F31 | Wie entsteht ein neues Sachkonto in der Rechnungskontrolle? | «Konto anlegen» mit Kostenstelle, Sachkonto und Bezeichnung, Rolle «Verwalten». Ist das Budget beschlossen, bleibt der Kredit null; Geld kommt dann über einen Nachtragskredit (F10, F11). Der Export kopiert ein bestehendes Blatt der Vorlage, leert es und ergänzt eine Zeile in der Übersicht samt Totalen. Zeichnungen und Kommentare des kopierten Blatts kommen nicht mit. Löschen geht nur ohne Rechnungen und Nachtragskredite und nur für selbst angelegte Konten | BESCHLOSSEN 28.12.2026 |
+| F32 | Was macht «Formeln reparieren»? | Heute nur auf Wahl, künftig bei jedem Export ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37)), immer mit Liste jeder Zelle vorher und nachher. Ersetzt feste Werte und falsche Bereiche in den Kontoblättern und Bezüge der Übersicht; sonst bleibt der Export originalgetreu, die Vorlage ist immer unverändert. Zeilen der Übersicht ohne Kontoblatt, etwa Abschreibungen, bleiben stehen, darum kann das Gesamttotal dort von der Anwendung abweichen | BESCHLOSSEN 28.12.2026 |
+| F33 | Welche Grafiken gibt es zur Schulgemeinde? | Beim Abschluss als Ansicht «Grafiken»: Aufwand und Ertrag nach Sachgruppen, Nettoaufwand nach Aufgaben ohne Finanzen und Steuern, Aufwand, Ertrag und Nettoinvestitionen der drei Spalten. Interne Verrechnungen (39, 49) fehlen in den Sachgruppen. Die Startseite bleibt bei der Fachstelle, weil die Zahlen eine andere Grösse und einen anderen Zweck haben | BESCHLOSSEN 28.12.2026 |
+| F34 | Nach welcher Version des DB-Standards arbeitet das Modul? | 1.4, weil die Prüfungen von EduKSX-Core für Pflichtspalten und deutsche Beschreibungen bestehen. Version 1.5 folgt separat ([#38](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/38)) | BESCHLOSSEN 28.12.2026 |
 
 Quellen: Gemeindegesetz Kanton Zürich, Handbuch über den Finanzhaushalt der Zürcher Gemeinden (Stand 2026), Merkblätter
 «ICT-Kosten» (1.9.2026) und «Bildung» (23.1.2025) auf zh.ch. Vor dem Echtbetrieb prüft die Finanzverwaltung der Gemeinde
@@ -106,30 +107,33 @@ Gliederung und Begriffe.
 
 | Punkt | Issue | Status |
 | --- | --- | --- |
-| Entscheide F1–F34 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Offen |
+| Entscheide F1–F34 abnehmen | [#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10) | Im Test |
 | Import, Export und Belege mit den eigenen Dateien prüfen | [#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11) | Offen |
-| Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | [#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17) | Offen |
+| Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen; Prüfliste liegt vor | [#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17) | In Arbeit |
 | Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | [#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12) | Offen |
 | Neues Sachkonto in der Rechnungskontrolle anlegen (F31) | [#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13) | 🟢 Erledigt |
 | Option «Formeln reparieren» beim Export (F32) | [#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14) | 🟢 Erledigt |
 | Anschluss an EduKSX-Ident, API-Tokens, schreibende API (F7) | [#15](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/15) | Offen |
-| Eintrag im Modulregister ([Vorschlag](REGISTER-EINTRAG.md)) | [#18](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/18) | Offen |
+| Eintrag im Modulregister ([Vorschlag](REGISTER-EINTRAG.md)), eingereicht als [EduKSX-Architektur #478](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/478) | [#18](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/18) | Im Test |
 | Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | [#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16) | Offen |
 | Excel-Dateien und Belege vom Einchecken ausschliessen | [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19) | 🟢 Erledigt |
 | Budget und Jahresrechnung der Schulgemeinde aus dem PDF (F19–F23) | [#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23) | 🟢 Erledigt |
 | Dashboard mit Grafiken auf der Übersicht (F24–F26) | [#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27) | 🟢 Erledigt |
 | Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30) | [#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24) | 🟢 Erledigt |
 | Startskript bricht nach einem Squash-Merge ab | [#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26) | 🟢 Erledigt |
-| DSFA bzw. Vorabkontrolle klären | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | Offen |
+| DSFA bzw. Vorabkontrolle klären; Entwurf der Unterlagen liegt vor | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | In Arbeit |
 | ISMS-Nachweis, OpenAPI-Prüfung und Core-Prüfungen aus der Modulvorlage | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Im Test |
 | Sitemap aus EduKSX-UI und Signet in der Seitenleiste | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Im Test |
-| `docker/lokal.sh` an den Vertrag des Blueprints anpassen | [#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31) | Offen |
-| Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen | [#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32) | Offen |
-| Schrift Inter mit der Anwendung ausliefern | [#33](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/33) | Offen |
+| `docker/lokal.sh` an den Vertrag des Blueprints anpassen | [#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31) | Im Test |
+| Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen | [#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32) | Im Test |
+| Schrift Inter mit der Anwendung ausliefern | [#33](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/33) | Im Test |
+| Formeln beim Excel-Export immer reparieren (F3, F32) | [#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37) | Offen |
+| DB-Standard 1.5 übernehmen (F34) | [#38](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/38) | Offen |
 
 ## 6. Verlauf
 
-- 28.12.2026: Version 0.2.0. Offene Punkte auf 0.3.0 verschoben; die Entscheide F1–F34 bleiben zur Abnahme offen.
+- 28.12.2026: Entscheide F1–F34 abgenommen. Geändert: Formeln immer reparieren (F3, F32), Belege zusätzlich in SharePoint (F8).
+- 28.12.2026: Version 0.2.0. Offene Punkte auf 0.3.0 verschoben.
 - 28.12.2026: Blueprint 0.17.0 und EduKSX-UI 0.18.0 übernommen.
 - 24.12.2026: Konto anlegen, Formeln reparieren, Grafiken zur Schulgemeinde, DB-Standard 1.4 (F31–F34).
 - 24.12.2026: Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30).

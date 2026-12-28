@@ -705,6 +705,22 @@
       "url": "https://qpdf.sourceforge.io"
     },
     {
+      "id": "font-inter",
+      "group": "laufzeit",
+      "name": "Inter Variable (über @fontsource-variable/inter 5.3.0)",
+      "use": "Schrift der Oberfläche, selbst ausgeliefert (resources/fonts)",
+      "license": "OFL-1.1",
+      "url": "https://rsms.me/inter/"
+    },
+    {
+      "id": "font-jetbrains-mono",
+      "group": "laufzeit",
+      "name": "JetBrains Mono Variable (über @fontsource-variable/jetbrains-mono 5.3.0)",
+      "use": "Schrift für Kontonummern und Code, selbst ausgeliefert (resources/fonts)",
+      "license": "OFL-1.1",
+      "url": "https://www.jetbrains.com/lp/mono/"
+    },
+    {
       "id": "font-space-grotesk",
       "group": "laufzeit",
       "name": "Space Grotesk",

@@ -1,8 +1,8 @@
 # Vorschlag für das Modulregister (EduKSX-Architektur)
 
-Status: Offen
+Status: Im Test (eingereicht am 28.12.2026 als [EduKSX-Architektur #478](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/478))
 
-Für einen Pull Request in `docs/REGISTER-MODULE.md` und `docs/MODULE-UEBERSICHT.md`:
+Vorschlag für `docs/REGISTER-MODULE.md` und `docs/MODULE-UEBERSICHT.md`:
 
 | Schlüssel | Modul (intern) | Marketingname (Stand) | Repo | Betriebsart | Status |
 | --- | --- | --- | --- | --- | --- |

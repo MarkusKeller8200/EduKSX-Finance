@@ -1,7 +1,7 @@
 # EduKSX-Finance – Projektstand
 
-> Stand 28.12.2026: Version 0.2.0 mit Budget und Kostenkontrolle nach HRM2. Als Nächstes (0.3.0): Abnahme der
-> Entscheide F1–F34 im [Konzept](KONZEPT.md) und Test mit den eigenen Dateien auf dem lokalen Docker.
+> Stand 28.12.2026: Version 0.2.0 mit Budget und Kostenkontrolle nach HRM2. Die Entscheide F1–F34 im
+> [Konzept](KONZEPT.md) sind abgenommen. Als Nächstes (0.3.0): Test mit den eigenen Dateien auf dem lokalen Docker.
 
 ## Umgesetzt
 

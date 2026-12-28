@@ -5,8 +5,11 @@
 #   docker/lokal.sh              offene Branches zeigen, einen wählen, mit main zusammenführen, bauen, starten
 #   docker/lokal.sh BRANCH       diesen Branch nehmen
 #   docker/lokal.sh main         nur den Stand von main
-#   docker/lokal.sh --ohne-pull  nichts holen und nichts mergen, den ausgecheckten Stand bauen
+#   docker/lokal.sh --ohne-pull  nichts holen und nichts mergen, den ausgecheckten Stand bauen und starten
+#   docker/lokal.sh --nur-bauen  nur das Image des ausgecheckten Stands bauen, der Container läuft unverändert weiter
 #
+# Die letzten zwei stellen keine Rückfrage (Vertrag in docs/GITHUB-ABLAUF.md §6). Letzte Zeile nach dem Start:
+# «Bereit: <Adresse> (Stand <Commit>)».
 # Gemergt wird auf dem lokalen Branch «docker-lokal». Läuft der Container, fragt das Skript, ob der Merge nach main auf
 # GitHub soll; ohne «j» bleibt GitHub unverändert.
 # Daten liegen im Docker-Volume «eduksx-finance_storage» und bleiben erhalten. Schlägt das Bauen fehl, läuft der
@@ -130,12 +133,13 @@ einmalpasswort() { # adresse
     fi
 }
 
-bauen_und_starten() {
-    local projekt alt neu port
+bauen_und_starten() { # nur_bauen; setzt ADRESSE
+    local nur_bauen="$1" projekt alt neu port
     echo "Stand: $(git log -1 --format='%h %s')"
 
     # Ein gleichnamiger Container von anderswo könnte Daten enthalten: nie selbst entfernen
-    if projekt="$(docker container inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$CONTAINER" 2> /dev/null)" \
+    if [ "$nur_bauen" = nein ] \
+        && projekt="$(docker container inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$CONTAINER" 2> /dev/null)" \
         && [ "$projekt" != "$CONTAINER" ]; then
         fehler "Es gibt schon einen Container «$CONTAINER», den dieses Skript nicht angelegt hat. Zuerst anhalten und umbenennen: docker stop $CONTAINER, dann docker rename $CONTAINER $CONTAINER-alt"
     fi
@@ -153,6 +157,10 @@ bauen_und_starten() {
     echo "Image bauen (beim ersten Mal einige Minuten) …"
     alt="$(docker image inspect -f '{{.Id}}' "$IMAGE" 2> /dev/null || true)"
     "${compose[@]}" build app || fehler "Bauen fehlgeschlagen. Ein bisheriger Container läuft unverändert weiter."
+    if [ "$nur_bauen" = ja ]; then
+        echo "Gebaut: Stand $(git rev-parse --short HEAD)"
+        return 0
+    fi
 
     echo "Container starten …"
     if ! "${compose[@]}" up -d --no-build --force-recreate --wait --wait-timeout 180; then
@@ -168,8 +176,9 @@ bauen_und_starten() {
 
     port="$(docker port "$CONTAINER" 80/tcp | head -n 1)"
     echo
-    echo "Container «$CONTAINER» läuft: http://localhost:${port##*:}"
-    einmalpasswort "http://localhost:${port##*:}"
+    ADRESSE="http://localhost:${port##*:}"
+    echo "Container «$CONTAINER» läuft: $ADRESSE"
+    einmalpasswort "$ADRESSE"
     echo "Protokoll:             docker logs -f $CONTAINER"
     echo "Anhalten:              docker stop $CONTAINER"
 }
@@ -191,9 +200,11 @@ uebernehmen() { # Merge auf GitHub nach main, nur nach Rückfrage
 }
 
 main() {
+    local nur_bauen=nein
     case "${1:-}" in
         --ohne-pull | "") ;;
-        -*) fehler "Unbekannte Option: $1 (erlaubt: BRANCH oder --ohne-pull)" ;;
+        --nur-bauen) nur_bauen=ja ;;
+        -*) fehler "Unbekannte Option: $1 (erlaubt: BRANCH, --ohne-pull oder --nur-bauen)" ;;
     esac
     command -v git > /dev/null || fehler "Git fehlt: https://git-scm.com"
     command -v docker > /dev/null || fehler "Docker fehlt: https://www.docker.com/products/docker-desktop/"
@@ -201,11 +212,15 @@ main() {
 
     BRANCH=main
     wechseln
-    if [ "${1:-}" != "--ohne-pull" ]; then
-        auschecken_und_mergen "${1:-}"
+    case "${1:-}" in
+        --*) ;;
+        *) auschecken_und_mergen "${1:-}" ;;
+    esac
+    bauen_und_starten "$nur_bauen"
+    if [ "$nur_bauen" = nein ]; then
+        uebernehmen
+        echo "Bereit: $ADRESSE (Stand $(git rev-parse --short HEAD))"
     fi
-    bauen_und_starten
-    uebernehmen
 }
 
 # Alles in Funktionen: beim Auschecken kann sich diese Datei ändern, während sie läuft

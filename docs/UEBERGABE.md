@@ -27,13 +27,16 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Formeln beim Export reparieren testen ([#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14)) | 🟢 Erledigt |
 | Excel-Dateien und Belege vom Einchecken ausgeschlossen ([#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19)) | 🟢 Erledigt |
 | Sitemap aus EduKSX-UI und Signet ([#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21)) | Im Test |
-| `docker/lokal.sh` an den Vertrag des Blueprints anpassen ([#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31)) | Offen |
-| Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen ([#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32)) | Offen |
-| Schrift Inter mit der Anwendung ausliefern ([#33](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/33)) | Offen |
-| Entscheide F1–F34 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Offen |
+| `docker/lokal.sh` an den Vertrag des Blueprints anpassen ([#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31)) | Im Test |
+| Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen ([#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32)) | Im Test |
+| Schrift Inter mit der Anwendung ausliefern ([#33](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/33)) | Im Test |
+| Entscheide F1–F34 im Konzept abnehmen ([#10](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/10)) | Im Test |
 | Repository-Einstellungen von Hand (Startseite, Releases, Pushes, Issues, Code review limits, Sponsorships) | Erledigt |
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
-| DSFA bzw. Vorabkontrolle klären ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | Offen |
+| DSFA bzw. Vorabkontrolle: Entwurf der Unterlagen der zuständigen Stelle vorlegen ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | In Arbeit |
+| Prüfliste an die Finanzverwaltung geben ([#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17)) | In Arbeit |
+| Formeln beim Excel-Export immer reparieren ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37)), Freigabe fehlt | Offen |
+| DB-Standard 1.5 übernehmen ([#38](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/38)), Freigabe fehlt | Offen |
 | Weitere Punkte mit Issue: [Konzept, Abschnitt 5](KONZEPT.md#5-offene-punkte) | Offen |
 
 **Hinweise für die Arbeit**
@@ -54,6 +57,14 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Löschen nur nach Rückfrage.
 
 ## Sitzungen
+
+### Sitzung 28.12.2026 – Entscheide abgenommen
+
+- F1–F34 abgenommen, F9–F18 mit Vorbehalt der Finanzverwaltung. Reihenfolge: zuerst Test mit den eigenen Dateien ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11))
+  und Befunde beheben; Server ([#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16)) und EduKSX-Ident ([#15](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/15)) warten.
+- SharePoint für Belege ([#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12)) erst nach Datenschutzprüfung und Freigabe der App. Offen: massgebende Fassung, Löschung.
+- Startskript nach dem Vertrag des Blueprints, Diagramme aus EduKSX-UI, Schriften mitgeliefert (#31–#33).
+- Modulregister: eingereicht als [EduKSX-Architektur #478](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/478).
 
 ### Sitzung 28.12.2026 – Version 0.2.0
 
