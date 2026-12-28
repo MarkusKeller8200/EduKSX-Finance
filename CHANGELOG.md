@@ -6,6 +6,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+## [0.2.0] – 2026-12-28
+
+### In Kürze
+
+- Mit Finance planen Sie das Budget und sehen, wie viel Geld noch da ist.
+- Sie können Excel-Dateien und PDF einlesen, bearbeiten und wieder ausgeben.
+- Dies ist die erste Version. Prüfen Sie wichtige Zahlen, bevor Sie sie weitergeben.
+
 ### Neu
 
 - Budget mit Ablauf Entwurf, eingereicht, beschlossen; Beschluss mit Datum, Organ und Nummer. Danach sind die Budgetkredite fest.

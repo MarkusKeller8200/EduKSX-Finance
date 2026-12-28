@@ -1,16 +1,16 @@
 # Übergabe an einen neuen Chat – EduKSX-Finance
 
-Stand: **28.12.2026** – Budget und Kostenkontrolle nach HRM2 umgesetzt und in `main`. Noch kein Release.
+Stand: **28.12.2026** – Budget und Kostenkontrolle nach HRM2 umgesetzt. Erste Version: 0.2.0.
 Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](KONZEPT.md). Bei jeder Übergabe nachführen.
 
-## Start nächster Chat (Übergabe 24.12.2026)
+## Start nächster Chat (Übergabe 28.12.2026)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → KONZEPT.md.
 
 **Stand Code und CI**
 
 - `main` enthält das Modul (Pull Request 5 am 24.12.2026 gemergt). Der Test auf dem lokalen Docker steht aus.
-- Release: keines. `VERSION` bleibt 0.1.0 bis zur ausdrücklichen Freigabe.
+- Version: 0.2.0 (erstes Release). Tag und Release legt `release.yml` nach dem Merge an. Nächster Meilenstein: 0.3.0.
 - Prüfen: `composer ci:check`. Lokal starten: `docker-lokal.bat` bzw. `docker/lokal.sh`.
 
 **Offen**
@@ -19,13 +19,13 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | --- | --- |
 | Pull Request 5 prüfen und mergen | Erledigt |
 | Modul auf dem lokalen Docker testen ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11)) | Offen |
-| Budget und Jahresrechnung aus dem PDF testen ([#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23)) | Im Test |
-| Dashboard mit Grafiken testen ([#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27)) | Im Test |
-| Tabellen und Excel-Ausgabe nach den Formularsätzen testen ([#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24)) | Im Test |
-| Startskript nach einem Squash-Merge testen ([#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26)) | Im Test |
-| Konto anlegen testen ([#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13)) | Im Test |
-| Formeln beim Export reparieren testen ([#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14)) | Im Test |
-| Excel-Dateien und Belege vom Einchecken ausgeschlossen ([#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19)) | Im Test |
+| Budget und Jahresrechnung aus dem PDF testen ([#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23)) | 🟢 Erledigt |
+| Dashboard mit Grafiken testen ([#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27)) | 🟢 Erledigt |
+| Tabellen und Excel-Ausgabe nach den Formularsätzen testen ([#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24)) | 🟢 Erledigt |
+| Startskript nach einem Squash-Merge testen ([#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26)) | 🟢 Erledigt |
+| Konto anlegen testen ([#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13)) | 🟢 Erledigt |
+| Formeln beim Export reparieren testen ([#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14)) | 🟢 Erledigt |
+| Excel-Dateien und Belege vom Einchecken ausgeschlossen ([#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19)) | 🟢 Erledigt |
 | Sitemap aus EduKSX-UI und Signet ([#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21)) | Im Test |
 | `docker/lokal.sh` an den Vertrag des Blueprints anpassen ([#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31)) | Offen |
 | Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen ([#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32)) | Offen |
@@ -54,6 +54,12 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 - Löschen nur nach Rückfrage.
 
 ## Sitzungen
+
+### Sitzung 28.12.2026 – Version 0.2.0
+
+- Issues #13, #14, #19, #23, #24, #26 und #27 im Auftrag von Projektverantwortliche:r abgehakt und geschlossen (0.2.0).
+- Alle übrigen Issues und die Pull Requests von Dependabot (#7, #8) liegen auf «0.3.0 – Abnahme, Betrieb und Anbindung».
+- Das Admin-Issue #2 bleibt dauerhaft offen oder wird mit Meilenstein geschlossen; offen hält es das Release 0.3.0 auf.
 
 ### Sitzung 28.12.2026 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
 

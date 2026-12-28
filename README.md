@@ -4,7 +4,7 @@ Budgetierung und Kostenkontrolle nach HRM2 für Schulen und Schulgemeinden im Ka
 
 ![Übersicht mit Kredit, Ausgaben und Verlauf durch das Jahr](public/hilfebilder/uebersicht.png)
 
-> **Alpha:** noch kein Release. Vor dem Einsatz mit echten Daten die offenen Punkte im [Konzept](docs/KONZEPT.md#5-offene-punkte) klären.
+> **Alpha:** erste Version 0.2.0. Vor dem Einsatz mit echten Daten die offenen Punkte im [Konzept](docs/KONZEPT.md#5-offene-punkte) klären.
 
 ## Was es kann
 

@@ -1,6 +1,6 @@
 # EduKSX-Finance – Projektstand
 
-> Stand 28.12.2026: Budget und Kostenkontrolle nach HRM2 sind umgesetzt und im Test. Als Nächstes: Abnahme der
+> Stand 28.12.2026: Version 0.2.0 mit Budget und Kostenkontrolle nach HRM2. Als Nächstes (0.3.0): Abnahme der
 > Entscheide F1–F34 im [Konzept](KONZEPT.md) und Test mit den eigenen Dateien auf dem lokalen Docker.
 
 ## Umgesetzt
@@ -13,10 +13,10 @@
 | Kreditkontrolle, Nachtragskredite, Überschreitung | Im Test | F11, F12 |
 | Verpflichtungskredite mit Zusatzkrediten und Abrechnung | Im Test | F13 |
 | Auswertung nach Sachgruppen, Funktionen, Kostenstellen; Excel | Im Test | F9, F14 |
-| Budget und Jahresrechnung der Schulgemeinde: PDF einlesen, bearbeiten, ausgeben | Im Test | F19–F23 |
-| Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts | Im Test | F27–F30 |
-| Dashboard mit Grafiken auf der Übersicht | Im Test | F24–F26 |
-| Konto anlegen, Formeln beim Export reparieren | Im Test | F31, F32 |
+| Budget und Jahresrechnung der Schulgemeinde: PDF einlesen, bearbeiten, ausgeben | 🟢 Erledigt | F19–F23 |
+| Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts | 🟢 Erledigt | F27–F30 |
+| Dashboard mit Grafiken auf der Übersicht | 🟢 Erledigt | F24–F26 |
+| Konto anlegen, Formeln beim Export reparieren | 🟢 Erledigt | F31, F32 |
 | Grafiken zu Budget und Jahresrechnung der Schulgemeinde | Im Test | F33 |
 | Kontierungshilfe ICT, Aktivierungsgrenze | Im Test | F15, F17 |
 | Rollen, zweiter Faktor, Administration, Sicherheitsprotokoll | Im Test | F16 |

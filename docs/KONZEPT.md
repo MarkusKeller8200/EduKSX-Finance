@@ -110,16 +110,16 @@ Gliederung und Begriffe.
 | Import, Export und Belege mit den eigenen Dateien prüfen | [#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11) | Offen |
 | Gliederung und Begriffe mit der Finanzverwaltung der Gemeinde prüfen | [#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17) | Offen |
 | Belege zusätzlich in SharePoint ablegen, damit die Schulverwaltung sie ohne Konto öffnen kann (F8) | [#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12) | Offen |
-| Neues Sachkonto in der Rechnungskontrolle anlegen (F31) | [#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13) | Im Test |
-| Option «Formeln reparieren» beim Export (F32) | [#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14) | Im Test |
+| Neues Sachkonto in der Rechnungskontrolle anlegen (F31) | [#13](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/13) | 🟢 Erledigt |
+| Option «Formeln reparieren» beim Export (F32) | [#14](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/14) | 🟢 Erledigt |
 | Anschluss an EduKSX-Ident, API-Tokens, schreibende API (F7) | [#15](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/15) | Offen |
 | Eintrag im Modulregister ([Vorschlag](REGISTER-EINTRAG.md)) | [#18](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/18) | Offen |
 | Betrieb auf einem Server (fertiges Image, HTTPS, externe Sicherung); heute nur lokal | [#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16) | Offen |
-| Excel-Dateien und Belege vom Einchecken ausschliessen | [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19) | Im Test |
-| Budget und Jahresrechnung der Schulgemeinde aus dem PDF (F19–F23) | [#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23) | Im Test |
-| Dashboard mit Grafiken auf der Übersicht (F24–F26) | [#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27) | Im Test |
-| Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30) | [#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24) | Im Test |
-| Startskript bricht nach einem Squash-Merge ab | [#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26) | Im Test |
+| Excel-Dateien und Belege vom Einchecken ausschliessen | [#19](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/19) | 🟢 Erledigt |
+| Budget und Jahresrechnung der Schulgemeinde aus dem PDF (F19–F23) | [#23](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/23) | 🟢 Erledigt |
+| Dashboard mit Grafiken auf der Übersicht (F24–F26) | [#27](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/27) | 🟢 Erledigt |
+| Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30) | [#24](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/24) | 🟢 Erledigt |
+| Startskript bricht nach einem Squash-Merge ab | [#26](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/26) | 🟢 Erledigt |
 | DSFA bzw. Vorabkontrolle klären | [#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3) | Offen |
 | ISMS-Nachweis, OpenAPI-Prüfung und Core-Prüfungen aus der Modulvorlage | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Im Test |
 | Sitemap aus EduKSX-UI und Signet in der Seitenleiste | [#21](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/21) | Im Test |
@@ -129,6 +129,7 @@ Gliederung und Begriffe.
 
 ## 6. Verlauf
 
+- 28.12.2026: Version 0.2.0. Offene Punkte auf 0.3.0 verschoben; die Entscheide F1–F34 bleiben zur Abnahme offen.
 - 28.12.2026: Blueprint 0.17.0 und EduKSX-UI 0.18.0 übernommen.
 - 24.12.2026: Konto anlegen, Formeln reparieren, Grafiken zur Schulgemeinde, DB-Standard 1.4 (F31–F34).
 - 24.12.2026: Tabellen und Excel-Ausgabe nach den Formularsätzen des Gemeindeamts (F27–F30).
