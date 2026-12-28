@@ -141,7 +141,7 @@ jobs:
           curl -fsS "$url/hilfe" | grep -q 'EduKSX-Finance'
           curl -fsS "$url/robots.txt" | grep -qi 'user-agent'
           curl -fsS "$url/anmelden" | grep -q 'EduKSX-Finance'
-          curl -fsS "$url/versionen" | grep -q '0\.1\.0'
+          curl -fsS "$url/versionen" | grep -qF "$(cat VERSION)"
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$url/.env")" != 200
           curl -fsSI "$url/anmelden" | tee kopf.txt
           test "$(grep -ic '^x-content-type-options:' kopf.txt)" = 1

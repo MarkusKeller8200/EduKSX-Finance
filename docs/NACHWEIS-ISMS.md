@@ -4,7 +4,7 @@ Für das ISMS der Schule (Leitfaden Informationssicherheit in Volksschulen) nach
 [KONZEPT-DATENSCHUTZ-ZH](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-DATENSCHUTZ-ZH.md)
 §6 (DZ5). Arbeitshilfe, keine Rechtsberatung; von keiner Fachperson geprüft.
 
-Stand: 24.12.2026 · Modulversion: 0.1.0 (unveröffentlicht) · Höchste Stufe Kanton ZH: vertraulich ·
+Stand: 28.12.2026 · Modulversion: 0.2.0 · Höchste Stufe Kanton ZH: vertraulich ·
 Verantwortlich: [bezeichnet die Schule]
 
 Heute läuft das Modul nur auf dem eigenen Rechner. Die Spalte «Betrieb» beschreibt, was ein Server braucht
