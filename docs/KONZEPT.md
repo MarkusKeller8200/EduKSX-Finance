@@ -39,7 +39,7 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 | --- | --- | --- | --- |
 | F1 | Wie entsteht der Excel-Export? | Original als Vorlage speichern, nur Werte ersetzen (direkt im XML, ohne Zusatzpaket); keine Neuerzeugung | BESCHLOSSEN 28.12.2026 |
 | F2 | Was tun, wenn Zeilen fehlen? | Zeilen nach der letzten Position einfügen, in allen Blättern gleicher Struktur; Summen und Bezüge nachführen, Formeln ausfüllen | BESCHLOSSEN 28.12.2026 |
-| F3 | Werden Formelfehler der Vorlage korrigiert? | Heute nur gemeldet (Plausibilitätsprüfung): korrigieren in der Vorlage, dann neu importieren. Das Modul rechnet mit den erfassten Rechnungen; seine Zahlen können darum von der Excel-Übersicht abweichen. Der Export soll die Formeln künftig immer reparieren ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37), noch nicht umgesetzt); bis dahin auf Wunsch (F32) | BESCHLOSSEN 28.12.2026 |
+| F3 | Werden Formelfehler der Vorlage korrigiert? | Ja, bei jedem Export (F32). Die Plausibilitätsprüfung meldet sie beim Import. Das Modul rechnet mit den erfassten Rechnungen; seine Zahlen können darum von der Übersicht der Originaldatei abweichen | BESCHLOSSEN 28.12.2026 |
 | F4 | Betriebsart | isoliert (eine Instanz je Schule); `organization_id` trotzdem in jeder Tabelle (B1, E3) | BESCHLOSSEN 28.12.2026 |
 | F5 | Datenklasse | Modul «vertraulich», weil es Zugangsdaten speichert (höchste Stufe der Felder); Fachdaten «intern»: Freitexte können Namen enthalten (personenbezogen, Historie nur «geändert»); Lohnkosten nur in der Vorlage | BESCHLOSSEN 28.12.2026 |
 | F6 | Aufteilen von Rechnungen | je Konto eine Rechnung mit gemeinsamer `split_group_id`; Rundungsrest ans erste Konto | BESCHLOSSEN 28.12.2026 |
@@ -83,7 +83,7 @@ Finanzsoftware der Gemeinde. Das Archiv der Buchungsbelege führt die Gemeinde; 
 | F25 | Welche Zahlen zeigen sie? | Dieselben wie die Kostenkontrolle: Kredit mit Nachträgen; «belegt» sind Ausgaben und offene Verpflichtungen; Ertrag zählt nicht mit (F14). Der Verlauf folgt dem Rechnungsdatum. Daten ausserhalb des Jahres zählen zum ersten bzw. letzten Monat, Beträge ohne Datum werden daneben genannt | BESCHLOSSEN 28.12.2026 |
 | F26 | Womit werden sie gezeichnet? | Mit den Bausteinen von EduKSX-UI, ohne zusätzliches Paket; jede Grafik auch als Tabelle. Ein Balken mit Kredit und Belegung bleibt aus dem Baustein für Balken zusammengesetzt | BESCHLOSSEN 28.12.2026 |
 | F31 | Wie entsteht ein neues Sachkonto in der Rechnungskontrolle? | «Konto anlegen» mit Kostenstelle, Sachkonto und Bezeichnung, Rolle «Verwalten». Ist das Budget beschlossen, bleibt der Kredit null; Geld kommt dann über einen Nachtragskredit (F10, F11). Der Export kopiert ein bestehendes Blatt der Vorlage, leert es und ergänzt eine Zeile in der Übersicht samt Totalen. Zeichnungen und Kommentare des kopierten Blatts kommen nicht mit. Löschen geht nur ohne Rechnungen und Nachtragskredite und nur für selbst angelegte Konten | BESCHLOSSEN 28.12.2026 |
-| F32 | Was macht «Formeln reparieren»? | Heute nur auf Wahl, künftig bei jedem Export ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37)), immer mit Liste jeder Zelle vorher und nachher. Ersetzt feste Werte und falsche Bereiche in den Kontoblättern und Bezüge der Übersicht; sonst bleibt der Export originalgetreu, die Vorlage ist immer unverändert. Zeilen der Übersicht ohne Kontoblatt, etwa Abschreibungen, bleiben stehen, darum kann das Gesamttotal dort von der Anwendung abweichen | BESCHLOSSEN 28.12.2026 |
+| F32 | Was macht «Formeln reparieren»? | Läuft bei jedem Export, mit Liste jeder Zelle vorher und nachher. Ersetzt feste Werte und falsche Bereiche in den Kontoblättern und Bezüge der Übersicht; sonst bleibt der Export originalgetreu. Ohne Fehler ändert sich keine Formel. Die gespeicherte Vorlage bleibt unverändert. Zeilen der Übersicht ohne Kontoblatt, etwa Abschreibungen, bleiben stehen, darum kann das Gesamttotal dort von der Anwendung abweichen | BESCHLOSSEN 28.12.2026 |
 | F33 | Welche Grafiken gibt es zur Schulgemeinde? | Beim Abschluss als Ansicht «Grafiken»: Aufwand und Ertrag nach Sachgruppen, Nettoaufwand nach Aufgaben ohne Finanzen und Steuern, Aufwand, Ertrag und Nettoinvestitionen der drei Spalten. Interne Verrechnungen (39, 49) fehlen in den Sachgruppen. Die Startseite bleibt bei der Fachstelle, weil die Zahlen eine andere Grösse und einen anderen Zweck haben | BESCHLOSSEN 28.12.2026 |
 | F34 | Nach welcher Version des DB-Standards arbeitet das Modul? | 1.4, weil die Prüfungen von EduKSX-Core für Pflichtspalten und deutsche Beschreibungen bestehen. Version 1.5 folgt separat ([#38](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/38)) | BESCHLOSSEN 28.12.2026 |
 
@@ -127,11 +127,12 @@ Gliederung und Begriffe.
 | `docker/lokal.sh` an den Vertrag des Blueprints anpassen | [#31](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/31) | Im Test |
 | Eigene Diagramm-Umgehungen mit EduKSX-UI 0.18 zurückbauen | [#32](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/32) | Im Test |
 | Schrift Inter mit der Anwendung ausliefern | [#33](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/33) | Im Test |
-| Formeln beim Excel-Export immer reparieren (F3, F32) | [#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37) | Offen |
+| Formeln beim Excel-Export immer reparieren (F3, F32) | [#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37) | Im Test |
 | DB-Standard 1.5 übernehmen (F34) | [#38](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/38) | Offen |
 
 ## 6. Verlauf
 
+- 28.12.2026: Der Excel-Export repariert Formeln immer (F3, F32).
 - 28.12.2026: Entscheide F1–F34 abgenommen. Geändert: Formeln immer reparieren (F3, F32), Belege zusätzlich in SharePoint (F8).
 - 28.12.2026: Version 0.2.0. Offene Punkte auf 0.3.0 verschoben.
 - 28.12.2026: Blueprint 0.17.0 und EduKSX-UI 0.18.0 übernommen.

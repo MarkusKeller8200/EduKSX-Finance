@@ -12,6 +12,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Geändert
 
+- Der Excel-Export der Kostenkontrolle repariert fehlerhafte Formeln immer; die Liste der Änderungen bleibt einsehbar.
 - Grafiken mit den Bausteinen von EduKSX-UI 0.18; Beschriftungen stehen über den Balken.
 - Die Schriften Inter und JetBrains Mono kommen mit der Anwendung, statt vom Gerät abzuhängen.
 - Die letzte Zeile des Startskripts nennt Adresse und Stand.

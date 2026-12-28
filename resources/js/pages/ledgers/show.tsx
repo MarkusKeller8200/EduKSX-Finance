@@ -232,7 +232,7 @@ export default function LedgerShow({ ledger, summary, template, has_budget, next
                         title="Excel-Vorlage"
                         description={
                             template
-                                ? `${template.original_name}, importiert ${date(template.created_at)}. Formate, Formeln und übrige Inhalte bleiben beim Export unverändert.`
+                                ? `${template.original_name}, importiert ${date(template.created_at)}. Formate und übrige Inhalte bleiben beim Export unverändert, fehlerhafte Formeln repariert er.`
                                 : 'Keine Vorlage vorhanden. Der Export braucht zuerst einen Import.'
                         }
                     />
@@ -243,7 +243,7 @@ export default function LedgerShow({ ledger, summary, template, has_budget, next
                                 href={`/rechnungskontrolle/${ledger.id}/formeln`}
                                 className={cn(buttonClasses({ variant: 'outline', size: 'sm' }), 'mt-4')}
                             >
-                                <Wrench aria-hidden="true" /> Formeln beim Export reparieren
+                                <Wrench aria-hidden="true" /> Reparierte Formeln ansehen
                             </Link>
                         </CardContent>
                     )}

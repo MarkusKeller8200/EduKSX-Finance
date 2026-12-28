@@ -113,7 +113,7 @@ export function pagesWithoutMenu({ auth, years }: SharedData): Record<string, Si
                     },
                     {
                         path: '/rechnungskontrolle/{ledger}/formeln',
-                        label: 'Formeln reparieren',
+                        label: 'Reparierte Formeln',
                         reach: 'link',
                         via: 'Kostenkontrolle › Excel-Vorlage',
                     },

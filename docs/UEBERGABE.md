@@ -35,7 +35,7 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 | Secret `BLUEPRINT_ADMIN_TOKEN` setzen, dann Workflow «Einstellungen anwenden» starten (Rulesets, Pages, Umgebungen) | Erledigt |
 | DSFA bzw. Vorabkontrolle: Entwurf der Unterlagen der zuständigen Stelle vorlegen ([#3](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/3)) | In Arbeit |
 | Prüfliste an die Finanzverwaltung geben ([#17](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/17)) | In Arbeit |
-| Formeln beim Excel-Export immer reparieren ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37)), Freigabe fehlt | Offen |
+| Formeln beim Excel-Export immer reparieren ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37)) | Im Test |
 | DB-Standard 1.5 übernehmen ([#38](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/38)), Freigabe fehlt | Offen |
 | Weitere Punkte mit Issue: [Konzept, Abschnitt 5](KONZEPT.md#5-offene-punkte) | Offen |
 
@@ -62,6 +62,7 @@ Aktueller Stand: [PROJEKTSTAND.md](PROJEKTSTAND.md), Fachkonzept: [KONZEPT.md](K
 
 - F1–F34 abgenommen, F9–F18 mit Vorbehalt der Finanzverwaltung. Reihenfolge: zuerst Test mit den eigenen Dateien ([#11](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/11))
   und Befunde beheben; Server ([#16](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/16)) und EduKSX-Ident ([#15](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/15)) warten.
+- Der Excel-Export repariert Formeln jetzt immer ([#37](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/37)); der Parameter `reparieren` entfällt.
 - SharePoint für Belege ([#12](https://github.com/MarkusKeller8200/EduKSX-Finance/issues/12)) erst nach Datenschutzprüfung und Freigabe der App. Offen: massgebende Fassung, Löschung.
 - Startskript nach dem Vertrag des Blueprints, Diagramme aus EduKSX-UI, Schriften mitgeliefert (#31–#33).
 - Modulregister: eingereicht als [EduKSX-Architektur #478](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/478).

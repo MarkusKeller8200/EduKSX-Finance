@@ -13,7 +13,8 @@ use RuntimeException;
 /**
  * Originalgetreuer Export der Rechnungskontrolle: Die importierte Arbeitsmappe ist die Vorlage, nur Budget,
  * Rechnungen, Beleg-Links und Jahresangaben werden ersetzt. Reichen die Zeilen eines Kontoblatts nicht, werden Zeilen
- * eingefügt (Summen wachsen mit). Konten, die im Modul dazugekommen sind, erhalten ein eigenes Blatt.
+ * eingefügt (Summen wachsen mit). Konten, die im Modul dazugekommen sind, erhalten ein eigenes Blatt. Fehlerhafte
+ * Formeln werden immer repariert (LedgerRepair); die gespeicherte Vorlage bleibt unverändert.
  */
 final class LedgerExporter
 {
@@ -26,10 +27,9 @@ final class LedgerExporter
     public function __construct(private readonly CellWriter $writer = new CellWriter) {}
 
     /**
-     * @param  bool  $repair  fehlerhafte Formeln der Vorlage ersetzen (LedgerRepair)
      * @return array{path: string, filename: string}
      */
-    public function export(Ledger $ledger, bool $repair = false): array
+    public function export(Ledger $ledger): array
     {
         $template = $ledger->template ?? throw new RuntimeException('Für diese Rechnungskontrolle gibt es keine Excel-Vorlage. Zuerst eine Abrechnung importieren.');
         $source = Storage::disk((string) config('finance.disk'))->path($template->storage_path);
@@ -55,9 +55,7 @@ final class LedgerExporter
         if ($layout->year !== null && $layout->year !== $ledger->year) {
             $this->writeYear($workbook, $layout, $ledger->year);
         }
-        if ($repair) {
-            $this->repair($workbook, array_values($accounts));
-        }
+        $this->repair($workbook, array_values($accounts));
 
         $target = tempnam(sys_get_temp_dir(), 'finance-export-').'.xlsx';
         $workbook->saveAs($target);

@@ -12,6 +12,7 @@ use App\Models\Ledger;
 use App\Models\LedgerAccount;
 use App\Workbook\XlsxWorkbook;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -55,16 +56,44 @@ final class LedgerImportExportTest extends TestCase
     public function test_export_ohne_aenderung_ist_originalgetreu(): void
     {
         $ledger = $this->import();
-        $file = (new LedgerExporter)->export($ledger);
+        $exporter = new LedgerExporter;
+        $file = $exporter->export($ledger);
         $this->assertSame('Abrechnung_2026.xlsx', $file['filename']);
-        $original = new \ZipArchive;
-        $original->open($this->fixture('abrechnung-beispiel.xlsx'));
-        $export = new \ZipArchive;
-        $export->open($file['path']);
-        for ($i = 0; $i < $original->numFiles; $i++) {
-            $name = (string) $original->getNameIndex($i);
+        $repaired = array_map(fn (array $r) => $r['sheet'].'!'.$r['cell'], $exporter->repairs);
+        $this->assertNotSame([], $repaired);
+        $original = XlsxWorkbook::open($this->fixture('abrechnung-beispiel.xlsx'));
+        $export = XlsxWorkbook::open($file['path']);
+        $this->assertSame($original->sheetNames(), $export->sheetNames());
+        $untouched = array_diff($original->sheetNames(), array_column($exporter->repairs, 'sheet'));
+        $this->assertNotSame([], $untouched);
+        foreach ($original->sheetNames() as $name) {
+            foreach ($original->sheet($name)->rowNumbers() as $row) {
+                foreach (range('A', 'M') as $column) {
+                    if (! in_array("{$name}!{$column}{$row}", $repaired, true)) {
+                        $this->assertSame($original->sheet($name)->formula($column.$row), $export->sheet($name)->formula($column.$row));
+                        $this->assertSame($original->sheet($name)->text($column.$row), $export->sheet($name)->text($column.$row));
+                    }
+                }
+            }
+        }
+    }
+
+    public function test_vorlage_ohne_fehler_bleibt_unveraendert(): void
+    {
+        $ledger = $this->import();
+        $clean = (new LedgerExporter)->export($ledger)['path'];
+        app(ImportService::class)->import($clean, 'Abrechnung_2026.xlsx', true);
+        $exporter = new LedgerExporter;
+        $file = $exporter->export(Ledger::query()->firstOrFail());
+        $this->assertSame([], $exporter->repairs);
+        $before = new \ZipArchive;
+        $before->open($clean);
+        $after = new \ZipArchive;
+        $after->open($file['path']);
+        for ($i = 0; $i < $before->numFiles; $i++) {
+            $name = (string) $before->getNameIndex($i);
             if (str_starts_with($name, 'xl/worksheets/') || str_starts_with($name, 'xl/styles')) {
-                $this->assertSame($original->getFromName($name), $export->getFromName($name), "{$name} unverändert");
+                $this->assertSame($before->getFromName($name), $after->getFromName($name), "{$name} unverändert");
             }
         }
     }
@@ -179,14 +208,14 @@ final class LedgerImportExportTest extends TestCase
         $this->assertSame(9, LedgerAccount::query()->where('ledger_id', $ledger->id)->count());
     }
 
-    public function test_formeln_reparieren_nur_auf_wahl(): void
+    public function test_export_repariert_formeln_immer(): void
     {
         $ledger = $this->import();
+        $template = Storage::disk((string) config('finance.disk'))->path((string) $ledger->template?->storage_path);
+        $hash = hash_file('sha256', $template);
         $exporter = new LedgerExporter;
-        $exporter->export($ledger);
-        $this->assertSame([], $exporter->repairs);
-
-        $file = $exporter->export($ledger, true);
+        $file = $exporter->export($ledger);
+        $this->assertSame($hash, hash_file('sha256', $template));
         $this->assertNotSame([], $exporter->repairs);
         $workbook = XlsxWorkbook::open($file['path']);
         foreach ($exporter->repairs as $repair) {
@@ -196,6 +225,6 @@ final class LedgerImportExportTest extends TestCase
         $this->assertSame([], $warnings);
         $count = count($exporter->repairs);
         $this->get("/rechnungskontrolle/{$ledger->id}/formeln")->assertInertia(fn (Assert $p) => $p->component('ledgers/repairs')->has('repairs', $count));
-        $this->get("/rechnungskontrolle/{$ledger->id}/export?reparieren=1")->assertOk()->assertDownload('Abrechnung_2026.xlsx');
+        $this->get("/rechnungskontrolle/{$ledger->id}/export")->assertOk()->assertDownload('Abrechnung_2026.xlsx');
     }
 }

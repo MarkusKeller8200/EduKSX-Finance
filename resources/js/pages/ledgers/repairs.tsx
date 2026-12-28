@@ -21,33 +21,31 @@ interface Props {
     repairs: { sheet: string; cell: string; before: string; after: string }[];
 }
 
-/** Vorschau der Formeln, die der Excel-Export auf Wunsch ersetzt */
+/** Liste der Formeln, die der Excel-Export ersetzt */
 export default function LedgerRepairs({ ledger, repairs }: Props) {
     return (
         <AppLayout
-            title={`Formeln reparieren, ${ledger.title}`}
+            title={`Reparierte Formeln, ${ledger.title}`}
             current={`ledger-${ledger.id}`}
             breadcrumbs={[
                 { label: 'Kostenkontrolle' },
                 { label: String(ledger.year), href: `/rechnungskontrolle/${ledger.id}` },
-                { label: 'Formeln reparieren' },
+                { label: 'Reparierte Formeln' },
             ]}
         >
             <PageHeader
-                title="Formeln reparieren"
+                title="Reparierte Formeln"
                 description={ledger.title}
                 actions={
-                    repairs.length > 0 && (
-                        <a href={`/rechnungskontrolle/${ledger.id}/export?reparieren=1`} className={buttonClasses()}>
-                            <Download aria-hidden="true" /> Excel mit reparierten Formeln
-                        </a>
-                    )
+                    <a href={`/rechnungskontrolle/${ledger.id}/export`} className={buttonClasses()}>
+                        <Download aria-hidden="true" /> Excel exportieren
+                    </a>
                 }
             />
             <Card>
                 <CardHeader
                     title={repairs.length === 1 ? '1 Änderung' : `${repairs.length} Änderungen`}
-                    description="Danach zeigt die Übersicht für jedes Konto dieselben Zahlen wie diese Anwendung. Zeilen der Übersicht ohne eigenes Blatt, etwa Abschreibungen, bleiben unverändert. Der normale Export und die gespeicherte Vorlage ändern sich nicht."
+                    description="Der Excel-Export ersetzt diese Zellen immer. So zeigt die Übersicht für jedes Konto dieselben Zahlen wie diese Anwendung. Zeilen der Übersicht ohne eigenes Blatt, etwa Abschreibungen, bleiben unverändert. Die gespeicherte Vorlage ändert sich nicht."
                 />
                 <CardContent>
                     <Table scrollLabel="Reparierte Zellen">
@@ -60,7 +58,7 @@ export default function LedgerRepairs({ ledger, repairs }: Props) {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {repairs.length === 0 && <TableEmpty colSpan={4}>Alle Formeln stimmen, es gibt nichts zu reparieren.</TableEmpty>}
+                            {repairs.length === 0 && <TableEmpty colSpan={4}>Alle Formeln stimmen, der Export ändert keine.</TableEmpty>}
                             {repairs.map((r) => (
                                 <TableRow key={`${r.sheet}!${r.cell}`}>
                                     <TableCell className="whitespace-nowrap">{r.sheet}</TableCell>

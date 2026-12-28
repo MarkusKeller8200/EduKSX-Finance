@@ -64,11 +64,11 @@ Aufwand und Ertrag stehen getrennt und werden nicht verrechnet. Für die Glieder
 
 ## Excel-Export
 
-Der Export baut auf der importierten Originaldatei auf. Formate, Formeln und übrige Blätter bleiben unverändert, nur die Werte werden ersetzt. Nachtragskredite, Verpflichtungskredite und Begründungen stehen nicht in dieser Datei, weil sie dort keinen Platz haben. Sie erscheinen in der Auswertung.
+Der Export baut auf der importierten Originaldatei auf. Formate und übrige Blätter bleiben unverändert, ersetzt werden die Werte und fehlerhafte Formeln. Nachtragskredite, Verpflichtungskredite und Begründungen stehen nicht in dieser Datei, weil sie dort keinen Platz haben. Sie erscheinen in der Auswertung.
 
 Für ein selbst angelegtes Konto ergänzt der Export ein Blatt im Aufbau der bestehenden Konten und eine Zeile in der Übersicht.
 
-**Formeln reparieren:** Enthält die Originaldatei feste Werte oder unvollständige Summen, zeigt ihre Übersicht andere Zahlen als die Anwendung. Unter «Formeln beim Export reparieren» steht, welche Zellen betroffen sind; von dort lässt sich eine Datei mit korrigierten Formeln herunterladen.
+**Reparierte Formeln:** Enthält die Originaldatei feste Werte oder unvollständige Summen, korrigiert der Export sie automatisch. So zeigt die Übersicht für jedes Konto dieselben Zahlen wie die Anwendung. Welche Zellen betroffen sind, steht in der Kostenkontrolle beim Abschnitt «Excel-Vorlage» unter «Reparierte Formeln ansehen». Die gespeicherte Originaldatei ändert sich nicht.
 
 ## Budget und Jahresrechnung der Schulgemeinde
 
