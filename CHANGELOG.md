@@ -17,6 +17,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Die Schriften Inter und JetBrains Mono kommen mit der Anwendung, statt vom Gerät abzuhängen.
 - Die letzte Zeile des Startskripts nennt Adresse und Stand.
 
+### Behoben
+
+- **Sicherheit:** PHP-Pakete mit gemeldeten Lücken aktualisiert.
+
 ## [0.2.0] – 2026-12-28
 
 ### In Kürze
